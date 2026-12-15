@@ -283,3 +283,85 @@ def test_cli_list_scanners_and_missing_targets(
     assert main(["--list-scanners"]) == EXIT_OK
     _ = capsys.readouterr()
     assert main([]) == EXIT_CLI_ERROR
+
+
+def test_cbom_merge_cipher_suites_padding_diff_and_weak_cipher_regressions() -> None:
+    from cbom_core.models import CipherSuiteSpec  # noqa: PLC0415
+    from cbom_core.reporters import merge_cyclonedx_cboms  # noqa: PLC0415
+
+    tls_strong = CryptoFinding(
+        asset_type=AssetType.PROTOCOL,
+        name="TLS-Gateway",
+        protocol_version="1.2",
+        cipher_suites=(
+            CipherSuiteSpec(
+                name="TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+                identifiers=("0xC030",),
+                weak=False,
+            ),
+        ),
+        file_path="a.attls",
+        line_numbers=(1,),
+        language="attls",
+    )
+    tls_weak = CryptoFinding(
+        asset_type=AssetType.PROTOCOL,
+        name="TLS-Gateway",
+        protocol_version="1.2",
+        cipher_suites=(
+            CipherSuiteSpec(
+                name="TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+                identifiers=("0x000A",),
+                weak=True,
+            ),
+        ),
+        file_path="b.attls",
+        line_numbers=(2,),
+        language="attls",
+    )
+
+    cbom_strong = build_cyclonedx_cbom([tls_strong], deterministic=True)
+    cbom_weak = build_cyclonedx_cbom([tls_weak], deterministic=True)
+    merged = merge_cyclonedx_cboms([cbom_strong, cbom_weak], deterministic=True)
+    comp0 = merged["components"][0]
+    assert comp0["type"] == "cryptographic-asset"
+    proto_props = comp0["cryptoProperties"]["protocolProperties"]
+    merged_suites = [s["name"] for s in proto_props["cipherSuites"]]
+    assert "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384" in merged_suites
+    assert "TLS_RSA_WITH_3DES_EDE_CBC_SHA" in merged_suites
+
+    # Diff distinguishes padding variants instead of overwriting them.
+    rsa_oaep = CryptoFinding(
+        asset_type=AssetType.ALGORITHM,
+        name="RSA-2048",
+        primitive=CryptoPrimitive.PKE,
+        padding="oaep",
+        classical_security_level=112,
+        nist_quantum_security_level=0,
+        file_path="a.asm",
+        line_numbers=(1,),
+        language="hlasm",
+    )
+    rsa_pkcs1 = CryptoFinding(
+        asset_type=AssetType.ALGORITHM,
+        name="RSA-2048",
+        primitive=CryptoPrimitive.PKE,
+        padding="pkcs1v15",
+        classical_security_level=112,
+        nist_quantum_security_level=0,
+        file_path="b.asm",
+        line_numbers=(2,),
+        language="hlasm",
+    )
+    pad_diff = diff_cyclonedx_cboms(
+        build_cyclonedx_cbom([rsa_oaep], deterministic=True),
+        build_cyclonedx_cbom([rsa_oaep, rsa_pkcs1], deterministic=True),
+    )
+    assert pad_diff["unchanged"] == 1
+    assert len(pad_diff["added"]) == 1
+
+    # Adding a TLS 1.2 endpoint with 3DES or adding 3DES to an existing TLS 1.2
+    # endpoint both trigger regression detection.
+    empty = build_cyclonedx_cbom([], deterministic=True)
+    assert detect_cbom_regressions(diff_cyclonedx_cboms(empty, cbom_weak))
+    assert detect_cbom_regressions(diff_cyclonedx_cboms(cbom_strong, merged))

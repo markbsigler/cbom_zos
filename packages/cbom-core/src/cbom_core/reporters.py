@@ -444,6 +444,7 @@ def _component_merge_key(comp: Mapping[str, object]) -> tuple[object, ...]:
         algo.get("primitive"),
         algo.get("parameterSetIdentifier"),
         algo.get("mode"),
+        algo.get("padding"),
         algo.get("curve"),
         mat.get("type"),
         mat.get("size"),
@@ -480,10 +481,29 @@ def _merge_occurrences(
             existing_occ.append(copy.deepcopy(occ))
 
 
+def _merge_protocol_cipher_suites(
+    target: CryptoAssetComponentDict, incoming: CryptoAssetComponentDict
+) -> None:
+    in_proto = incoming.get("cryptoProperties", {}).get("protocolProperties")
+    tgt_proto = target.get("cryptoProperties", {}).get("protocolProperties")
+    if not (in_proto and tgt_proto):
+        return
+    in_suites = in_proto.get("cipherSuites", [])
+    if not in_suites:
+        return
+    tgt_suites = tgt_proto.setdefault("cipherSuites", [])
+    seen_suites = {s["name"] for s in tgt_suites}
+    for suite in in_suites:
+        if suite["name"] not in seen_suites:
+            seen_suites.add(suite["name"])
+            tgt_suites.append(copy.deepcopy(suite))
+
+
 def _merge_component_into(
     target: CryptoAssetComponentDict, incoming: CryptoAssetComponentDict
 ) -> None:
     _merge_occurrences(target, incoming)
+    _merge_protocol_cipher_suites(target, incoming)
 
     in_algo = incoming.get("cryptoProperties", {}).get("algorithmProperties")
     tgt_algo = target.get("cryptoProperties", {}).get("algorithmProperties")
@@ -672,6 +692,24 @@ def diff_cyclonedx_cboms(
     }
 
 
+_WEAK_CIPHER_NAME_TOKENS: Final[tuple[str, ...]] = (
+    "3DES",
+    "DES",
+    "RC4",
+    "NULL",
+    "EXPORT",
+    "MD5",
+    "ANON",
+)
+
+
+def _is_weak_cipher_suite_name(name: str) -> bool:
+    upper = name.upper()
+    if any(tok in upper for tok in _WEAK_CIPHER_NAME_TOKENS):
+        return True
+    return upper.endswith("_SHA") or "_SHA_" in upper
+
+
 def _is_risky_component(comp: CryptoAssetComponentDict) -> bool:
     props = {p["name"]: p["value"] for p in comp.get("properties", [])}
     if (
@@ -682,7 +720,10 @@ def _is_risky_component(comp: CryptoAssetComponentDict) -> bool:
         return True
     cp = comp.get("cryptoProperties", {})
     proto = cp.get("protocolProperties", {})
-    if proto.get("version") in _DEPRECATED_VERSIONS:
+    if proto.get("version") in _DEPRECATED_VERSIONS or any(
+        _is_weak_cipher_suite_name(str(s.get("name", "")))
+        for s in proto.get("cipherSuites", [])
+    ):
         return True
     algo = cp.get("algorithmProperties", {})
     if algo.get("mode") == "ecb":
@@ -718,6 +759,16 @@ def detect_cbom_regressions(diff: CBOMDiffDict) -> list[str]:
                 f"Security level downgraded for {change['name']}: "
                 f"{before_csl} -> {after_csl} bits"
             )
+        before_suites = change["before"].get("cipherSuites")
+        after_suites = change["after"].get("cipherSuites")
+        if isinstance(before_suites, list) and isinstance(after_suites, list):
+            before_set = {str(s) for s in before_suites}
+            for suite_name in after_suites:
+                sname = str(suite_name)
+                if sname not in before_set and _is_weak_cipher_suite_name(sname):
+                    regressions.append(
+                        f"Added weak cipher suite for {change['name']}: {sname}"
+                    )
     return regressions
 
 
