@@ -1,0 +1,87 @@
+samples/payroll-zos/.cbomignore
+  s_7dcdc14ff790cf::t_8b9b580b69d043 1-3
+samples/payroll-zos/cobol/PAYCOB01.cbl
+  s_7dcdc14ff790cf::t_99e6b6635ea9a1 1-25
+packages/cbom-jcl/src/cbom_jcl/scanner.py
+  s_7dcdc14ff790cf::t_956b0bef6c499c 107
+samples/payroll-zos/attls/payroll.attls
+  s_7dcdc14ff790cf::t_7926f167a0749d 1-29
+packages/cbom-ims/src/cbom_ims/scanner.py
+  s_7dcdc14ff790cf::t_17f3d89fb4ed51 147-149
+packages/cbom-cics/src/cbom_cics/scanner.py
+  s_7dcdc14ff790cf::t_27124ca9754917 106-107,238,323-324
+Dockerfile
+  s_7dcdc14ff790cf::t_a997aaf11aab43 1-45
+samples/payroll-zos/hlasm/PAYCRYPT.asm
+  s_7dcdc14ff790cf::t_2a841b562af9c8 1-19
+.github/workflows/ci.yml
+  s_7dcdc14ff790cf::t_9115459961dac3 1-36
+samples/payroll-zos/cics/payroll.csd
+  s_7dcdc14ff790cf::t_3bb4f78f4b8572 1-8
+README.md
+  s_7dcdc14ff790cf::t_46b8c18ccb2a9e 1,3-190
+packages/cbom-core/tests/test_pipeline.py
+  s_7dcdc14ff790cf::t_73bd75cdbcbbc7 264,266
+  s_7dcdc14ff790cf::t_16059bb26b40fa 211-263,265,267
+samples/payroll-zos/ims/HWSCFG01.hwscfg
+  s_7dcdc14ff790cf::t_6db193799304fb 1-5
+samples/payroll-zos/cics/payroll.sit
+  s_7dcdc14ff790cf::t_1c9fc94135285a 1-4
+ci/gitlab-ci.yml
+  s_7dcdc14ff790cf::t_9e07dcb2b2ae98 1-34
+samples/payroll-zos/cbom-zos.toml
+  s_7dcdc14ff790cf::t_c984c92c4aad05 1-5,7,9-10
+  s_7dcdc14ff790cf::t_67cd34571c3677 6,8
+samples/payroll-zos/jcl/PAYBATCH.jcl
+  s_7dcdc14ff790cf::t_9b7f4b1e75f136 1-22
+samples/payroll-zos/cics/ciphers.xml
+  s_7dcdc14ff790cf::t_7c8706fda806c9 1-6
+packages/cbom-core/src/cbom_core/plugins.py
+  s_7dcdc14ff790cf::t_b0441351655d7e 94
+packages/cbom-core/src/cbom_core/zos_catalog_helpers.py
+  s_7dcdc14ff790cf::t_43b2d32c2b62c3 24,198
+  s_7dcdc14ff790cf::t_d77ec2c1300470 199-202
+ci/Jenkinsfile
+  s_7dcdc14ff790cf::t_f57503df394c82 1-57
+packages/cbom-core/src/cbom_core/cbom_builder.py
+  s_7dcdc14ff790cf::t_004360223b9fca 333-334,337,458-459
+  s_7dcdc14ff790cf::t_a76182f745bc89 290-298
+  s_7dcdc14ff790cf::t_c037dc1ffb714c 460
+samples/payroll-zos/rexx/PAYROT.rexx
+  s_7dcdc14ff790cf::t_60e6dee20cfc75 1-9
+samples/payroll-zos/pli/PAYPLI01.pli
+  s_7dcdc14ff790cf::t_30b8ef3e5353f4 1-18
+samples/payroll-zos/ims/PAYEMPDB.dbd
+  s_7dcdc14ff790cf::t_33ab2be05a697f 1-4
+ci/github-actions.yml
+  s_7dcdc14ff790cf::t_36a7de8b86251c 1-72
+ci/zos-uss-zowe.sh
+  s_7dcdc14ff790cf::t_b51acc86739d04 1-43
+Makefile
+  s_7dcdc14ff790cf::t_09deed7b35c6fe 3,37-46
+  s_7dcdc14ff790cf::t_d00d2c0ade2442 47
+samples/outputs/cbom-junit.xml
+  s_7dcdc14ff790cf::t_dad1a888c405b6 1-128
+samples/outputs/cbom-report.md
+  s_7dcdc14ff790cf::t_a67a525970314d 1-100
+samples/outputs/cbom.json
+  s_7dcdc14ff790cf::t_9278f5e47160d6 1-2780
+samples/outputs/cbom.sarif.json
+  s_7dcdc14ff790cf::t_17a74ac7e6c8bd 1-717
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "407ef7f35a4bb4f19357428eb2bfdfbe53c1717c",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
