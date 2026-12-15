@@ -51,6 +51,9 @@ _GSK_TOKEN_RE: Final[re.Pattern[str]] = re.compile(
 _KEYLABEL_RE: Final[re.Pattern[str]] = re.compile(
     r"\bKEYLABEL\s*\(\s*['\"]?([A-Z0-9@#$._-]+)['\"]?\s*\)", re.IGNORECASE
 )
+_REXX_COMMA_CONT_RE: Final[re.Pattern[str]] = re.compile(
+    r"(?P<q>[\"'])[ \t]*,[ \t]*\n[ \t]*(?P=q)"
+)
 _RACDCERT_RE: Final[re.Pattern[str]] = re.compile(
     r"\bRACDCERT\b(?:[^\n\"]*?[+-][ \t]*\n)*[^\n\"]*", re.IGNORECASE
 )
@@ -58,7 +61,7 @@ _RACDCERT_KEYSIZE_RE: Final[re.Pattern[str]] = re.compile(
     r"\bSIZE\s*\(\s*(\d+)\s*\)", re.IGNORECASE
 )
 _RACDCERT_RING_RE: Final[re.Pattern[str]] = re.compile(
-    r"\bRING\s*\(\s*['\"]?([^)'\"\s]+)['\"]?\s*\)", re.IGNORECASE
+    r"\b(?:ADD)?RING\s*\(\s*['\"]?([^)'\"\s]+)['\"]?\s*\)", re.IGNORECASE
 )
 _FTP_PLAIN_RE: Final[re.Pattern[str]] = re.compile(
     r"\bADDRESS\s+TSO\s+['\"][^'\"]*\bFTP\b(?![^'\"]*(?:TLS|SSL|-r\s+TLS))[^'\"]*['\"]",
@@ -80,11 +83,12 @@ def scan_racdcert_commands(  # noqa: PLR0913
     unit_type: str | None = None,
 ) -> list[CryptoFinding]:
     """Extract certificate, keyring, and key-generation findings from RACDCERT."""
+    normalized = _REXX_COMMA_CONT_RE.sub(" +\n ", text)
     findings: list[CryptoFinding] = []
-    for match in _RACDCERT_RE.finditer(text):
+    for match in _RACDCERT_RE.finditer(normalized):
         cmd = match.group(0)
         upper = cmd.upper()
-        line_no = start_line + text.count("\n", 0, match.start())
+        line_no = start_line + normalized.count("\n", 0, match.start())
         snippet = cmd.strip().splitlines()[0]
 
         size_match = _RACDCERT_KEYSIZE_RE.search(upper)

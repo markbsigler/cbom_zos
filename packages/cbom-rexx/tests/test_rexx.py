@@ -5,6 +5,7 @@ from pathlib import Path
 from cbom_core import PolicyRuleId, evaluate_findings
 from cbom_core.plugins import PluginRegistry, ScanContext
 from cbom_rexx import RexxScannerPlugin
+from cbom_rexx.scanner import scan_rexx_source
 
 _SAMPLE_REXX = """/* REXX - Payroll key rotation & transfer exec */
 rule_arr = 'AES     CBC     PKCS-PAD'
@@ -54,3 +55,21 @@ def test_rexx_sniff_does_not_hijack_pli_or_sql_files() -> None:
     assert pli_scanner.name == "pli"
     assert sql_scanner is not None
     assert sql_scanner.name == "db2"
+
+
+def test_rexx_multiline_racdcert_comma_continuation_preserves_size_and_lines() -> None:
+    src = (
+        "/* REXX */\n"
+        'ADDRESS TSO "RACDCERT ID(PAYSRV) GENCERT",\n'
+        "  \"SUBJECTSDN(CN('pay.corp'))\",\n"
+        "  \"SIZE(1024) WITHLABEL('PAY-CERT')\"\n"
+        'ADDRESS TSO "RACDCERT ID(PAYSRV) ADDRING(PAYRING)"\n'
+    )
+    findings = scan_rexx_source(src)
+    by_name = {f.name: f for f in findings}
+    assert "RSA-1024 (RACDCERT)" in by_name
+    assert by_name["RSA-1024 (RACDCERT)"].line_numbers == (2,)
+    assert "RACF-Keyring:PAYRING" in by_name
+    assert by_name["RACF-Keyring:PAYRING"].line_numbers == (5,)
+    assessments = evaluate_findings(findings)
+    assert any(a.rule_id is PolicyRuleId.WEAK_ALGORITHM for a in assessments)
