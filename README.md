@@ -103,7 +103,7 @@ uv run cbom-zos /path/to/zos-app \
 
 - **Extensionless PDS members:** Pass `--include-extensionless` to enable content-sniffing across extensionless PDS members downloaded via Zowe CLI, Endevor, or IBM DBB.
 - **EBCDIC files:** Pass `--encoding cp037` or `--encoding cp1047` (or `--encoding auto` for automatic UTF-8/EBCDIC detection).
-- **Delta / PR scans:** Pass `--changed-files-from changed.txt` (one path per line) to scan only modified source members.
+- **Delta / PR scans:** Pass `--file-list changed.txt` (one path per line) to scan only modified source members.
 
 ---
 

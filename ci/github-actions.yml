@@ -31,7 +31,6 @@ jobs:
         continue-on-error: true
         run: |
           ARGS=(
-            .
             --app-name "${{ github.event.repository.name }}"
             --unit-hierarchy
             --deterministic
@@ -40,6 +39,11 @@ jobs:
             --emit cyclonedx,sarif,markdown,junit
             --fail-on-expired-suppressions
           )
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ -s changed-files.txt ]; then
+            ARGS+=(--file-list changed-files.txt)
+          else
+            ARGS+=(.)
+          fi
           if [ -f cbom-zos.toml ]; then
             ARGS+=(--config cbom-zos.toml)
           fi
@@ -48,7 +52,11 @@ jobs:
           else
             ARGS+=(--fail-on critical)
           fi
-          cbom-zos "${ARGS[@]}"
+          docker run --rm \
+            -v "${{ github.workspace }}:/work" \
+            -w /work \
+            ghcr.io/markbsigler/cbom-zos:latest \
+            "${ARGS[@]}"
 
       - name: Upload SARIF to GitHub Code Scanning
         if: always() && hashFiles('cbom-out/cbom.sarif.json') != ''
