@@ -2,7 +2,7 @@
 # Stage 1 (builder): installs uv + OpenJDK to compile the ANTLR4 HLASM grammar once.
 # Stage 2 (runtime): slim Python image with ZERO Java runtime — fast and small in CI.
 
-FROM python:3.13-slim AS builder
+FROM python:3.15-slim AS builder
 
 ARG ANTLR4_VERSION=4.13.2
 
@@ -32,7 +32,7 @@ RUN curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
         packages/cbom-hlasm/src/cbom_hlasm/generated/ \
     && rm -rf packages/cbom-hlasm/src/cbom_hlasm/generated/packages /tmp/antlr4-complete.jar
 
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 LABEL org.opencontainers.image.title="cbom-zos" \
       org.opencontainers.image.description="IBM z/OS Multi-Language CycloneDX 1.6 CBOM Scanner" \
