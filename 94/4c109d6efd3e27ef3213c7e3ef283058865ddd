@@ -1,0 +1,21 @@
+.dockerignore
+  s_7dcdc14ff790cf::t_e338ac077a8c5f 1-14
+Dockerfile
+  s_7dcdc14ff790cf::t_fb77be8b44c8d8 44-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "944c109d6efd3e27ef3213c7e3ef283058865ddd",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
