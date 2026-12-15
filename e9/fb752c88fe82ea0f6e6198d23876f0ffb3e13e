@@ -1,0 +1,25 @@
+CHANGELOG.md
+  s_7dcdc14ff790cf::t_cc10e5cfc45a25 55-58
+packages/cbom-jcl/src/cbom_jcl/_attls.py
+  s_7dcdc14ff790cf::t_df2e1a5bfc7c20 1-84
+packages/cbom-jcl/src/cbom_jcl/scanner.py
+  s_7dcdc14ff790cf::t_698807937a2b82 25-26,126-136,145-152,154,162-163,165,170,187,198-199,218,227,232-233,239,243-244
+packages/cbom-jcl/tests/test_jcl.py
+  s_7dcdc14ff790cf::t_d0da423b5180ee 229-244
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e9fb752c88fe82ea0f6e6198d23876f0ffb3e13e",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
