@@ -6,11 +6,12 @@ import argparse
 import json
 import logging
 import sys
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Final, cast
+from typing import Final
 
+from .baseline import load_cbom_json, protect_baseline
 from .cbom_builder import CycloneDXCBOMDict, build_cyclonedx_cbom
 from .config import PolicyConfig, ScanSettings, load_policy_config
 from .encodings import AUTO_ENCODING, validate_encoding
@@ -268,16 +269,6 @@ def _write_output(rendered: str, output_path: Path | None) -> None:
         print(rendered)
 
 
-def _load_cbom_json(target: Path, *, baseline: bool = False) -> CycloneDXCBOMDict:
-    parsed = json.loads(target.read_text(encoding="utf-8"))
-    if not isinstance(parsed, dict):
-        msg = f"Expected JSON object in {target}"
-        raise TypeError(msg)
-    if baseline:
-        _check_baseline(parsed, target)
-    return cast("CycloneDXCBOMDict", parsed)
-
-
 def _validate_cbom(cbom: CycloneDXCBOMDict) -> tuple[list[str], int]:
     try:
         errors = validate_cyclonedx_cbom(cbom)
@@ -328,41 +319,6 @@ def _output_paths(
     return paths
 
 
-def _protect_baseline(path: Path, outputs: Iterable[Path | None]) -> None:
-    resolved = path.resolve()
-    for output in outputs:
-        if output is not None and (
-            output.resolve() == resolved
-            or (path.exists() and output.exists() and output.samefile(path))
-        ):
-            msg = f"Output {output} would overwrite the baseline {path}"
-            raise ValueError(msg)
-
-
-def _check_baseline(baseline: dict[str, object], path: Path) -> None:
-    if baseline.get("bomFormat") != "CycloneDX" or baseline.get("specVersion") != "1.6":
-        msg = f"Expected a CycloneDX 1.6 baseline in {path}"
-        raise ValueError(msg)
-    components = baseline.get("components")
-    if not isinstance(components, list):
-        msg = f"Expected a components array in baseline {path}"
-        raise TypeError(msg)
-    for index, component in enumerate(components):
-        if not _valid_baseline_component(component):
-            msg = f"Invalid components[{index}] in baseline {path}"
-            raise ValueError(msg)
-
-
-def _valid_baseline_component(component: object) -> bool:
-    if not isinstance(component, dict) or not isinstance(component.get("name"), str):
-        return False
-    kind = component.get("type")
-    if kind != "cryptographic-asset":
-        return isinstance(kind, str)
-    props = component.get("cryptoProperties")
-    return isinstance(props, dict) and isinstance(props.get("assetType"), str)
-
-
 def _run_merge_mode(args: argparse.Namespace, configured: Path | None) -> int:
     if args.diff_baseline is not None or args.fail_on_regression:
         print("cbom-zos: error: --merge cannot compare baselines", file=sys.stderr)
@@ -374,8 +330,8 @@ def _run_merge_mode(args: argparse.Namespace, configured: Path | None) -> int:
         )
         return EXIT_CLI_ERROR
     if configured is not None:
-        _protect_baseline(configured, [args.output])
-    loaded = [_load_cbom_json(target) for target in args.targets]
+        protect_baseline(configured, [args.output])
+    loaded = [load_cbom_json(target) for target in args.targets]
 
     merged = merge_cyclonedx_cboms(
         loaded,
@@ -531,8 +487,8 @@ def _run_scan(
     outputs = _output_paths(args, baseline_path)
     for path in {configured, baseline_path}:
         if path is not None:
-            _protect_baseline(path, outputs.values())
-    baseline = _load_cbom_json(baseline_path, baseline=True) if baseline_path else None
+            protect_baseline(path, outputs.values())
+    baseline = load_cbom_json(baseline_path, baseline=True) if baseline_path else None
     report = _scan(args, config, args.config.parent if args.config else None)
 
     app_name = args.app_name or (

@@ -6,7 +6,8 @@ import logging
 import sys
 from collections.abc import Sequence
 from pathlib import Path
-from typing import cast
+
+from cbom_core.baseline import load_cbom_json, protect_baseline
 
 from . import __version__
 from .cbom_builder import CycloneDXCBOMDict, build_cyclonedx_cbom
@@ -181,17 +182,9 @@ def _validate_cbom_or_report(cbom: CycloneDXCBOMDict) -> int:
     return 0
 
 
-def _load_cbom_json(target: Path) -> CycloneDXCBOMDict:
-    parsed = json.loads(target.read_text(encoding="utf-8"))
-    if not isinstance(parsed, dict):
-        msg = f"Expected JSON object in {target}"
-        raise TypeError(msg)
-    return cast("CycloneDXCBOMDict", parsed)
-
-
 def _run_merge_mode(args: argparse.Namespace) -> int:
     try:
-        loaded = [_load_cbom_json(target) for target in args.targets]
+        loaded = [load_cbom_json(target) for target in args.targets]
     except (OSError, ValueError, TypeError) as exc:
         print(f"cbom-hlasm: error: {exc}", file=sys.stderr)
         return 2
@@ -213,7 +206,7 @@ def _render_diff_output(
     report: ScanReport,
 ) -> tuple[str | None, int]:
     try:
-        baseline = _load_cbom_json(args.diff_baseline)
+        baseline = load_cbom_json(args.diff_baseline, baseline=True)
     except (OSError, ValueError, TypeError) as exc:
         print(f"cbom-hlasm: error: {exc}", file=sys.stderr)
         return None, 2
@@ -298,6 +291,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     source_format = SourceFormat(args.source_format)
 
     try:
+        if args.diff_baseline is not None:
+            protect_baseline(args.diff_baseline, [args.output])
         config: PolicyConfig | None = (
             load_policy_config(args.config) if args.config is not None else None
         )

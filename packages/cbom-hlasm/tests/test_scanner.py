@@ -1645,6 +1645,12 @@ def test_hlasm_expr_evaluator_edge_cases_and_legacy_cli_errors(
     asm.write_text("M CSECT\n LHI R0,20\n KMC R2,R4\n END\n", encoding="utf-8")
     assert main([str(asm), "--diff", str(bad_json)]) == 2
 
+    baseline = tmp_path / "baseline.json"
+    assert main([str(asm), "-o", str(baseline)]) == 0
+    before = baseline.read_bytes()
+    assert main([str(asm), "--diff", str(baseline), "-o", str(baseline)]) == 2
+    assert baseline.read_bytes() == before
+
 
 def test_hlasm_cfg_bitmask_ops_and_branch_forms() -> None:
     from cbom_hlasm._cfg import RegState, meet_states  # noqa: PLC0415
