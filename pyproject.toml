@@ -22,6 +22,7 @@ classifiers = [
 ]
 dependencies = [
     "cbom-core",
+    "cbom-hlasm",
 ]
 
 [project.optional-dependencies]
@@ -48,6 +49,7 @@ members = ["packages/*"]
 
 [tool.uv.sources]
 cbom-core = { workspace = true }
+cbom-hlasm = { workspace = true }
 
 [tool.ruff]
 target-version = "py311"
@@ -94,6 +96,7 @@ explicit_package_bases = true
 mypy_path = [
     "src",
     "packages/cbom-core/src",
+    "packages/cbom-hlasm/src",
 ]
 exclude = ["generated/"]
 
@@ -113,12 +116,14 @@ disallow_subclassing_any = false
 [tool.pytest.ini_options]
 testpaths = [
     "packages/cbom-core/tests",
+    "packages/cbom-hlasm/tests",
 ]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 
 [tool.coverage.run]
 source = [
     "cbom_core",
+    "cbom_hlasm",
 ]
 omit = ["*/generated/*"]
 

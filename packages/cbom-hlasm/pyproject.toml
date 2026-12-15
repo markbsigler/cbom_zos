@@ -21,6 +21,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    "cbom-core",
     # Must match ANTLR4_TOOLS_ANTLR_VERSION used to generate grammar/HLASMCrypto.g4
     "antlr4-python3-runtime==4.13.2",
 ]
@@ -32,6 +33,9 @@ validate = [
 
 [project.scripts]
 cbom-hlasm = "cbom_hlasm.cli:main"
+
+[project.entry-points."cbom_zos.scanners"]
+hlasm = "cbom_hlasm.plugin:HLASMScannerPlugin"
 
 [dependency-groups]
 dev = [

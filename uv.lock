@@ -9,7 +9,17 @@ resolution-markers = [
 [manifest]
 members = [
     "cbom-core",
+    "cbom-hlasm",
     "cbom-zos",
+]
+
+[[package]]
+name = "antlr4-python3-runtime"
+version = "4.13.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/33/5f/2cdf6f7aca3b20d3f316e9f505292e1f256a32089bd702034c29ebde6242/antlr4_python3_runtime-4.13.2.tar.gz", hash = "sha256:909b647e1d2fc2b70180ac586df3933e38919c85f98ccc656a96cd3f25ef3916", size = 117467, upload-time = "2024-08-03T19:00:12.757Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/89/03/a851e84fcbb85214dc637b6378121ef9a0dd61b4c65264675d8a5c9b1ae7/antlr4_python3_runtime-4.13.2-py3-none-any.whl", hash = "sha256:fe3835eb8d33daece0e799090eda89719dbccee7aa39ef94eed3818cafa5a7e8", size = 144462, upload-time = "2024-08-03T19:00:11.134Z" },
 ]
 
 [[package]]
@@ -112,10 +122,11 @@ requires-dist = [{ name = "jsonschema", marker = "extra == 'validate'", specifie
 provides-extras = ["validate"]
 
 [[package]]
-name = "cbom-zos"
+name = "cbom-hlasm"
 version = "0.1.0"
-source = { editable = "." }
+source = { editable = "packages/cbom-hlasm" }
 dependencies = [
+    { name = "antlr4-python3-runtime" },
     { name = "cbom-core" },
 ]
 
@@ -137,7 +148,52 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "antlr4-python3-runtime", specifier = "==4.13.2" },
     { name = "cbom-core", editable = "packages/cbom-core" },
+    { name = "jsonschema", marker = "extra == 'validate'", specifier = ">=4.23" },
+]
+provides-extras = ["validate"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "antlr4-tools", specifier = ">=0.2.1" },
+    { name = "jsonschema", specifier = ">=4.23" },
+    { name = "mypy", specifier = ">=1.15" },
+    { name = "pytest", specifier = ">=8.3" },
+    { name = "pytest-cov", specifier = ">=6.0" },
+    { name = "ruff", specifier = ">=0.15" },
+    { name = "types-jsonschema", specifier = ">=4.23" },
+]
+
+[[package]]
+name = "cbom-zos"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "cbom-core" },
+    { name = "cbom-hlasm" },
+]
+
+[package.optional-dependencies]
+validate = [
+    { name = "jsonschema" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "antlr4-tools" },
+    { name = "jsonschema" },
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "ruff" },
+    { name = "types-jsonschema" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cbom-core", editable = "packages/cbom-core" },
+    { name = "cbom-hlasm", editable = "packages/cbom-hlasm" },
     { name = "jsonschema", marker = "extra == 'validate'", specifier = ">=4.23" },
 ]
 provides-extras = ["validate"]
