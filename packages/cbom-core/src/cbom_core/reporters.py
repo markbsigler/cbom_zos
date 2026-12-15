@@ -107,6 +107,7 @@ class CBOMComponentChangeDict(TypedDict):
     changedFields: list[str]
     before: dict[str, object]
     after: dict[str, object]
+    riskyAfter: NotRequired[bool]
 
 
 class CBOMDiffDict(TypedDict):
@@ -692,6 +693,7 @@ def diff_cyclonedx_cboms(
                     "changedFields": diff_fields,
                     "before": {k: before_snap[k] for k in diff_fields},
                     "after": {k: after_snap[k] for k in diff_fields},
+                    "riskyAfter": _is_risky_component(curr_comp),
                 }
             )
         else:
@@ -754,6 +756,15 @@ def _is_risky_component(comp: CryptoAssetComponentDict) -> bool:
     return qsl == 0 and algo.get("primitive") in {"pke", "signature", "key-agree"}
 
 
+def _new_locations(change: CBOMComponentChangeDict) -> list[str]:
+    before = change["before"].get("locations")
+    after = change["after"].get("locations")
+    if not isinstance(before, list) or not isinstance(after, list):
+        return []
+    known = {str(loc) for loc in before}
+    return [str(loc) for loc in after if str(loc) not in known]
+
+
 def detect_cbom_regressions(diff: CBOMDiffDict) -> list[str]:
     """Identify newly added risky assets or downgraded security levels in a diff."""
     regressions: list[str] = []
@@ -764,6 +775,12 @@ def detect_cbom_regressions(diff: CBOMDiffDict) -> list[str]:
                 f"({comp['cryptoProperties']['assetType']})"
             )
     for change in diff["changed"]:
+        new_sites = _new_locations(change)
+        if change.get("riskyAfter") and new_sites:
+            regressions.append(
+                f"New usage of risky cryptographic asset {change['name']}: "
+                f"{', '.join(new_sites)}"
+            )
         before_csl = change["before"].get("classicalSecurityLevel")
         after_csl = change["after"].get("classicalSecurityLevel")
         if (

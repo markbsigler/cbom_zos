@@ -664,3 +664,19 @@ def test_cli_merge_single_formats_diff_baseline_and_config_targets(
         json.loads(bad_cbom.read_text(encoding="utf-8")),
     )
     assert rc == EXIT_SCHEMA_ERROR
+
+
+def test_new_usage_of_an_already_risky_asset_is_a_regression(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "one.asm").write_text(_WEAK_HLASM, encoding="utf-8")
+    baseline = tmp_path / "baseline.json"
+    assert main([str(app), "-o", str(baseline), "--output-format", "cyclonedx"]) == 0
+    (app / "two.asm").write_text(_WEAK_HLASM.replace("WEAKMOD", "COPYMOD"), "utf-8")
+    code = main(
+        [str(app), "--diff", str(baseline), "--fail-on-regression", "--fail-on", "none"]
+    )
+    assert code == EXIT_GOVERNANCE_FAILURE
+    assert "New usage of risky cryptographic asset" in capsys.readouterr().err
