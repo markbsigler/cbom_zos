@@ -11,15 +11,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=ghcr.io/astral-sh/uv:0.6 /uv /uvx /usr/local/bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /uvx /usr/local/bin/
 
 WORKDIR /app
-COPY pyproject.toml uv.lock README.md Makefile ./
+COPY pyproject.toml uv.lock README.md LICENSE Makefile ./
 COPY src ./src
 COPY packages ./packages
 
-RUN uv sync --all-packages --no-dev
-RUN ANTLR4_TOOLS_ANTLR_VERSION=${ANTLR4_VERSION} uv run antlr4 \
+RUN uv sync --all-packages --no-dev --extra validate --frozen
+RUN ANTLR4_TOOLS_ANTLR_VERSION=${ANTLR4_VERSION} uvx --from antlr4-tools antlr4 \
         -Dlanguage=Python3 -no-visitor \
         -o packages/cbom-hlasm/src/cbom_hlasm/generated \
         packages/cbom-hlasm/grammar/HLASMCrypto.g4 \
