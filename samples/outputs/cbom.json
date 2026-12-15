@@ -603,7 +603,7 @@
       "cryptoProperties": {
         "assetType": "protocol",
         "protocolProperties": {
-          "type": "tls"
+          "type": "other"
         }
       },
       "evidence": {
@@ -1096,7 +1096,7 @@
           ],
           "parameterSetIdentifier": "256",
           "executionEnvironment": "hardware",
-          "classicalSecurityLevel": 256,
+          "classicalSecurityLevel": 128,
           "nistQuantumSecurityLevel": 2
         },
         "oid": "2.16.840.1.101.3.4.2.1"
@@ -1133,7 +1133,7 @@
       "cryptoProperties": {
         "assetType": "protocol",
         "protocolProperties": {
-          "type": "tls"
+          "type": "other"
         }
       },
       "evidence": {
@@ -1262,7 +1262,7 @@
           ],
           "parameterSetIdentifier": "256",
           "executionEnvironment": "hardware",
-          "classicalSecurityLevel": 256,
+          "classicalSecurityLevel": 128,
           "nistQuantumSecurityLevel": 2
         },
         "oid": "2.16.840.1.101.3.4.2.1"
@@ -2102,7 +2102,7 @@
       "cryptoProperties": {
         "assetType": "protocol",
         "protocolProperties": {
-          "type": "tls"
+          "type": "other"
         }
       },
       "evidence": {
@@ -2359,7 +2359,7 @@
             "location": "samples/payroll-zos/pli/PAYPLI01.pli",
             "line": 4,
             "symbol": "KEY_LABEL",
-            "additionalContext": "PLI-PROCEDURE=PAYPLI01 | DCL KEY_LABEL CHAR(64) INIT('PAYROLL.PLI.AES256.KEY')"
+            "additionalContext": "PLI-PROCEDURE=PAYPLI01 | KEY_LABEL CHAR(64) INIT('PAYROLL.PLI.AES256.KEY')"
           }
         ]
       },
@@ -2552,7 +2552,7 @@
       "cryptoProperties": {
         "assetType": "protocol",
         "protocolProperties": {
-          "type": "tls",
+          "type": "other",
           "version": "none"
         }
       },
