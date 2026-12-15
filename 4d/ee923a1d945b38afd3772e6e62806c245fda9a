@@ -1,0 +1,33 @@
+packages/cbom-core/src/cbom_core/textmask.py
+  s_7dcdc14ff790cf::t_710843a7cc2fc5 1-60
+CHANGELOG.md
+  s_7dcdc14ff790cf::t_73a2d30cbe1b3d 40-50
+packages/cbom-cobol/src/cbom_cobol/scanner.py
+  s_7dcdc14ff790cf::t_b960dd28848951 16,19,256,263,265,268,274,284,287,290-296,307,348,369,372,378-403,430
+packages/cbom-core/tests/test_core.py
+  s_7dcdc14ff790cf::t_3946d3120c9346 701-727
+packages/cbom-hlasm/grammar/HLASMCrypto.g4
+  s_7dcdc14ff790cf::t_bfc5f729414f4c 10
+packages/cbom-hlasm/tests/test_scanner.py
+  s_7dcdc14ff790cf::t_01c2fafef66f63 1709
+packages/cbom-jcl/src/cbom_jcl/scanner.py
+  s_7dcdc14ff790cf::t_c69a4740083c50 20,319,367-369,609,612-615,624,633,636-651,672
+packages/cbom-pli/src/cbom_pli/scanner.py
+  s_7dcdc14ff790cf::t_c3159f1af7d960 16,19,122,246,249-254,256,317,347,349,355,363-365,367-389,411
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4dee923a1d945b38afd3772e6e62806c245fda9a",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
