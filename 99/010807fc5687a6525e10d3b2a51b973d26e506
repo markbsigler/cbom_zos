@@ -1,0 +1,45 @@
+packages/cbom-hlasm/pyproject.toml
+  s_7dcdc14ff790cf::t_bbda3353af2f73 24,37-38
+  s_7dcdc14ff790cf::t_60adcc056af04c 39
+packages/cbom-hlasm/src/cbom_hlasm/validation.py
+  s_7dcdc14ff790cf::t_11618cf2687ed5 3,5
+  s_7dcdc14ff790cf::t_977ca181174568 1
+pyproject.toml
+  s_7dcdc14ff790cf::t_b1d4c0da4234d7 25,52,99,119,126
+packages/cbom-hlasm/src/cbom_hlasm/plugin.py
+  s_7dcdc14ff790cf::t_e31d8339df4932 1-8,10-12,14-53,57,61,69,72-75
+  s_7dcdc14ff790cf::t_94616b62368416 9,13,54-56,58-60,62-68,70-71
+packages/cbom-hlasm/src/cbom_hlasm/reporters.py
+  s_7dcdc14ff790cf::t_347b6d1a6e216e 10,37,79
+  s_7dcdc14ff790cf::t_1eabebaac9538e 7,14-20,34,38-39,45,50-54,56-57,67-73
+  s_7dcdc14ff790cf::t_979fdd36248462 55
+  s_7dcdc14ff790cf::t_74ad5b71766de3 1-6,8-9,11-12,21,28,32-33,35-36
+packages/cbom-hlasm/src/cbom_hlasm/cbom_builder.py
+  s_7dcdc14ff790cf::t_c6755f049939f2 1,4-11,13-14,16,18,23,27,30,32-43,47-54
+packages/cbom-hlasm/src/cbom_hlasm/config.py
+  s_7dcdc14ff790cf::t_ee3056a7751679 1-8
+packages/cbom-hlasm/src/cbom_hlasm/knowledge_base.py
+  s_7dcdc14ff790cf::t_59aa7758a7c969 1-53
+packages/cbom-hlasm/src/cbom_hlasm/models.py
+  s_7dcdc14ff790cf::t_2e1691e24e9337 1,5-14,24-34
+packages/cbom-hlasm/src/cbom_hlasm/policy.py
+  s_7dcdc14ff790cf::t_65f5168e1d02d9 1-9
+uv.lock
+  s_7dcdc14ff790cf::t_55b3574ae39bde 12,16-24,124-167,174,196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "99010807fc5687a6525e10d3b2a51b973d26e506",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
