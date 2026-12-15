@@ -69,17 +69,14 @@ _CIPHER_VAR_RE: Final[re.Pattern[str]] = re.compile(
 _FIXED_SEQ_RE: Final[re.Pattern[str]] = re.compile(r"^[0-9 ]{6}[ */Dd-]")
 
 
-def _strip_cobol_line(raw_line: str) -> str:
-    """Strip fixed-format COBOL sequence/ID columns and skip comment lines."""
+def _strip_cobol_line(raw_line: str, *, source_format: str = "fixed") -> str:
+    """Strip fixed-format COBOL columns (unless free-format) and comment lines."""
+    if source_format.lower() == "free":
+        return "" if raw_line.lstrip().startswith("*>") else raw_line.split("*>", 1)[0]
     if len(raw_line) >= 7 and _FIXED_SEQ_RE.match(raw_line):  # noqa: PLR2004
-        indicator = raw_line[6]
-        if indicator in {"*", "/"}:
-            return ""
-        return raw_line[7:72]
+        return "" if raw_line[6] in {"*", "/"} else raw_line[7:72]
     stripped = raw_line.lstrip()
-    if stripped.startswith(("*>", "*")):
-        return ""
-    return raw_line
+    return "" if stripped.startswith(("*>", "*")) else raw_line
 
 
 def _load_copybook_text(
@@ -286,11 +283,20 @@ def scan_cobol_source(  # noqa: PLR0913
     file_path: str = "<memory>",
     include_paths: Sequence[Path] = (),
     encoding: str = "utf-8",
+    source_format: str | None = None,
     ctx: ScanContext | None = None,
     registry: PluginRegistry | None = None,
 ) -> list[CryptoFinding]:
     """Scan Enterprise COBOL source text and return cryptographic findings."""
-    cleaned_lines = [_strip_cobol_line(ln) for ln in text.splitlines()]
+    effective_format = (
+        source_format
+        if source_format is not None
+        else (ctx.source_format if ctx is not None else "fixed")
+    )
+    cleaned_lines = [
+        _strip_cobol_line(ln, source_format=effective_format)
+        for ln in text.splitlines()
+    ]
     joined = "\n".join(cleaned_lines)
 
     prog_match = _PROGRAM_ID_RE.search(joined)
@@ -304,7 +310,10 @@ def scan_cobol_source(  # noqa: PLR0913
         loaded = _load_copybook_text(copy_match.group(1), include_paths, encoding)
         if loaded is not None:
             cb_path, cb_text = loaded
-            cb_lines = [_strip_cobol_line(ln) for ln in cb_text.splitlines()]
+            cb_lines = [
+                _strip_cobol_line(ln, source_format=effective_format)
+                for ln in cb_text.splitlines()
+            ]
             cb_vals, _ = _collect_data_values(
                 cb_lines,
                 file_path=str(cb_path),
@@ -389,6 +398,7 @@ class CobolScannerPlugin:
             file_path=str(ctx.file_path),
             include_paths=ctx.include_paths,
             encoding=ctx.encoding,
+            source_format=ctx.source_format,
             ctx=ctx,
             registry=ctx.registry,
         )

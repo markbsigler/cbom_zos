@@ -120,3 +120,29 @@ def test_cobol_structured_end_call_without_periods_detects_all_calls() -> None:
     names = [f.name for f in findings]
     assert "AES (CSNBSYE)" in names
     assert any("DES" in n or "DEA" in n for n in names)
+
+
+def test_cobol_free_format_preserves_columns_past_72(tmp_path: Path) -> None:
+    src = (
+        "        IDENTIFICATION DIVISION.\n"
+        "        PROGRAM-ID. FREEFMT1.\n"
+        "        DATA DIVISION.\n"
+        "        WORKING-STORAGE SECTION.\n"
+        "        01  WS-LONG-VERY-DESCRIPTIVE-KEY-LABEL PIC X(64) VALUE "
+        "'PAYROLL.FREEFORMAT.AES256.KEY'. *> inline comment\n"
+        "        01  WS-LONG-VERY-DESCRIPTIVE-RULE-ARRAY PIC X(16) VALUE "
+        "'AES     CBC     '.\n"
+        "        *> 01 WS-COMMENTED-KEY PIC X(16) VALUE '0011223344556677'.\n"
+        "        PROCEDURE DIVISION.\n"
+        "            CALL 'CSNBSYE' USING WS-RC WS-RSN "
+        "WS-LONG-VERY-DESCRIPTIVE-RULE-ARRAY.\n"
+    )
+    p = tmp_path / "FREEFMT1.cbl"
+    p.write_text(src, encoding="utf-8")
+
+    plugin = CobolScannerPlugin()
+    res = plugin.scan_file(ScanContext(file_path=p, text=src, source_format="free"))
+    names = {f.name for f in res.findings}
+    assert "CKDS-KeyLabel:PAYROLL.FREEFORMAT.AES256.KEY" in names
+    assert "AES (CSNBSYE)" in names
+    assert "WS-COMMENTED-KEY" not in names
