@@ -1,0 +1,29 @@
+.github/workflows/ci.yml
+  s_7dcdc14ff790cf::t_fdb5861a9bca1b 78,100-101
+.gitignore
+  s_7dcdc14ff790cf::t_bed7cec1269e38 21-23
+CHANGELOG.md
+  s_7dcdc14ff790cf::t_fbcfdf236f51a2 11-14
+Makefile
+  s_7dcdc14ff790cf::t_f0fff35f0b2ffe 13-18,22-23,25,32,52-60,62-63,66-68,71,74,77,80-85,87-91,94-100,103,114-117,120,125-133,137
+README.md
+  s_7dcdc14ff790cf::t_310047f2c2fbe8 56,87-94,97-100,102-106,123-130,132,134-135,148-150,153-158,221-222,225-227,282
+scripts/smoke-wheels.sh
+  s_7dcdc14ff790cf::t_826f6b7e0a2e73 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d2b23713a8b043e862c16059f8079f76c85f0538",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
