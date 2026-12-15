@@ -140,8 +140,10 @@ cbom-zos . \
 ### Time-Bounded Suppressions (`cbom-zos.toml`)
 
 ```toml
-[scan]
-app_name = "PAYROLL-ZOS"
+[app]
+name = "PAYROLL-ZOS"
+
+[policy]
 fail_on = "critical"
 
 [[suppressions]]

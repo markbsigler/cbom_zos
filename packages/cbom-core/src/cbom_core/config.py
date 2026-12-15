@@ -147,6 +147,7 @@ class PolicyConfig:
     suppressions: tuple[SuppressionRule, ...] = ()
     app: AppSettings = AppSettings()
     scan: ScanSettings = ScanSettings()
+    fail_on: RiskLevel | None = None
 
     def custom_macro_map(self) -> dict[str, CustomMacroRule]:
         """Return an opcode -> CustomMacroRule lookup dictionary."""
@@ -307,6 +308,23 @@ def _parse_suppression(raw: object, idx: int) -> SuppressionRule:
     )
 
 
+def _parse_policy_fail_on(raw_policy: object) -> RiskLevel | None:
+    if raw_policy is None:
+        return None
+    if not isinstance(raw_policy, dict):
+        msg = "policy: expected a table"
+        raise TypeError(msg)
+    policy_tbl = cast("dict[str, object]", raw_policy)
+    raw_fail_on = _optional_str(policy_tbl, "fail_on", "policy")
+    if raw_fail_on is None or raw_fail_on.lower() == "none":
+        return None
+    level = RiskLevel(raw_fail_on.lower())
+    if level is RiskLevel.LOW:
+        msg = "policy.fail_on: expected one of critical, high, medium, or none"
+        raise ValueError(msg)
+    return level
+
+
 def _parse_overrides(raw_policy: object) -> tuple[tuple[PolicyRuleId, RiskLevel], ...]:
     if raw_policy is None:
         return ()
@@ -432,6 +450,7 @@ def loads_policy_config(text: str) -> PolicyConfig:
         suppressions=suppressions,
         app=_parse_app_settings(data.get("app")),
         scan=_parse_scan_settings(data.get("scan")),
+        fail_on=_parse_policy_fail_on(data.get("policy")),
     )
 
 

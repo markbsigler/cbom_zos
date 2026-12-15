@@ -37,6 +37,7 @@ check: lint typecheck test
 sample:
 	uv run cbom-zos samples/payroll-zos \
 		--config samples/payroll-zos/cbom-zos.toml \
+		--fail-on none \
 		--app-name PAYROLL-ZOS \
 		--app-version 2.4.0 \
 		--unit-hierarchy \

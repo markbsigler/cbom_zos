@@ -192,9 +192,13 @@ def build_parser() -> argparse.ArgumentParser:
             RiskLevel.CRITICAL.value,
             RiskLevel.HIGH.value,
             RiskLevel.MEDIUM.value,
+            "none",
         ),
         default=None,
-        help="Exit with code 1 if any active finding meets or exceeds this risk",
+        help=(
+            "Exit with code 1 if any active finding meets or exceeds this risk "
+            "('none' disables config fail_on)"
+        ),
     )
     parser.add_argument(
         "--fail-on-regression",
@@ -454,16 +458,24 @@ def _parse_emit_formats(raw_emit: str) -> list[str]:
     return formats
 
 
+def _resolve_fail_on(
+    args: argparse.Namespace, config: PolicyConfig | None
+) -> RiskLevel | None:
+    if args.fail_on == "none":
+        return None
+    if args.fail_on is not None:
+        return RiskLevel(args.fail_on)
+    return config.fail_on if config is not None else None
+
+
 def _compute_exit_code(
     args: argparse.Namespace,
     assessments: Sequence[PolicyAssessment],
     *,
-    schema_rc: int,
+    effective_fail_on: RiskLevel | None,
     expired: Sequence[SuppressionRule],
     regressions: Sequence[str],
 ) -> int:
-    if schema_rc != EXIT_OK:
-        return schema_rc
     if args.fail_on_expired_suppressions and expired:
         for supp in expired:
             print(
@@ -475,8 +487,8 @@ def _compute_exit_code(
         for reg in regressions:
             print(f"cbom-zos: regression: {reg}", file=sys.stderr)
         return EXIT_GOVERNANCE_FAILURE
-    if args.fail_on is not None and exceeds_threshold(
-        assessments, RiskLevel(args.fail_on)
+    if effective_fail_on is not None and exceeds_threshold(
+        assessments, effective_fail_on
     ):
         return EXIT_POLICY_FAILURE
     return EXIT_OK
@@ -619,7 +631,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.validate:
         schema_errors, schema_rc = _validate_cbom(cbom)
 
-    fail_on_level = RiskLevel(args.fail_on) if args.fail_on else RiskLevel.CRITICAL
+    effective_fail_on = _resolve_fail_on(args, config)
+    fail_on_level = effective_fail_on or RiskLevel.CRITICAL
 
     try:
         if args.output_dir is not None:
@@ -654,10 +667,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"cbom-zos: error: {exc}", file=sys.stderr)
         return EXIT_CLI_ERROR
 
-    return _compute_exit_code(
+    return schema_rc or _compute_exit_code(
         args,
         assessments,
-        schema_rc=schema_rc,
+        effective_fail_on=effective_fail_on,
         expired=expired,
         regressions=regressions,
     )

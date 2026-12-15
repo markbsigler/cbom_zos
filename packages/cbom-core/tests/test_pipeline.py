@@ -233,7 +233,23 @@ def test_polyglot_payroll_showcase_all_nine_scanners_and_dedup(
             "cyclonedx,sarif,markdown,junit",
         ]
     )
-    assert rc == EXIT_OK
+    assert rc == EXIT_POLICY_FAILURE
+
+    # Passing --fail-on none overrides [policy].fail_on from cbom-zos.toml.
+    rc_override = main(
+        [
+            str(sample_dir),
+            "--config",
+            str(sample_dir / "cbom-zos.toml"),
+            "--fail-on",
+            "none",
+            "--output-dir",
+            str(tmp_path / "payroll-none"),
+            "--emit",
+            "cyclonedx",
+        ]
+    )
+    assert rc_override == EXIT_OK
 
     cbom = json.loads((out_dir / "cbom.json").read_text(encoding="utf-8"))
     assert_cbom_schema_valid(cbom)
