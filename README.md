@@ -53,7 +53,7 @@ Mainframe source files frequently embed subsystem statements inside host languag
 
 ## Supported Languages & Subsystems
 
-Run `uv run cbom-zos --list-scanners` to verify all auto-discovered plugins:
+Run `make scanners` to verify all auto-discovered plugins:
 
 | Scanner | Extensions | Embedded Block Kinds | What It Detects |
 | --- | --- | --- | --- |
@@ -84,31 +84,26 @@ Run `uv run cbom-zos --list-scanners` to verify all auto-discovered plugins:
 git clone https://github.com/markbsigler/cbom_zos.git
 cd cbom_zos
 
-# Install all workspace packages and generate the HLASM ANTLR4 parser
-make setup
-
-# View all available developer & CI targets
-make help
-
-# List all discovered language/subsystem plugins
-uv run cbom-zos --list-scanners
-
-# Run Ruff, strict mypy, pytest (>=95% coverage), and the README examples
-make check
-
-# Audit locked dependencies for known vulnerabilities (pip-audit)
-make audit
-
-# Optional: run the lint/type hooks before every commit
-uvx pre-commit install
-
-# Run the polyglot PAYROLL-ZOS showcase (emits validated outputs to samples/outputs/)
-make sample
+make setup        # install all workspace packages and generate the HLASM ANTLR4 parser
+make help         # list every developer and CI target
+make scanners     # list the auto-discovered language/subsystem plugins
+make check        # Ruff, strict mypy, pytest (>=95% coverage) and the README examples
+make audit        # audit locked dependencies for known vulnerabilities (pip-audit)
+make sample       # run the polyglot PAYROLL-ZOS showcase into samples/outputs/
+make ci           # check + lock check + sample: the same gates CI runs
+make hooks        # optional: install the pre-commit hooks
 ```
 
+Scan your own application with `make scan APP=/path/to/zos-app` (reports go to
+`cbom-out/`; override with `OUT=...` and pass extra CLI options with
+`SCAN_ARGS="--fail-on high --config cbom-zos.toml"`).
+
 Use `make build` for releases. It generates the HLASM parser before building the
-workspace wheels and source distributions. CI installs the wheels in a fresh
-environment and checks that all nine scanners process the payroll sample.
+workspace wheels and source distributions. `make smoke` installs those wheels
+into a fresh virtual environment and checks that all nine scanners process the
+payroll sample; CI runs the same script. Other useful targets: `make format`,
+`make test-fast`, `make cov-html`, `make lock-check`, `make upgrade`, and
+`make clean`.
 
 ### Releasing
 
@@ -125,14 +120,19 @@ builds the distributions and image without publishing anything. The CI templates
 ### Container Usage (Zero-Java Runtime)
 
 ```bash
-# Build the multi-stage image (compiles ANTLR4 in builder stage only)
-make container   # uses Podman when installed, otherwise Docker
+make container          # build the multi-stage image; Podman is preferred, Docker is the fallback
+make container-sample   # scan the payroll sample in the image as a non-root user
+```
 
-# Scan a mounted z/OS application directory. The image runs as a non-root
-# user (uid 10001), so pass your own uid/gid to write into the bind mount
-# (`--userns=keep-id` is Podman's rootless equivalent; with Docker, drop it).
+Select the engine explicitly with `CONTAINER_ENGINE=docker`. To scan your own
+application, mount it read-only and an output directory. The image runs as a
+non-root user (uid 10001), so pass your own uid/gid to write into the bind mount
+(`--userns=keep-id` is Podman's rootless equivalent; with Docker, drop it):
+
+```bash
 mkdir -p cbom-out
-podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" -v "$(pwd)/samples/payroll-zos:/work:ro" -v "$(pwd)/cbom-out:/out" \
+podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
+  -v "$(pwd)/samples/payroll-zos:/work:ro" -v "$(pwd)/cbom-out:/out" \
   cbom-zos:local /work \
     --config /work/cbom-zos.toml \
     --fail-on none \
@@ -145,21 +145,17 @@ podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" -v "$(pwd)/samples/p
 ### Scan an Application Directory
 
 ```bash
-uv run cbom-zos /path/to/zos-app \
-  --app-name PAYROLL-ZOS \
-  --app-version 2.4.0 \
-  --config cbom-zos.toml \
-  -I /path/to/copybooks \
-  -I /path/to/maclib \
-  --unit-hierarchy \
-  --deterministic \
-  --validate \
-  --jobs 4 \
-  --output-dir cbom-out \
-  --emit cyclonedx,sarif,markdown,junit
+make scan APP=/path/to/zos-app OUT=cbom-out SCAN_ARGS="\
+  --app-name PAYROLL-ZOS --app-version 2.4.0 --config cbom-zos.toml \
+  -I /path/to/copybooks -I /path/to/maclib --jobs 4"
 ```
 
-Common additional CLI options (`uv run cbom-zos --help`):
+`make scan` always adds `--unit-hierarchy --deterministic --validate`, writes
+CycloneDX, SARIF, Markdown and JUnit reports to `OUT`, and appends `SCAN_ARGS`,
+so later options override these defaults. With the CLI installed, the same scan is
+`cbom-zos /path/to/zos-app …` (or `uv run cbom-zos …` from the workspace).
+
+Common additional CLI options (`make scan APP=. SCAN_ARGS=--help` or `cbom-zos --help`):
 
 - **Single-report mode:** Use `--output-format {cyclonedx,sarif,markdown,junit}` and `-o <file>` (or stdout) instead of `--output-dir` + `--emit`. With a baseline, the default output is a JSON diff; `markdown` produces a Markdown diff. Explicit `cyclonedx`, `sarif`, and `junit` still emit the requested report.
 - **Copybooks & includes:** Pass `-I` / `--include-path` (alias `--copybook-path`) repeatedly to resolve COBOL `COPY`, PL/I `%INCLUDE`, and HLASM `COPY`/MACLIB members.
@@ -222,19 +218,13 @@ the PR or release job. Do not regenerate it from the revision being evaluated.
 
 ```bash
 # On the approved revision
-uv run cbom-zos samples/payroll-zos \
-  --config samples/payroll-zos/cbom-zos.toml \
-  --fail-on none --deterministic --validate --output-dir baseline --emit cyclonedx
+make scan APP=samples/payroll-zos OUT=baseline SCAN_ARGS="\
+  --config samples/payroll-zos/cbom-zos.toml --fail-on none --emit cyclonedx"
 
 # On the candidate revision, allow pre-existing findings but gate on regressions
-uv run cbom-zos samples/payroll-zos \
-  --config samples/payroll-zos/cbom-zos.toml \
-  --fail-on none --deterministic --validate \
-  --diff baseline/cbom.json \
-  --fail-on-regression \
-  --fail-on-expired-suppressions \
-  --output-dir cbom-out \
-  --emit cyclonedx,sarif,markdown,junit
+make scan APP=samples/payroll-zos OUT=cbom-out SCAN_ARGS="\
+  --config samples/payroll-zos/cbom-zos.toml --fail-on none \
+  --diff baseline/cbom.json --fail-on-regression --fail-on-expired-suppressions"
 ```
 
 `--fail-on-regression` requires `--diff` or `[app].baseline_cbom` for a full
@@ -289,7 +279,7 @@ scanning keeps alerts stable when code moves, and each rule exposes
 
 ### Pytest Test-Automation Helpers
 
-Run these examples from the repository root with `uv run python -m doctest README.md`.
+Run these examples from the repository root with `make doctest`.
 The IMS database definition passes the critical threshold. The HLASM fixture
 intentionally fails it, so the second test expects an assertion.
 

@@ -8,6 +8,10 @@ explicitly.
 ## [Unreleased]
 
 ### Added
+- Make targets for every documented workflow: `scanners`, `scan` (`APP`, `OUT`,
+  `SCAN_ARGS`), `doctest`, `hooks`, `pre-commit`, `lock-check`, `upgrade`,
+  `smoke` (wheel smoke test, shared with CI via `scripts/smoke-wheels.sh`) and
+  `container-sample`; `UV` can be overridden.
 - Exit code `5` (scan incomplete) when a file cannot be read or decoded, a
   scanner crashes, or an internal error occurs; reports are still written.
 - `--encoding auto` (default) with a built-in `cp1047` codec and EBCDIC
