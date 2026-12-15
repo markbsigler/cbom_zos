@@ -41,6 +41,8 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app/src /app/src
 COPY --from=builder /app/packages /app/packages
+# Source files may carry restrictive host modes; the non-root user must read them.
+RUN chmod -R a+rX /app
 
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONDONTWRITEBYTECODE=1 \
