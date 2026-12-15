@@ -1,0 +1,27 @@
+README.md
+  s_7dcdc14ff790cf::t_470f7481dcd6e6 253-268
+packages/cbom-core/src/cbom_core/cli.py
+  s_7dcdc14ff790cf::t_ee0d02a72ed43e 379
+packages/cbom-core/src/cbom_core/reporters.py
+  s_7dcdc14ff790cf::t_17fa34f371f9e9 4,62-63,86,137-150,155,165-166,168-171,210,228,234-255,258-259
+packages/cbom-core/tests/test_pipeline.py
+  s_7dcdc14ff790cf::t_6b9e68b5110e78 6,772-797
+samples/outputs/cbom.sarif.json
+  s_7dcdc14ff790cf::t_76fa0132606693 10,18-21,24-31,40-43,46-53,62-65,68-75,84-87,90-97,106-109,112-119,128-131,134-141,150-153,156-163,195-197,225-227,255-257,285-287,315-317,345-347,375-377,405-407,435-437,465-467,495-497,525-527,555-557,585-587,615-617,645-647,675-677,705-707,735-737,765-767,795-797,825-827,857-859
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9c505627f43d4824e6fd8e7e72d26a597599516f",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
