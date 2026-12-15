@@ -155,7 +155,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         type=Path,
         default=[],
-        help="Directory to search for COPY/%INCLUDE/maclib members (repeatable)",
+        help="Directory to search for COPY/%%INCLUDE/maclib members (repeatable)",
     )
     parser.add_argument(
         "--exclude",

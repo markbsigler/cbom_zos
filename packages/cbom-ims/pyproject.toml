@@ -1,11 +1,12 @@
 [build-system]
-requires = ["hatchling>=1.25"]
-build-backend = "hatchling.build"
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
 
 [project]
 name = "cbom-ims"
 version = "0.1.0"
 description = "IBM IMS Connect HWSCFG, DBDGEN, and EXEC DLI CBOM scanner plugin"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["cbom-core"]
 
@@ -14,6 +15,3 @@ ims = "cbom_ims.scanner:ImsScannerPlugin"
 
 [project.entry-points."cbom_zos.embedded_scanners"]
 ims_dli = "cbom_ims.scanner:ImsScannerPlugin"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/cbom_ims"]

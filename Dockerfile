@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /uvx /usr/local/bin/
 
 WORKDIR /app
-COPY pyproject.toml uv.lock README.md LICENSE Makefile ./
+COPY pyproject.toml uv.lock README.md LICENSE THIRD-PARTY-LICENSES.md Makefile ./
 COPY src ./src
 COPY packages ./packages
 

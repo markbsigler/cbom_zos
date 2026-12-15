@@ -1,41 +1,58 @@
+SHELL := /usr/bin/env bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DEFAULT_GOAL := help
+
+# Keep aligned with Dockerfile and packages/cbom-hlasm/pyproject.toml
 ANTLR4_VERSION := 4.13.2
+HLASM_GRAMMAR := packages/cbom-hlasm/grammar/HLASMCrypto.g4
+HLASM_GEN_DIR := packages/cbom-hlasm/src/cbom_hlasm/generated
+PYTEST_ARGS ?=
+DOCKER_IMAGE ?= cbom-zos:local
 
-.PHONY: sync generate setup lint format typecheck test check sample clean
+.PHONY: help sync generate setup lint format typecheck test test-fast cov-html check sample ci build docker clean clean-generated
 
-sync:
+help: ## Show available make targets
+	@awk 'BEGIN {FS = ":.*## "; printf "Usage: make <target>\n\nTargets:\n"} \
+		/^[a-zA-Z0-9_-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+sync: ## Install all workspace packages and dev dependencies via uv
 	uv sync --all-packages
 
-generate:
-	@if [ -f packages/cbom-hlasm/grammar/HLASMCrypto.g4 ]; then \
-		ANTLR4_TOOLS_ANTLR_VERSION=$(ANTLR4_VERSION) uv run antlr4 \
-			-Dlanguage=Python3 -no-visitor \
-			-o packages/cbom-hlasm/src/cbom_hlasm/generated \
-			packages/cbom-hlasm/grammar/HLASMCrypto.g4; \
-		mv packages/cbom-hlasm/src/cbom_hlasm/generated/packages/cbom-hlasm/grammar/* \
-			packages/cbom-hlasm/src/cbom_hlasm/generated/; \
-		rm -rf packages/cbom-hlasm/src/cbom_hlasm/generated/packages; \
-	fi
+generate: ## Compile the ANTLR4 HLASM grammar (requires Java 17+)
+	@test -f "$(HLASM_GRAMMAR)" || { echo "Error: grammar not found at $(HLASM_GRAMMAR)" >&2; exit 1; }
+	ANTLR4_TOOLS_ANTLR_VERSION=$(ANTLR4_VERSION) uv run antlr4 \
+		-Dlanguage=Python3 -no-visitor \
+		-o "$(HLASM_GEN_DIR)" \
+		"$(HLASM_GRAMMAR)"
+	mv "$(HLASM_GEN_DIR)/packages/cbom-hlasm/grammar/"* "$(HLASM_GEN_DIR)/"
+	rm -rf "$(HLASM_GEN_DIR)/packages"
 
-setup: sync generate
+setup: sync generate ## Sync workspace and generate the ANTLR4 HLASM parser
 
-lint:
+lint: ## Run ruff linter and format check
 	uv run ruff check src packages
 	uv run ruff format --check src packages
 
-format:
+format: ## Auto-format and auto-fix lint issues with ruff
 	uv run ruff format src packages
 	uv run ruff check --fix src packages
 	uv run ruff format src packages
 
-typecheck:
+typecheck: ## Run strict mypy type-checking across all packages
 	uv run mypy src packages
 
-test:
-	uv run pytest -v --cov
+test: ## Run full pytest suite with coverage gate (override with PYTEST_ARGS="...")
+	uv run pytest -v --cov $(PYTEST_ARGS)
 
-check: lint typecheck test
+test-fast: ## Run pytest without coverage for fast local iteration
+	uv run pytest -q --no-cov $(PYTEST_ARGS)
 
-sample:
+cov-html: ## Generate HTML coverage report in htmlcov/
+	uv run pytest --cov --cov-report=html $(PYTEST_ARGS)
+
+check: lint typecheck test ## Run lint, typecheck, and test suite with coverage gate
+
+sample: ## Run the PAYROLL-ZOS showcase and emit validated outputs to samples/outputs/
 	uv run cbom-zos samples/payroll-zos \
 		--config samples/payroll-zos/cbom-zos.toml \
 		--fail-on none \
@@ -47,6 +64,18 @@ sample:
 		--output-dir samples/outputs \
 		--emit cyclonedx,sarif,markdown,junit
 
-clean:
+ci: check sample ## Run the full CI verification pipeline locally (check + sample)
+
+build: ## Build source distributions and wheels for all workspace packages
+	uv build --all-packages
+
+docker: ## Build the multi-stage runtime Docker image
+	docker build -t "$(DOCKER_IMAGE)" .
+
+clean: ## Remove build, test, lint, and cache artifacts across root and packages
 	rm -rf build dist *.egg-info .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov coverage.xml
+	rm -rf packages/*/build packages/*/dist packages/*/*.egg-info packages/*/.pytest_cache packages/*/.mypy_cache packages/*/.ruff_cache
 	find . -type d -name __pycache__ -exec rm -rf {} +
+
+clean-generated: ## Remove generated ANTLR4 HLASM parser files (preserving __init__.py)
+	rm -f "$(HLASM_GEN_DIR)"/HLASMCrypto*

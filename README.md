@@ -1,5 +1,10 @@
 # cbom-zos — IBM z/OS Multi-Language CycloneDX 1.6 CBOM Generator
 
+[![CI](https://github.com/markbsigler/cbom_zos/actions/workflows/ci.yml/badge.svg)](https://github.com/markbsigler/cbom_zos/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![CycloneDX 1.6](https://img.shields.io/badge/CycloneDX-1.6%20CBOM-0f62fe.svg)](https://cyclonedx.org/capabilities/cbom/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+
 An extensible, polyglot **Cryptographic Bill of Materials (CBOM)** scanner and CI/CD policy-gate engine for **IBM z/OS** mainframe applications.
 
 `cbom-zos` scans mixed z/OS application estates — **HLASM, COBOL, PL/I, REXX, RACF/RACDCERT, JCL, AT-TLS/PAGENT, Db2, CICS, and IMS** — and emits schema-validated **CycloneDX 1.6 CBOM JSON**, **SARIF 2.1.0**, **Markdown Executive Reports**, and **JUnit XML** for pipeline and test-automation gates.
@@ -13,9 +18,12 @@ An extensible, polyglot **Cryptographic Bill of Materials (CBOM)** scanner and C
 ```text
 cbom-zos/
 ├── pyproject.toml                   # uv workspace root + unified cbom-zos CLI
-├── Makefile                         # setup, lint, typecheck, test, check, sample
+├── Makefile                         # Developer & CI targets (run `make help` to list)
 ├── Dockerfile                       # Multi-stage build (zero-Java runtime)
+├── LICENSE                          # MIT License
+├── THIRD-PARTY-LICENSES.md          # Apache-2.0 notices for bundled CycloneDX/JSF/SPDX schemas
 ├── ci/                              # Reusable GitHub Actions, Jenkins, GitLab, Zowe/USS templates
+├── src/cbom_zos/                    # Workspace root meta-package
 ├── samples/
 │   ├── payroll-zos/                 # Polyglot PAYROLL-ZOS showcase covering all 9 scanners
 │   └── outputs/                     # Retained validated CBOM, SARIF, Markdown, and JUnit outputs
@@ -68,21 +76,45 @@ Run `uv run cbom-zos --list-scanners` to verify all auto-discovered plugins:
 - Python **3.11+**
 - [`uv`](https://docs.astral.sh/uv/) (recommended workspace package manager)
 - Java 17+ (only required once to compile the ANTLR4 HLASM grammar via `make generate`; **not** required at scan runtime or inside the runtime Docker image)
+- Optional `validate` extra (`jsonschema>=4.23`) for `--validate` when installing without dev dependencies (`uv sync --all-packages --no-dev --extra validate`)
 
 ### Setup & Verification
 
 ```bash
+git clone https://github.com/markbsigler/cbom_zos.git
+cd cbom_zos
+
 # Install all workspace packages and generate the HLASM ANTLR4 parser
 make setup
+
+# View all available developer & CI targets
+make help
 
 # List all discovered language/subsystem plugins
 uv run cbom-zos --list-scanners
 
-# Run linter (ruff), strict type-checker (mypy --strict), and full pytest suite
+# Run linter (ruff), strict type-checker (mypy --strict), and full pytest suite (>=95% coverage)
 make check
 
 # Run the polyglot PAYROLL-ZOS showcase (emits validated outputs to samples/outputs/)
 make sample
+```
+
+### Container Usage (Zero-Java Runtime)
+
+```bash
+# Build the multi-stage image (compiles ANTLR4 in builder stage only)
+make docker
+
+# Scan a mounted z/OS application directory
+docker run --rm -v "$(pwd)/samples/payroll-zos:/work:ro" -v "$(pwd)/cbom-out:/out" \
+  cbom-zos:local /work \
+    --config /work/cbom-zos.toml \
+    --fail-on none \
+    --deterministic \
+    --validate \
+    --output-dir /out \
+    --emit cyclonedx,sarif,markdown,junit
 ```
 
 ### Scan an Application Directory
@@ -92,18 +124,38 @@ uv run cbom-zos /path/to/zos-app \
   --app-name PAYROLL-ZOS \
   --app-version 2.4.0 \
   --config cbom-zos.toml \
+  -I /path/to/copybooks \
+  -I /path/to/maclib \
   --unit-hierarchy \
   --deterministic \
   --validate \
+  --jobs 4 \
   --output-dir cbom-out \
   --emit cyclonedx,sarif,markdown,junit
 ```
 
+Common additional CLI options (`uv run cbom-zos --help`):
+
+- **Single-report mode:** Use `--output-format {cyclonedx,sarif,markdown,junit}` and `-o <file>` (or stdout) instead of `--output-dir` + `--emit`.
+- **Copybooks & includes:** Pass `-I` / `--include-path` (alias `--copybook-path`) repeatedly to resolve COBOL `COPY`, PL/I `%INCLUDE`, and HLASM `COPY`/MACLIB members.
+- **Scanner & path filtering:** Pass `--scanners cobol,jcl,db2` to limit active plugins, `--exclude "<glob>"` (repeatable), or add a `.cbomignore` file to the target directory.
+- **Merging CBOMs:** Pass `--merge cbom-a.json cbom-b.json -o merged.json` to combine multiple subsystem or LPAR CBOMs into one unified CycloneDX 1.6 CBOM.
+
 ### Mainframe / PDS / EBCDIC Ingestion
 
 - **Extensionless PDS members:** Pass `--include-extensionless` to enable content-sniffing across extensionless PDS members downloaded via Zowe CLI, Endevor, or IBM DBB.
-- **EBCDIC files:** Pass `--encoding cp037` or `--encoding cp1047` (or `--encoding auto` for automatic UTF-8/EBCDIC detection).
+- **EBCDIC files:** Pass an explicit Python EBCDIC codec such as `--encoding cp037`, `--encoding cp500`, `--encoding cp1047`, or `--encoding cp1140` (default is `utf-8`).
+- **Source layout hints:** Pass `--format auto` (default), `fixed` (80-column card images), `free`, or `listing` (IBM `ASMA90` `SYSPRINT` assembler listings).
 - **Delta / PR scans:** Pass `--file-list changed.txt` (one path per line) to scan only modified source members.
+
+### Retained Sample Outputs
+
+Inspect the validated outputs generated from [samples/payroll-zos](./samples/payroll-zos) using [samples/payroll-zos/cbom-zos.toml](./samples/payroll-zos/cbom-zos.toml):
+
+- [samples/outputs/cbom.json](./samples/outputs/cbom.json) — CycloneDX 1.6 CBOM JSON
+- [samples/outputs/cbom.sarif.json](./samples/outputs/cbom.sarif.json) — SARIF 2.1.0 for GitHub Code Scanning / IDE diagnostics
+- [samples/outputs/cbom-report.md](./samples/outputs/cbom-report.md) — Markdown Executive Report
+- [samples/outputs/cbom-junit.xml](./samples/outputs/cbom-junit.xml) — JUnit XML for Jenkins / GitLab / Azure DevOps test trends
 
 ---
 
@@ -113,11 +165,13 @@ uv run cbom-zos /path/to/zos-app \
 
 ### Policy Gates & Exit Codes
 
-| Exit Code | Meaning |
-| ---: | --- |
-| `0` | Scan succeeded and all policy/regression gates passed |
-| `1` | Policy gate failure (`--fail-on`, `--fail-on-regression`, or `--fail-on-expired-suppressions`) |
-| `2` | CLI usage, configuration, or CycloneDX schema validation error |
+| Exit Code | Constant | Meaning |
+| ---: | --- | --- |
+| `0` | `EXIT_OK` | Scan succeeded and all policy, schema, and governance gates passed |
+| `1` | `EXIT_POLICY_FAILURE` | Active finding met or exceeded `--fail-on` (or `[policy].fail_on`) risk threshold |
+| `2` | `EXIT_CLI_ERROR` | CLI usage error, missing target, or malformed config/JSON input |
+| `3` | `EXIT_SCHEMA_ERROR` | CycloneDX 1.6 `--validate` schema failure (or missing `jsonschema` extra) |
+| `4` | `EXIT_GOVERNANCE_FAILURE` | Regression detected (`--fail-on-regression`) or expired suppression (`--fail-on-expired-suppressions`) |
 
 ### Baseline Regression Gating
 
@@ -137,22 +191,56 @@ cbom-zos . \
   --emit cyclonedx,sarif,markdown,junit
 ```
 
-### Time-Bounded Suppressions (`cbom-zos.toml`)
+### Policy & Scan Configuration (`cbom-zos.toml`)
 
 ```toml
 [app]
 name = "PAYROLL-ZOS"
+version = "2.4.0"
+baseline_cbom = "baseline/cbom.json"
+
+[scan]
+targets = ["src/cobol", "src/hlasm", "jcl"]
+include_paths = ["copybooks", "maclib"]
+excludes = ["**/archive/**"]
+encoding = "utf-8"
 
 [policy]
 fail_on = "critical"
 
 [[suppressions]]
+rule_id = "ZOS-CRYPTO-005"
 asset = "RSA-2048*"
 reason = "Approved transitional RACDCERT certificate pending ML-DSA migration (CHG-48219)"
 expires = "2027-12-31"
 ```
 
-Expired suppressions are flagged as policy violations whenever `--fail-on-expired-suppressions` is set.
+Expired suppressions trigger exit code `4` whenever `--fail-on-expired-suppressions` is set.
+
+### Pytest Test-Automation Helpers
+
+Embed cryptographic compliance checks directly in your Python test suite using `cbom_core.testing`:
+
+```python
+from pathlib import Path
+from cbom_core.cbom_builder import build_cyclonedx_cbom
+from cbom_core.config import load_policy_config
+from cbom_core.orchestrator import scan_application
+from cbom_core.testing import (
+    assert_cbom_schema_valid,
+    assert_no_expired_suppressions,
+    assert_no_policy_violations,
+)
+
+def test_payroll_crypto_compliance() -> None:
+    policy = load_policy_config(Path("samples/payroll-zos/cbom-zos.toml"))
+    assert_no_expired_suppressions(policy)
+
+    result = scan_application([Path("samples/payroll-zos")], policy=policy)
+    cbom = build_cyclonedx_cbom(result.findings, deterministic=True)
+    assert_cbom_schema_valid(cbom)
+    assert_no_policy_violations(result.findings, fail_on="critical", policy=policy)
+```
 
 ### Ready-to-Use CI Templates & Container
 
@@ -161,6 +249,10 @@ Expired suppressions are flagged as policy violations whenever `--fail-on-expire
 - [`ci/Jenkinsfile`](./ci/Jenkinsfile) — Declarative Jenkins pipeline with JUnit XML test-trend publishing and exit-code gate.
 - [`ci/gitlab-ci.yml`](./ci/gitlab-ci.yml) — GitLab CI job with JUnit report integration.
 - [`ci/zos-uss-zowe.sh`](./ci/zos-uss-zowe.sh) — Zowe CLI PDS member extraction + extensionless/EBCDIC scan helper.
+
+### Legacy `cbom-hlasm` Compatibility
+
+For teams migrating from standalone `cbom-hlasm`, the `cbom-hlasm` CLI entry point, `cbom-hlasm.toml` config files, and `HLASM-CRYPTO-*` suppression rule-ID aliases remain supported alongside `cbom-zos` and `ZOS-CRYPTO-*`.
 
 ---
 
@@ -189,4 +281,4 @@ Created and maintained by **Mark B. Sigler** ([LinkedIn](https://www.linkedin.co
 
 ## License
 
-MIT
+Licensed under the [MIT License](./LICENSE). Bundled CycloneDX 1.6, JSON Signature Format (JSF), and SPDX JSON schemas used for offline validation are licensed under the Apache License 2.0 — see [THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md).

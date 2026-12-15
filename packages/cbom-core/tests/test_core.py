@@ -278,8 +278,15 @@ def test_zos_catalog_helpers_icsf_gsk_racf_and_materials() -> None:
 def test_cli_list_scanners_and_missing_targets(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    from cbom_core.cli import EXIT_CLI_ERROR, EXIT_OK, main  # noqa: PLC0415
+    from cbom_core.cli import (  # noqa: PLC0415
+        EXIT_CLI_ERROR,
+        EXIT_OK,
+        build_parser,
+        main,
+    )
 
+    help_text = build_parser().format_help()
+    assert "%INCLUDE" in help_text
     assert main(["--list-scanners"]) == EXIT_OK
     _ = capsys.readouterr()
     assert main([]) == EXIT_CLI_ERROR

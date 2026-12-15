@@ -1,11 +1,12 @@
 [build-system]
-requires = ["hatchling>=1.25"]
-build-backend = "hatchling.build"
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
 
 [project]
 name = "cbom-jcl"
 version = "0.1.0"
 description = "IBM z/OS JCL and AT-TLS Policy Agent CBOM scanner plugin"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["cbom-core"]
 
@@ -15,6 +16,3 @@ attls = "cbom_jcl.scanner:AttlsScannerPlugin"
 
 [project.entry-points."cbom_zos.embedded_scanners"]
 attls = "cbom_jcl.scanner:AttlsScannerPlugin"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/cbom_jcl"]

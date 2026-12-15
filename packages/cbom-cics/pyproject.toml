@@ -1,11 +1,12 @@
 [build-system]
-requires = ["hatchling>=1.25"]
-build-backend = "hatchling.build"
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
 
 [project]
 name = "cbom-cics"
 version = "0.1.0"
 description = "IBM CICS TS CSD, SIT, ciphers.xml, and EXEC CICS CBOM scanner plugin"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["cbom-core"]
 
@@ -14,6 +15,3 @@ cics = "cbom_cics.scanner:CicsScannerPlugin"
 
 [project.entry-points."cbom_zos.embedded_scanners"]
 cics_exec = "cbom_cics.scanner:CicsScannerPlugin"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/cbom_cics"]
