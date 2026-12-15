@@ -19,11 +19,12 @@ COPY src ./src
 COPY packages ./packages
 
 RUN uv sync --all-packages --no-dev --extra validate --frozen
-# Download the ANTLR jar with retries (Maven Central is occasionally flaky) and
+# Download the ANTLR jar with retries and a mirror fallback (Maven Central rate-limits CI) and
 # run it directly rather than through antlr4-tools' single-shot download.
-RUN curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
-        -o /tmp/antlr4-complete.jar \
-        "https://repo1.maven.org/maven2/org/antlr/antlr4/${ANTLR4_VERSION}/antlr4-${ANTLR4_VERSION}-complete.jar" \
+RUN for base in https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do \
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/antlr4-complete.jar \
+            "$base/org/antlr/antlr4/${ANTLR4_VERSION}/antlr4-${ANTLR4_VERSION}-complete.jar" && break; \
+    done \
     && java -jar /tmp/antlr4-complete.jar \
         -Dlanguage=Python3 -no-visitor \
         -o packages/cbom-hlasm/src/cbom_hlasm/generated \

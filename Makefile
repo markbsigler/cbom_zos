@@ -7,7 +7,8 @@ ANTLR4_VERSION := 4.13.2
 HLASM_GRAMMAR := packages/cbom-hlasm/grammar/HLASMCrypto.g4
 HLASM_GEN_DIR := packages/cbom-hlasm/src/cbom_hlasm/generated
 ANTLR_JAR ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/cbom-zos/antlr4-$(ANTLR4_VERSION)-complete.jar
-ANTLR_URL := https://repo1.maven.org/maven2/org/antlr/antlr4/$(ANTLR4_VERSION)/antlr4-$(ANTLR4_VERSION)-complete.jar
+ANTLR_PATH := org/antlr/antlr4/$(ANTLR4_VERSION)/antlr4-$(ANTLR4_VERSION)-complete.jar
+ANTLR_URLS := https://repo1.maven.org/maven2/$(ANTLR_PATH) https://maven-central.storage-download.googleapis.com/maven2/$(ANTLR_PATH)
 PYTEST_ARGS ?=
 DOCKER_IMAGE ?= cbom-zos:local
 
@@ -22,7 +23,9 @@ sync: ## Install all workspace packages and dev dependencies via uv
 
 $(ANTLR_JAR):
 	mkdir -p "$(dir $@)"
-	curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o "$@.tmp" "$(ANTLR_URL)"
+	for url in $(ANTLR_URLS); do \
+		curl -fsSL --retry 5 --retry-all-errors -o "$@.tmp" "$$url" && break; \
+	done
 	mv "$@.tmp" "$@"
 
 generate: $(ANTLR_JAR) ## Compile the ANTLR4 HLASM grammar (requires Java 17+)

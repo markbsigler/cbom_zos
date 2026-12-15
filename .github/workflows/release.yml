@@ -30,6 +30,12 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
+      - name: Cache the ANTLR jar
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/cbom-zos
+          key: antlr-${{ hashFiles('Makefile') }}
+
       - name: Build wheels and sdists (generates the HLASM parser first)
         run: make build
 
