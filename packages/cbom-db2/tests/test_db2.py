@@ -2,10 +2,11 @@
 
 from pathlib import Path
 
+import pytest
 from cbom_cobol import CobolScannerPlugin
 from cbom_core import PolicyRuleId, evaluate_findings
 from cbom_core.plugins import PluginRegistry, ScanContext
-from cbom_db2 import Db2ScannerPlugin
+from cbom_db2 import Db2ScannerPlugin, scan_db2_sql
 
 _SAMPLE_DDL = """-- Payroll Db2 for z/OS DDL
 CREATE STOGROUP PAYSTOG VOLUMES('*') VCAT PAYCAT
@@ -72,3 +73,39 @@ def test_db2_embedded_exec_sql_delegated_from_cobol(tmp_path: Path) -> None:
     tdes = next(f for f in res.findings if f.name == "3DES-CBC (Db2 ENCRYPT_TDES)")
     assert tdes.unit_name == "PAYSQL01"
     assert tdes.unit_type == "cobol-program"
+
+
+def _gap(reason: str) -> pytest.MarkDecorator:
+    return pytest.mark.xfail(strict=True, reason=reason)
+
+
+@pytest.mark.parametrize(
+    ("sql", "expected"),
+    [
+        pytest.param(
+            "SELECT HASH(NAME, 2) FROM T;", ["SHA-256 (Db2 HASH)"], id="plain"
+        ),
+        pytest.param(
+            "SELECT HASH(UPPER(NAME), 2) FROM T;",
+            ["SHA-256 (Db2 HASH)"],
+            id="nested-call",
+            marks=_gap("HASH(...) with a nested call is not matched"),
+        ),
+        pytest.param(
+            "SELECT '--', HASH(NAME, 2) FROM T;",
+            ["SHA-256 (Db2 HASH)"],
+            id="dashes-in-literal",
+            marks=_gap("line-comment stripping ignores string literals"),
+        ),
+        pytest.param(
+            "SELECT 'HASH(NAME, 2)' FROM T;",
+            [],
+            id="call-text-in-literal",
+            marks=_gap("call text inside a string literal is matched"),
+        ),
+        pytest.param("-- HASH(NAME, 2)\nSELECT 1 FROM T;", [], id="line-comment"),
+        pytest.param("/* HASH(NAME, 2) */ SELECT 1;", [], id="block-comment"),
+    ],
+)
+def test_db2_hash_detection_baseline(sql: str, expected: list[str]) -> None:
+    assert [f.name for f in scan_db2_sql(sql)] == expected

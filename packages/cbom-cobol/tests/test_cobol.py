@@ -2,10 +2,17 @@
 
 from pathlib import Path
 
+import pytest
 from cbom_cobol import CobolScannerPlugin, scan_cobol_source
 from cbom_core import CipherMode, PolicyRuleId, evaluate_findings
-from cbom_core.models import AssetType, CryptoFinding, EmbeddedBlock
+from cbom_core.models import (
+    AssetType,
+    CryptoFinding,
+    EmbeddedBlock,
+    ParseDiagnostic,
+)
 from cbom_core.plugins import PluginRegistry, PluginScanResult, ScanContext
+from cbom_db2 import Db2ScannerPlugin
 
 _SAMPLE_COBOL = """000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. PAYCOB01.
@@ -146,3 +153,85 @@ def test_cobol_free_format_preserves_columns_past_72(tmp_path: Path) -> None:
     assert "CKDS-KeyLabel:PAYROLL.FREEFORMAT.AES256.KEY" in names
     assert "AES (CSNBSYE)" in names
     assert "WS-COMMENTED-KEY" not in names
+
+
+_COBOL_LITERALS = (
+    "       IDENTIFICATION DIVISION.\n"
+    "       PROGRAM-ID. QUOTED.\n"
+    "       PROCEDURE DIVISION.\n"
+    '           DISPLAY "FUNCTION RANDOM".\n'
+    "           EXEC SQL\n"
+    "               SELECT 'END-EXEC', HASH(NAME, 0) FROM T\n"
+    "           END-EXEC.\n"
+    "           COMPUTE R = FUNCTION RANDOM.\n"
+)
+
+
+def _scan_with_db2(src: str, tmp_path: Path) -> PluginScanResult:
+    reg = PluginRegistry()
+    reg.register_embedded(Db2ScannerPlugin())
+    p = tmp_path / "QUOTED.cbl"
+    return CobolScannerPlugin().scan_file(
+        ScanContext(file_path=p, text=src, registry=reg)
+    )
+
+
+def test_cobol_real_function_random_and_embedded_sql_lines(tmp_path: Path) -> None:
+    src = _COBOL_LITERALS.replace("'END-EXEC'", "'X'")
+    res = _scan_with_db2(src, tmp_path)
+    rand = [f for f in res.findings if f.name == "COBOL-FUNCTION-RANDOM"]
+    assert rand[-1].line_numbers == (8,)
+    md5 = [f for f in res.findings if f.name == "MD5 (Db2 HASH)"]
+    assert [f.line_numbers for f in md5] == [(6,)]
+    assert {f.unit_name for f in md5} == {"QUOTED"}
+
+
+@pytest.mark.xfail(strict=True, reason="END-EXEC inside a literal truncates the block")
+def test_cobol_exec_block_survives_end_exec_inside_literal(tmp_path: Path) -> None:
+    res = _scan_with_db2(_COBOL_LITERALS, tmp_path)
+    assert [f.line_numbers for f in res.findings if f.name == "MD5 (Db2 HASH)"] == [
+        (6,)
+    ]
+
+
+@pytest.mark.xfail(strict=True, reason="string literals are not masked")
+def test_cobol_function_random_in_display_literal_is_not_flagged(
+    tmp_path: Path,
+) -> None:
+    res = _scan_with_db2(_COBOL_LITERALS, tmp_path)
+    lines = [f.line_numbers for f in res.findings if f.name == "COBOL-FUNCTION-RANDOM"]
+    assert lines == [(8,)]
+
+
+class _DiagSqlScanner:
+    name = "diag-sql"
+    block_kinds = frozenset({"exec-sql"})
+
+    def scan_block(
+        self,
+        block: EmbeddedBlock,
+        ctx: ScanContext,  # noqa: ARG002
+    ) -> PluginScanResult:
+        return PluginScanResult(
+            diagnostics=(
+                ParseDiagnostic(
+                    file_path=block.file_path,
+                    line=block.start_line,
+                    column=0,
+                    message="embedded diagnostic",
+                ),
+            )
+        )
+
+
+@pytest.mark.xfail(strict=True, reason="embedded diagnostics are dropped")
+def test_cobol_propagates_embedded_scanner_diagnostics(tmp_path: Path) -> None:
+    reg = PluginRegistry()
+    reg.register_embedded(_DiagSqlScanner())
+    src = _COBOL_LITERALS.replace("'END-EXEC'", "'X'")
+    res = CobolScannerPlugin().scan_file(
+        ScanContext(file_path=tmp_path / "Q.cbl", text=src, registry=reg)
+    )
+    assert [(d.line, d.message) for d in res.diagnostics] == [
+        (5, "embedded diagnostic")
+    ]

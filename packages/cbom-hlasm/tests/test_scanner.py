@@ -1692,3 +1692,34 @@ DOENC    DS    0H
 """
     findings = scan_hlasm_source(src, file_path="cfgtest.asm")
     assert any(f.name == "AES-128-CBC" for f in findings)
+
+
+_MALFORMED_THEN_VALID = """\
+MALFORM  CSECT
+{bad}
+         KMC   R2,R4
+         END
+"""
+
+
+@pytest.mark.parametrize(
+    ("bad", "diag_line"),
+    [
+        pytest.param("         LHI   R0,(1+2", 2, id="unlabeled"),
+        pytest.param(
+            "LBL      CALL (UNCLOSED",
+            2,
+            id="labeled",
+            marks=pytest.mark.xfail(
+                strict=True, reason="labeled malformed statement gives no diagnostic"
+            ),
+        ),
+    ],
+)
+def test_malformed_statement_reports_diagnostic_and_recovers(
+    bad: str, diag_line: int
+) -> None:
+    src = _MALFORMED_THEN_VALID.format(bad=bad)
+    findings, diagnostics, _ = scanner_mod._scan_source_detailed(src, file_path="m.asm")
+    assert any(f.name == "CPACF-KMC-BlockCipher" for f in findings)
+    assert [d.line for d in diagnostics] == [diag_line]

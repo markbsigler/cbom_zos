@@ -2,8 +2,10 @@
 
 from pathlib import Path
 
+import pytest
 from cbom_core import PolicyRuleId, evaluate_findings
-from cbom_core.plugins import PluginRegistry, ScanContext
+from cbom_core.models import EmbeddedBlock, ParseDiagnostic
+from cbom_core.plugins import PluginRegistry, PluginScanResult, ScanContext
 from cbom_jcl import AttlsScannerPlugin, JclScannerPlugin
 from cbom_jcl.scanner import scan_attls_source
 from cbom_rexx import RexxScannerPlugin
@@ -160,3 +162,70 @@ def test_jcl_multiline_kgup_aes_and_step_scoped_ftp_tls() -> None:
     ftp_plain = [f for f in findings if f.name == "FTP (Plaintext JCL Step)"]
     assert len(ftp_plain) == 1
     assert ftp_plain[0].line_numbers == (13,)
+
+
+class _DiagRacdcertScanner:
+    name = "diag-racdcert"
+    block_kinds = frozenset({"sysin-racdcert"})
+
+    def scan_block(
+        self,
+        block: EmbeddedBlock,
+        ctx: ScanContext,  # noqa: ARG002
+    ) -> PluginScanResult:
+        return PluginScanResult(
+            diagnostics=(
+                ParseDiagnostic(
+                    file_path=block.file_path,
+                    line=block.start_line,
+                    column=0,
+                    message="embedded diagnostic",
+                ),
+            )
+        )
+
+
+@pytest.mark.xfail(strict=True, reason="embedded diagnostics are dropped")
+def test_jcl_propagates_embedded_scanner_diagnostics(tmp_path: Path) -> None:
+    src = (
+        "//J1 JOB\n//S1 EXEC PGM=IKJEFT01\n//SYSTSIN DD *\n  RACDCERT ID(X) LIST\n/*\n"
+    )
+    reg = PluginRegistry()
+    reg.register_embedded(_DiagRacdcertScanner())
+    res = JclScannerPlugin().scan_file(
+        ScanContext(file_path=tmp_path / "J1.jcl", text=src, registry=reg)
+    )
+    assert [(d.line, d.message) for d in res.diagnostics] == [
+        (4, "embedded diagnostic")
+    ]
+
+
+_TWO_RULE_ATTLS = """TTLSRule RuleOne
+{
+  TTLSEnvironmentActionRef envOne
+}
+TTLSRule RuleTwo
+{
+  TTLSEnvironmentActionRef envTwo
+}
+TTLSEnvironmentAction envOne
+{
+  TTLSEnvironmentAdvancedParms
+  {
+    TLSv1.3 On
+  }
+}
+TTLSEnvironmentAction envTwo
+{
+  TTLSEnvironmentAdvancedParms
+  {
+    TLSv1 On
+  }
+}
+"""
+
+
+@pytest.mark.xfail(strict=True, reason="all findings attributed to the first rule")
+def test_attls_findings_are_attributed_to_referencing_rule() -> None:
+    units = {f.name: f.unit_name for f in scan_attls_source(_TWO_RULE_ATTLS)}
+    assert units == {"AT-TLS (TLSv1.3)": "RuleOne", "AT-TLS (TLSv1)": "RuleTwo"}
