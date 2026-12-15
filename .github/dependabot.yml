@@ -18,3 +18,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Move the runtime image's Python version together with the CI matrix.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
