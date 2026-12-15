@@ -1,0 +1,45 @@
+CHANGELOG.md
+  s_7dcdc14ff790cf::t_60a979f6248c87 1-33
+README.md
+  s_7dcdc14ff790cf::t_ea76cabb1682fd 349-350
+packages/cbom-cics/pyproject.toml
+  s_7dcdc14ff790cf::t_cff8258cecf1f8 11
+packages/cbom-cobol/pyproject.toml
+  s_7dcdc14ff790cf::t_5bd8dd648659bc 12
+packages/cbom-core/src/cbom_core/__init__.py
+  s_7dcdc14ff790cf::t_9ee79812701d3d 43,46,76,96
+packages/cbom-core/src/cbom_core/plugins.py
+  s_7dcdc14ff790cf::t_57ab6ec9f94c90 14-16,21-24,166-176,184,189,196,199
+packages/cbom-core/tests/test_pipeline.py
+  s_7dcdc14ff790cf::t_6be72a49c94fcd 4-5,834-856
+packages/cbom-db2/pyproject.toml
+  s_7dcdc14ff790cf::t_9cbc93b432d3c2 11
+packages/cbom-hlasm/pyproject.toml
+  s_7dcdc14ff790cf::t_1ca810c719dd84 25
+packages/cbom-ims/pyproject.toml
+  s_7dcdc14ff790cf::t_cf9222541b3ea8 11
+packages/cbom-jcl/pyproject.toml
+  s_7dcdc14ff790cf::t_1685c128d86385 11
+packages/cbom-pli/pyproject.toml
+  s_7dcdc14ff790cf::t_d30872e64268e0 12
+packages/cbom-rexx/pyproject.toml
+  s_7dcdc14ff790cf::t_34506c7c32157a 12
+pyproject.toml
+  s_7dcdc14ff790cf::t_db2da1fbef5dea 28-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "668b6f371cd4cce0f7eb9b07643fdda972bdaadb",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
