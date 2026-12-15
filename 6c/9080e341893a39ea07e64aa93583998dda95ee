@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_7dcdc14ff790cf::t_152013622f8de9 26-27
+Makefile
+  s_7dcdc14ff790cf::t_39c4d0b7056d75 9-10,23-28,30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6c9080e341893a39ea07e64aa93583998dda95ee",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
