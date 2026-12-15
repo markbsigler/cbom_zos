@@ -118,7 +118,8 @@ verifies the tag, builds with `make build`, publishes to PyPI through trusted
 publishing (configure a `pypi` environment and a trusted publisher for each
 distribution), creates a GitHub release, and pushes
 `ghcr.io/markbsigler/cbom-zos:<version>` with SBOM and build-provenance
-attestations. The CI templates in `ci/` pin that versioned image; update the tag
+attestations. Run the workflow manually (`workflow_dispatch`) for a dry run that
+builds the distributions and image without publishing anything. The CI templates in `ci/` pin that versioned image; update the tag
 (or pin the `@sha256` digest) when you adopt a new release.
 
 ### Container Usage (Zero-Java Runtime)

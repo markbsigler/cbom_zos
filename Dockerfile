@@ -19,13 +19,18 @@ COPY src ./src
 COPY packages ./packages
 
 RUN uv sync --all-packages --no-dev --extra validate --frozen
-RUN ANTLR4_TOOLS_ANTLR_VERSION=${ANTLR4_VERSION} uvx --from antlr4-tools antlr4 \
+# Download the ANTLR jar with retries (Maven Central is occasionally flaky) and
+# run it directly rather than through antlr4-tools' single-shot download.
+RUN curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+        -o /tmp/antlr4-complete.jar \
+        "https://repo1.maven.org/maven2/org/antlr/antlr4/${ANTLR4_VERSION}/antlr4-${ANTLR4_VERSION}-complete.jar" \
+    && java -jar /tmp/antlr4-complete.jar \
         -Dlanguage=Python3 -no-visitor \
         -o packages/cbom-hlasm/src/cbom_hlasm/generated \
         packages/cbom-hlasm/grammar/HLASMCrypto.g4 \
     && mv packages/cbom-hlasm/src/cbom_hlasm/generated/packages/cbom-hlasm/grammar/* \
         packages/cbom-hlasm/src/cbom_hlasm/generated/ \
-    && rm -rf packages/cbom-hlasm/src/cbom_hlasm/generated/packages
+    && rm -rf packages/cbom-hlasm/src/cbom_hlasm/generated/packages /tmp/antlr4-complete.jar
 
 FROM python:3.13-slim AS runtime
 
