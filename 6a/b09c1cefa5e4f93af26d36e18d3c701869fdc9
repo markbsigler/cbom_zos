@@ -1,0 +1,23 @@
+.github/workflows/release.yml
+  s_7dcdc14ff790cf::t_f23e5aaa75e9fe 6,18,43,59,90-91,100-104,111,117
+Dockerfile
+  s_7dcdc14ff790cf::t_826b5630ba0cbb 22-27,33
+README.md
+  s_7dcdc14ff790cf::t_c949b719bde5a6 121-122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6ab09c1cefa5e4f93af26d36e18d3c701869fdc9",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
