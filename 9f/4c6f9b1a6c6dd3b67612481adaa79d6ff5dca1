@@ -1,0 +1,24 @@
+packages/cbom-rexx/tests/test_rexx.py
+  s_7dcdc14ff790cf::t_6b4ef3e1a2e6d1 8
+  s_7dcdc14ff790cf::t_bc14db8b9ac13c 58-75
+packages/cbom-rexx/src/cbom_rexx/scanner.py
+  s_7dcdc14ff790cf::t_e4a1278cf57425 86,88,91
+  s_7dcdc14ff790cf::t_5d01cb9f10469c 54-56
+  s_7dcdc14ff790cf::t_bcf1424dd8be47 64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9f4c6f9b1a6c6dd3b67612481adaa79d6ff5dca1",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
