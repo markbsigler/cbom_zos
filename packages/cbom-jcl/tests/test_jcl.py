@@ -127,3 +127,36 @@ def test_attls_flags_null_sha256_3des_sha256_and_2hex_codes() -> None:
         "}\n"
     )
     assert strong[0].cipher_suites[0].weak is False
+
+
+def test_jcl_multiline_kgup_aes_and_step_scoped_ftp_tls() -> None:
+    from cbom_jcl.scanner import scan_jcl_source  # noqa: PLC0415
+
+    src = """//MIXJOB   JOB (ACCT),'TEST'
+//* TODO: enable SECURE_MECHANISM TLS on all FTP steps
+//KGUP1    EXEC PGM=CSFKGUP
+//CSFIN    DD *
+  ADD TYPE(DATA) -
+      ALGORITHM(AES) -
+      LABEL(PAYROLL.AES.DATA.KEY)
+/*
+//FTPTLS   EXEC PGM=FTP
+//SYSFTPD  DD *
+  SECURE_MECHANISM TLS
+/*
+//FTPCLR   EXEC PGM=FTP
+//SYSFTPD  DD *
+  ; SECURE_MECHANISM TLS
+/*
+//INPUT    DD *
+  10.0.0.5
+/*
+"""
+    findings = scan_jcl_source(src, file_path="MIXJOB.jcl")
+    names = [f.name for f in findings]
+    assert "CKDS-KeyLabel:PAYROLL.AES.DATA.KEY" in names
+    assert "DES (CSFKGUP)" not in names
+
+    ftp_plain = [f for f in findings if f.name == "FTP (Plaintext JCL Step)"]
+    assert len(ftp_plain) == 1
+    assert ftp_plain[0].line_numbers == (13,)

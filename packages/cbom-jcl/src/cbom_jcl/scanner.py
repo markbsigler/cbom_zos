@@ -224,6 +224,32 @@ def scan_attls_source(
     return findings
 
 
+def _join_kgup_statements(block: _InlineBlock) -> list[tuple[int, str]]:
+    """Join `-`-continued CSFKGUP control statements, preserving start lines."""
+    statements: list[tuple[int, str]] = []
+    start_line: int | None = None
+    parts: list[str] = []
+
+    for offset, line in enumerate(block.body.splitlines()):
+        stripped = line.strip()
+        if not stripped or stripped.startswith(("/*", "*")):
+            continue
+        if start_line is None:
+            start_line = block.start_line + offset
+        continued = stripped.endswith("-")
+        fragment = stripped[:-1].rstrip() if continued else stripped
+        if fragment:
+            parts.append(fragment)
+        if not continued:
+            statements.append((start_line, " ".join(parts)))
+            start_line = None
+            parts = []
+
+    if start_line is not None and parts:
+        statements.append((start_line, " ".join(parts)))
+    return statements
+
+
 def _scan_kgup_block(
     block: _InlineBlock,
     *,
@@ -233,11 +259,7 @@ def _scan_kgup_block(
 ) -> list[CryptoFinding]:
     """Scan inline CSFKGUP control statements for key types and labels."""
     findings: list[CryptoFinding] = []
-    for offset, line in enumerate(block.body.splitlines()):
-        stripped = line.strip()
-        if not stripped or stripped.startswith("/*"):
-            continue
-        line_no = block.start_line + offset
+    for line_no, stripped in _join_kgup_statements(block):
         for lbl_m in _KGUP_LABEL_RE.finditer(stripped):
             findings.append(
                 build_key_label_finding(
@@ -363,7 +385,6 @@ def _scan_jcl_pgm_step(  # noqa: PLR0913
     file_path: str,
     unit_name: str,
     unit_type: str,
-    full_text_upper: str,
 ) -> CryptoFinding | None:
     """Emit findings for cryptographic or plaintext utility EXEC PGM= steps."""
     if pgm == "CSFKGUP":
@@ -403,27 +424,45 @@ def _scan_jcl_pgm_step(  # noqa: PLR0913
             symbols=("GSKKYMAN",),
             context_snippet=raw_line.strip(),
         )
-    has_ftp_tls = (
-        "SECURE_MECHANISM" in full_text_upper or "TLSMECHANISM" in full_text_upper
-    )
-    if pgm in {"FTP", "EZAFTP"} and not has_ftp_tls:
-        return CryptoFinding(
-            asset_type=AssetType.PROTOCOL,
-            name="FTP (Plaintext JCL Step)",
-            unit_name=unit_name,
-            unit_type=unit_type,
-            language="jcl",
-            properties=(
-                ("cbom:zos:language", "jcl"),
-                ("cbom:zos:plaintext-protocol", "true"),
-                ("cbom:zos:utility", pgm),
-            ),
-            file_path=file_path,
-            line_numbers=(line_no,),
-            symbols=(pgm,),
-            context_snippet=raw_line.strip(),
-        )
     return None
+
+
+def _evaluate_ftp_steps(
+    ftp_steps: Sequence[tuple[str, int, str, list[str]]],
+    *,
+    file_path: str,
+    unit_name: str,
+    unit_type: str,
+) -> list[CryptoFinding]:
+    """Emit plaintext FTP findings for FTP steps lacking step-scoped TLS directives."""
+    findings: list[CryptoFinding] = []
+    for pgm, line_no, raw_line, step_lines in ftp_steps:
+        step_upper = "\n".join(step_lines).upper()
+        has_ftp_tls = (
+            "SECURE_MECHANISM" in step_upper
+            or "TLSMECHANISM" in step_upper
+            or "(TLS" in step_upper
+        )
+        if not has_ftp_tls:
+            findings.append(
+                CryptoFinding(
+                    asset_type=AssetType.PROTOCOL,
+                    name="FTP (Plaintext JCL Step)",
+                    unit_name=unit_name,
+                    unit_type=unit_type,
+                    language="jcl",
+                    properties=(
+                        ("cbom:zos:language", "jcl"),
+                        ("cbom:zos:plaintext-protocol", "true"),
+                        ("cbom:zos:utility", pgm),
+                    ),
+                    file_path=file_path,
+                    line_numbers=(line_no,),
+                    symbols=(pgm,),
+                    context_snippet=raw_line.strip(),
+                )
+            )
+    return findings
 
 
 def _extract_jcl_unit(lines: Sequence[str], file_path: str) -> tuple[str, str]:
@@ -459,16 +498,40 @@ def _collect_card_keylabels(
     ]
 
 
+def _append_inline_ftp_line(active_ftp_lines: list[str] | None, raw_line: str) -> None:
+    if active_ftp_lines is not None and not raw_line.lstrip().startswith(";"):
+        active_ftp_lines.append(raw_line)
+
+
+def _register_ftp_step(
+    pgm: str,
+    line_no: int,
+    raw_line: str,
+    ftp_steps: list[tuple[str, int, str, list[str]]],
+) -> list[str] | None:
+    if pgm not in {"FTP", "EZAFTP"}:
+        return None
+    step_lines = [raw_line]
+    ftp_steps.append((pgm, line_no, raw_line, step_lines))
+    return step_lines
+
+
+def _append_finding(findings: list[CryptoFinding], item: CryptoFinding | None) -> None:
+    if item is not None:
+        findings.append(item)
+
+
 def _scan_jcl_cards(
     lines: Sequence[str],
     *,
     file_path: str,
     unit_name: str,
     unit_type: str,
-    full_text_upper: str,
 ) -> tuple[list[CryptoFinding], list[_InlineBlock]]:
     findings: list[CryptoFinding] = []
     inline_blocks: list[_InlineBlock] = []
+    ftp_steps: list[tuple[str, int, str, list[str]]] = []
+    active_ftp_lines: list[str] | None = None
     cur_step: str | None = None
     cur_pgm: str | None = None
     in_inline: tuple[str, int, list[str]] | None = None
@@ -477,6 +540,7 @@ def _scan_jcl_cards(
         if in_inline is not None:
             if not raw_line.startswith(("/*", "//")):
                 in_inline[2].append(raw_line)
+                _append_inline_ftp_line(active_ftp_lines, raw_line)
                 continue
             dd_name, start_ln, buf = in_inline
             inline_blocks.append(
@@ -493,17 +557,20 @@ def _scan_jcl_cards(
         if exec_m is not None:
             cur_step = (exec_m.group(1) or "").upper() or None
             cur_pgm = exec_m.group(2).upper()
-            step_finding = _scan_jcl_pgm_step(
-                cur_pgm,
-                line_no=line_no,
-                raw_line=raw_line,
-                file_path=file_path,
-                unit_name=unit_name,
-                unit_type=unit_type,
-                full_text_upper=full_text_upper,
+            active_ftp_lines = _register_ftp_step(cur_pgm, line_no, raw_line, ftp_steps)
+            _append_finding(
+                findings,
+                _scan_jcl_pgm_step(
+                    cur_pgm,
+                    line_no=line_no,
+                    raw_line=raw_line,
+                    file_path=file_path,
+                    unit_name=unit_name,
+                    unit_type=unit_type,
+                ),
             )
-            if step_finding is not None:
-                findings.append(step_finding)
+        elif active_ftp_lines is not None:
+            active_ftp_lines.append(raw_line)
 
         dd_m = _JCL_DD_INLINE_RE.match(raw_line)
         if dd_m is not None:
@@ -524,6 +591,14 @@ def _scan_jcl_cards(
         inline_blocks.append(
             _InlineBlock(dd_name, cur_step, cur_pgm, start_ln, "\n".join(buf))
         )
+    findings.extend(
+        _evaluate_ftp_steps(
+            ftp_steps,
+            file_path=file_path,
+            unit_name=unit_name,
+            unit_type=unit_type,
+        )
+    )
     return findings, inline_blocks
 
 
@@ -542,7 +617,6 @@ def scan_jcl_source(
         file_path=file_path,
         unit_name=unit_name,
         unit_type=unit_type,
-        full_text_upper=text.upper(),
     )
     findings.extend(
         _scan_inline_blocks(
