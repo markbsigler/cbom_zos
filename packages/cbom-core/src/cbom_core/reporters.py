@@ -1,6 +1,7 @@
 """Output reporters (SARIF 2.1.0, Markdown, JUnit XML) and CBOM diff/merge."""
 
 import copy
+import hashlib
 import uuid
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -58,6 +59,8 @@ _SARIF_RULE_META: Final[Mapping[PolicyRuleId, tuple[str, str, str]]] = {
         "note",
     ),
 }
+_SARIF_HELP_URI: Final = "https://github.com/markbsigler/cbom_zos#sarif-rule-reference"
+_SARIF_SECURITY_SEVERITY: Final = {"error": "9.0", "warning": "6.0", "note": "3.0"}
 _REGRESSION_BROKEN_TOKENS: Final = (
     "DEA",
     "TDEA",
@@ -80,6 +83,7 @@ class SarifResultDict(TypedDict):
     message: dict[str, str]
     locations: list[dict[str, object]]
     properties: dict[str, str]
+    partialFingerprints: dict[str, str]
     suppressions: NotRequired[list[dict[str, str]]]
 
 
@@ -130,11 +134,25 @@ def _risk_to_sarif_level(risk: RiskLevel) -> str:
     return "note"
 
 
-def build_sarif_report(
+def _fingerprint(item: PolicyAssessment) -> str:
+    """Line-independent identity so code-scanning alerts survive code motion."""
+    finding = item.finding
+    parts = (
+        item.rule_id.value,
+        finding.file_path,
+        finding.name,
+        finding.effective_unit_name or "",
+        ",".join(finding.symbols),
+    )
+    return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:32]
+
+
+def build_sarif_report(  # noqa: PLR0913
     assessments: Sequence[PolicyAssessment],
     *,
     include_low: bool = False,
     diagnostics: Sequence[ParseDiagnostic] = (),
+    scan_errors: Sequence[str] = (),
     tool_name: str = "cbom-zos",
     tool_version: str = "0.1.0",
 ) -> SarifReportDict:
@@ -144,7 +162,13 @@ def build_sarif_report(
             "id": rule_id.value,
             "name": name,
             "shortDescription": {"text": desc},
+            "help": {"text": f"{desc}. See {_SARIF_HELP_URI}."},
+            "helpUri": _SARIF_HELP_URI,
             "defaultConfiguration": {"level": default_level},
+            "properties": {
+                "tags": ["security", "cryptography", "cbom"],
+                "security-severity": _SARIF_SECURITY_SEVERITY[default_level],
+            },
         }
         for rule_id, (name, desc, default_level) in _SARIF_RULE_META.items()
     ]
@@ -183,6 +207,7 @@ def build_sarif_report(
             "message": {"text": f"{item.message} {item.recommendation}"},
             "locations": [{"physicalLocation": physical}],
             "properties": props,
+            "partialFingerprints": {"cbomAsset/v1": _fingerprint(item)},
         }
         if item.suppressed:
             result_entry["suppressions"] = [
@@ -200,34 +225,38 @@ def build_sarif_report(
             "driver": {
                 "name": tool_name,
                 "version": tool_version,
-                "informationUri": "https://github.com/CycloneDX/specification",
+                "informationUri": "https://github.com/markbsigler/cbom_zos",
                 "rules": rules,
             }
         },
         "results": results,
     }
-    if diagnostics:
+    notifications: list[dict[str, object]] = [
+        {"level": "error", "message": {"text": error}} for error in scan_errors
+    ]
+    notifications.extend(
+        {
+            "level": "warning",
+            "message": {"text": diag.message},
+            "locations": [
+                {
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": diag.file_path},
+                        "region": {
+                            "startLine": diag.line,
+                            "startColumn": diag.column + 1,
+                        },
+                    }
+                }
+            ],
+        }
+        for diag in diagnostics
+    )
+    if notifications:
         run["invocations"] = [
             {
-                "executionSuccessful": True,
-                "toolExecutionNotifications": [
-                    {
-                        "level": "warning",
-                        "message": {"text": diag.message},
-                        "locations": [
-                            {
-                                "physicalLocation": {
-                                    "artifactLocation": {"uri": diag.file_path},
-                                    "region": {
-                                        "startLine": diag.line,
-                                        "startColumn": diag.column + 1,
-                                    },
-                                }
-                            }
-                        ],
-                    }
-                    for diag in diagnostics
-                ],
+                "executionSuccessful": not scan_errors,
+                "toolExecutionNotifications": notifications,
             }
         ]
 

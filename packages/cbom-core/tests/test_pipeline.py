@@ -3,6 +3,7 @@
 import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Any
 
 import pytest
 from cbom_core.cli import (
@@ -768,3 +769,29 @@ def test_source_root_makes_cbom_paths_portable(
         for loc in result["locations"]
     }
     assert uris == {"weak.asm"}
+
+
+def test_sarif_has_stable_fingerprints_help_and_severity(tmp_path: Path) -> None:
+    src = tmp_path / "weak.asm"
+    src.write_text(_WEAK_HLASM, encoding="utf-8")
+
+    def run(text: str, name: str) -> Any:  # noqa: ANN401
+        src.write_text(text, encoding="utf-8")
+        out = tmp_path / name
+        assert main([str(src), "--output-dir", str(out), "--emit", "sarif"]) == 0
+        return json.loads((out / "cbom.sarif.json").read_text(encoding="utf-8"))
+
+    first = run(_WEAK_HLASM, "a")
+    moved = run("* moved down\n" + _WEAK_HLASM, "b")
+    fingerprints = [
+        {r["partialFingerprints"]["cbomAsset/v1"] for r in doc["runs"][0]["results"]}
+        for doc in (first, moved)
+    ]
+    assert fingerprints[0]
+    assert fingerprints[0] == fingerprints[1]
+
+    driver = first["runs"][0]["tool"]["driver"]
+    assert driver["version"]
+    for rule in driver["rules"]:
+        assert rule["helpUri"].startswith("https://github.com/markbsigler/")
+        assert float(rule["properties"]["security-severity"]) > 0

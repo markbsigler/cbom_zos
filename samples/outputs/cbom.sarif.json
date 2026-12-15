@@ -7,7 +7,7 @@
         "driver": {
           "name": "cbom-zos",
           "version": "0.1.0",
-          "informationUri": "https://github.com/CycloneDX/specification",
+          "informationUri": "https://github.com/markbsigler/cbom_zos",
           "rules": [
             {
               "id": "ZOS-CRYPTO-001",
@@ -15,8 +15,20 @@
               "shortDescription": {
                 "text": "Weak or deprecated cryptographic algorithm"
               },
+              "help": {
+                "text": "Weak or deprecated cryptographic algorithm. See https://github.com/markbsigler/cbom_zos#sarif-rule-reference."
+              },
+              "helpUri": "https://github.com/markbsigler/cbom_zos#sarif-rule-reference",
               "defaultConfiguration": {
                 "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "cbom"
+                ],
+                "security-severity": "9.0"
               }
             },
             {
@@ -25,8 +37,20 @@
               "shortDescription": {
                 "text": "Insecure block cipher mode (ECB)"
               },
+              "help": {
+                "text": "Insecure block cipher mode (ECB). See https://github.com/markbsigler/cbom_zos#sarif-rule-reference."
+              },
+              "helpUri": "https://github.com/markbsigler/cbom_zos#sarif-rule-reference",
               "defaultConfiguration": {
                 "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "cbom"
+                ],
+                "security-severity": "9.0"
               }
             },
             {
@@ -35,8 +59,20 @@
               "shortDescription": {
                 "text": "Hardcoded cryptographic key, IV, or password in source"
               },
+              "help": {
+                "text": "Hardcoded cryptographic key, IV, or password in source. See https://github.com/markbsigler/cbom_zos#sarif-rule-reference."
+              },
+              "helpUri": "https://github.com/markbsigler/cbom_zos#sarif-rule-reference",
               "defaultConfiguration": {
                 "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "cbom"
+                ],
+                "security-severity": "9.0"
               }
             },
             {
@@ -45,8 +81,20 @@
               "shortDescription": {
                 "text": "Deprecated SSL/TLS protocol version or plaintext transport"
               },
+              "help": {
+                "text": "Deprecated SSL/TLS protocol version or plaintext transport. See https://github.com/markbsigler/cbom_zos#sarif-rule-reference."
+              },
+              "helpUri": "https://github.com/markbsigler/cbom_zos#sarif-rule-reference",
               "defaultConfiguration": {
                 "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "cbom"
+                ],
+                "security-severity": "9.0"
               }
             },
             {
@@ -55,8 +103,20 @@
               "shortDescription": {
                 "text": "Quantum-vulnerable asymmetric cryptography (Shor-susceptible)"
               },
+              "help": {
+                "text": "Quantum-vulnerable asymmetric cryptography (Shor-susceptible). See https://github.com/markbsigler/cbom_zos#sarif-rule-reference."
+              },
+              "helpUri": "https://github.com/markbsigler/cbom_zos#sarif-rule-reference",
               "defaultConfiguration": {
                 "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "cbom"
+                ],
+                "security-severity": "6.0"
               }
             },
             {
@@ -65,8 +125,20 @@
               "shortDescription": {
                 "text": "Unresolved cryptographic function code or rule array"
               },
+              "help": {
+                "text": "Unresolved cryptographic function code or rule array. See https://github.com/markbsigler/cbom_zos#sarif-rule-reference."
+              },
+              "helpUri": "https://github.com/markbsigler/cbom_zos#sarif-rule-reference",
               "defaultConfiguration": {
                 "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "cbom"
+                ],
+                "security-severity": "6.0"
               }
             },
             {
@@ -75,8 +147,20 @@
               "shortDescription": {
                 "text": "Informational cryptographic asset inventory entry"
               },
+              "help": {
+                "text": "Informational cryptographic asset inventory entry. See https://github.com/markbsigler/cbom_zos#sarif-rule-reference."
+              },
+              "helpUri": "https://github.com/markbsigler/cbom_zos#sarif-rule-reference",
               "defaultConfiguration": {
                 "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "cryptography",
+                  "cbom"
+                ],
+                "security-severity": "3.0"
               }
             }
           ]
@@ -108,6 +192,9 @@
             "csect": "PayrollInboundTLS",
             "unit": "PayrollInboundTLS",
             "language": "attls"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "ce6dc33eed081898350727e189f32a12"
           }
         },
         {
@@ -135,6 +222,9 @@
             "csect": "PayrollInboundTLS",
             "unit": "PayrollInboundTLS",
             "language": "attls"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "9fa3fa21983b8237960de6cdbd4991c1"
           }
         },
         {
@@ -162,6 +252,9 @@
             "csect": "CIPHERS",
             "unit": "CIPHERS",
             "language": "cics"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "e0b97c735e5d50969926a22e09010d6f"
           }
         },
         {
@@ -189,6 +282,9 @@
             "csect": "PAYPLAIN",
             "unit": "PAYPLAIN",
             "language": "cics"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "61009460fea8e6388e1b776fc2d74da9"
           }
         },
         {
@@ -216,6 +312,9 @@
             "csect": "PAYROLL",
             "unit": "PAYROLL",
             "language": "cics"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "981b982c544544f855c2321f271e9fe2"
           }
         },
         {
@@ -243,6 +342,9 @@
             "csect": "PAYCOB01",
             "unit": "PAYCOB01",
             "language": "cobol"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "e3a5cb8f13f3d0dbb9af0d7cf9879215"
           }
         },
         {
@@ -270,6 +372,9 @@
             "csect": "PAYCOB01",
             "unit": "PAYCOB01",
             "language": "db2"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "fe3daa923d87c0b96265f1f6bfa1678f"
           }
         },
         {
@@ -297,6 +402,9 @@
             "csect": "PAYCOB01",
             "unit": "PAYCOB01",
             "language": "cics"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "f7b3a3c0718c181bf472a41620a47cb0"
           }
         },
         {
@@ -324,6 +432,9 @@
             "csect": "PAYROLL",
             "unit": "PAYROLL",
             "language": "db2"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "62ebb8101c0666b2360e2eb7183e2772"
           }
         },
         {
@@ -351,6 +462,9 @@
             "csect": "PAYROLL",
             "unit": "PAYROLL",
             "language": "db2"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "2edc88eb684e1cf17819e1c9e7c22658"
           }
         },
         {
@@ -378,6 +492,9 @@
             "csect": "PAYROLL",
             "unit": "PAYROLL",
             "language": "db2"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "f7ef57e1b7d158c0fb3d2bdd35a10ec5"
           }
         },
         {
@@ -405,6 +522,9 @@
             "csect": "PAYCRYPT",
             "unit": "PAYCRYPT",
             "language": "hlasm"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "fde582bc3402e368c1771f093376f83d"
           }
         },
         {
@@ -432,6 +552,9 @@
             "csect": "PAYCRYPT",
             "unit": "PAYCRYPT",
             "language": "hlasm"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "a812c7c44a8a70caea007d1ddf7af87b"
           }
         },
         {
@@ -459,6 +582,9 @@
             "csect": "PAYCRYPT",
             "unit": "PAYCRYPT",
             "language": "hlasm"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "e389fc3eded544cbfb72ed78492f007b"
           }
         },
         {
@@ -486,6 +612,9 @@
             "csect": "PAYHWS1",
             "unit": "PAYHWS1",
             "language": "ims"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "5550bea551f4f41922befe46c3b9fe5c"
           }
         },
         {
@@ -513,6 +642,9 @@
             "csect": "PAYHWS1",
             "unit": "PAYHWS1",
             "language": "ims"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "c41958fb414321a2b5bf10eb16082f01"
           }
         },
         {
@@ -540,6 +672,9 @@
             "csect": "PAYBATCH",
             "unit": "PAYBATCH",
             "language": "jcl"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "a04e0a9130cab9255b217eed7447667a"
           }
         },
         {
@@ -567,6 +702,9 @@
             "csect": "PAYBATCH",
             "unit": "PAYBATCH",
             "language": "jcl"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "9bfe93b600f8fab95c825c7f74b04360"
           }
         },
         {
@@ -594,6 +732,9 @@
             "csect": "PAYBATCH",
             "unit": "PAYBATCH",
             "language": "racf"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "f383bc477fa6adae601365d2b50a85ef"
           }
         },
         {
@@ -621,6 +762,9 @@
             "csect": "PAYPLI01",
             "unit": "PAYPLI01",
             "language": "pli"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "7756def5aae1f2faac2f2f16f6c960f0"
           }
         },
         {
@@ -648,6 +792,9 @@
             "csect": "PAYPLI01",
             "unit": "PAYPLI01",
             "language": "pli"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "9d610b8313e6916a0c7ee6a452ad8589"
           }
         },
         {
@@ -675,6 +822,9 @@
             "csect": "PAYROT",
             "unit": "PAYROT",
             "language": "rexx"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "585f819df222535abdd311f7c55a3d2d"
           }
         },
         {
@@ -703,6 +853,9 @@
             "unit": "PAYROT",
             "language": "rexx",
             "suppressed": "true"
+          },
+          "partialFingerprints": {
+            "cbomAsset/v1": "f2bcd09ea8db64dd1737bc27bb65343d"
           },
           "suppressions": [
             {

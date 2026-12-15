@@ -376,6 +376,7 @@ def _write_reports(  # noqa: PLR0913
             assessments,
             include_low=include_low,
             diagnostics=report.diagnostics,
+            scan_errors=report.errors,
             tool_version=_tool_version(),
         )
         _write_output(json.dumps(sarif, indent=2), outputs["sarif"])

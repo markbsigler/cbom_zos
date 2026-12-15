@@ -250,6 +250,22 @@ expires = "2027-12-31"
 
 Expired suppressions trigger exit code `4` whenever `--fail-on-expired-suppressions` is set.
 
+### SARIF Rule Reference
+
+| Rule | Name | Default level | Meaning |
+| --- | --- | --- | --- |
+| `ZOS-CRYPTO-001` | `WeakOrDeprecatedAlgorithm` | error | DES, 3DES, RC4, MD5, SHA-1 or another broken/deprecated algorithm |
+| `ZOS-CRYPTO-002` | `InsecureCipherMode` | error | ECB or another insecure block cipher mode |
+| `ZOS-CRYPTO-003` | `HardcodedCryptographicMaterial` | error | Key, IV or password embedded in source |
+| `ZOS-CRYPTO-004` | `DeprecatedTLSProtocol` | error | SSL/TLS versions below 1.2 or plaintext transport |
+| `ZOS-CRYPTO-005` | `QuantumVulnerableAsymmetric` | warning | RSA/ECC/DH usage that a quantum computer could break |
+| `ZOS-CRYPTO-006` | `UnresolvedCryptoCallSite` | warning | Function code or rule array that could not be resolved statically |
+| `ZOS-CRYPTO-007` | `CryptographicAssetInventory` | note | Approved asset recorded for inventory |
+
+Each result carries a line-independent `partialFingerprints` entry so GitHub code
+scanning keeps alerts stable when code moves, and each rule exposes
+`security-severity` for severity filtering.
+
 ### Pytest Test-Automation Helpers
 
 Run these examples from the repository root with `uv run python -m doctest README.md`.
