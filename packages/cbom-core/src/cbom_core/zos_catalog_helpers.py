@@ -21,6 +21,7 @@ from .knowledge_base import (
 from .models import (
     AssetType,
     CipherMode,
+    CipherSuiteSpec,
     CryptoFinding,
     MaterialType,
 )
@@ -194,9 +195,11 @@ def build_gsk_or_racf_finding(  # noqa: PLR0913
         )
     if svc_upper.startswith("GSK") or svc_upper in ATTLS_SYMBOLS:
         gsk_spec = classify_gsk_symbol(svc_upper)
-        suites = (
-            parse_gsk_cipher_specs(cipher_spec_string) if cipher_spec_string else ()
-        )
+        suites: tuple[CipherSuiteSpec, ...] = ()
+        if cipher_spec_string:
+            suites = parse_gsk_cipher_specs(
+                cipher_spec_string, expanded=True
+            ) or parse_gsk_cipher_specs(cipher_spec_string, expanded=False)
         return CryptoFinding(
             asset_type=gsk_spec.asset_type,
             name=gsk_spec.name,

@@ -208,3 +208,60 @@ def test_cli_pds_extensionless_sniffing_cbomignore_and_bad_emit(
     assert "DEA-CBC" not in names
 
     assert main([str(tmp_path), "--emit", "bogus"]) == EXIT_CLI_ERROR
+
+
+def test_polyglot_payroll_showcase_all_nine_scanners_and_dedup(
+    tmp_path: Path,
+) -> None:
+    repo_root = Path(__file__).resolve().parents[3]
+    sample_dir = repo_root / "samples" / "payroll-zos"
+    out_dir = tmp_path / "payroll-out"
+
+    rc = main(
+        [
+            str(sample_dir),
+            "--config",
+            str(sample_dir / "cbom-zos.toml"),
+            "--app-name",
+            "PAYROLL-ZOS",
+            "--unit-hierarchy",
+            "--deterministic",
+            "--validate",
+            "--output-dir",
+            str(out_dir),
+            "--emit",
+            "cyclonedx,sarif,markdown,junit",
+        ]
+    )
+    assert rc == EXIT_OK
+
+    cbom = json.loads((out_dir / "cbom.json").read_text(encoding="utf-8"))
+    assert_cbom_schema_valid(cbom)
+    crypto_components = [
+        c for c in cbom["components"] if c["type"] == "cryptographic-asset"
+    ]
+    languages = {
+        prop["value"]
+        for c in crypto_components
+        for prop in c.get("properties", [])
+        if prop["name"] == "cbom:zos:language"
+    }
+    assert {
+        "hlasm",
+        "cobol",
+        "pli",
+        "rexx",
+        "racf",
+        "jcl",
+        "attls",
+        "db2",
+        "cics",
+        "ims",
+    }.issubset(languages)
+
+    report = (out_dir / "cbom-report.md").read_text(encoding="utf-8")
+    assert "| Suppressed (policy) | 1 |" in report
+    # Embedded EXEC SQL in PAYCOB01 must appear once (no duplicate registration).
+    assert report.count("3DES-CBC (Db2 ENCRYPT_TDES) | PAYCOB01") == 1
+    # 4-char TLS 1.3 cipher spec (1301C02F) must not false-positive as CRITICAL.
+    assert "| LOW | review-required | cics | TLS (CICS TCPIPSERVICE PAYHTTPS)" in report

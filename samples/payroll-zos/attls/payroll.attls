@@ -1,0 +1,29 @@
+# IBM z/OS Policy Agent AT-TLS configuration for PAYROLL-ZOS
+TTLSRule PayrollInboundTLS
+{
+  LocalPortRange 8443
+  Direction Inbound
+  TTLSGroupActionRef gActPayroll
+  TTLSEnvironmentActionRef eActPayroll
+}
+
+TTLSEnvironmentAction eActPayroll
+{
+  HandshakeRole Server
+  TTLSKeyringParms
+  {
+    Keyring PAYSRV/PAYRING
+  }
+  TTLSEnvironmentAdvancedParms
+  {
+    TLSv1 On
+    TLSv1.2 On
+    TLSv1.3 On
+  }
+  TTLSCipherParms
+  {
+    V3CipherSuites TLS_RSA_WITH_3DES_EDE_CBC_SHA
+    V3CipherSuites4Char 1301
+    V3CipherSuites4Char 1302
+  }
+}

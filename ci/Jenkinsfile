@@ -1,0 +1,57 @@
+// Reusable Jenkins Declarative Pipeline for z/OS applications (Git / DBB / Endevor)
+pipeline {
+  agent {
+    docker {
+      image 'ghcr.io/markbsigler/cbom-zos:latest'
+      args '--entrypoint=""'
+    }
+  }
+
+  environment {
+    APP_NAME = "${env.JOB_BASE_NAME}"
+    CBOM_OUT = 'cbom-out'
+  }
+
+  stages {
+    stage('Polyglot z/OS CBOM Scan') {
+      steps {
+        sh '''
+          set +e
+          EXTRA_ARGS=""
+          if [ -f cbom-zos.toml ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --config cbom-zos.toml"
+          fi
+          if [ -f cbom-baseline.json ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --diff cbom-baseline.json --fail-on-regression"
+          else
+            EXTRA_ARGS="$EXTRA_ARGS --fail-on critical"
+          fi
+
+          cbom-zos . \
+            --app-name "$APP_NAME" \
+            --unit-hierarchy \
+            --deterministic \
+            --validate \
+            --include-extensionless \
+            --output-dir "$CBOM_OUT" \
+            --emit cyclonedx,sarif,markdown,junit \
+            --fail-on-expired-suppressions \
+            $EXTRA_ARGS
+          echo $? > cbom-exit-code.txt
+        '''
+      }
+    }
+
+    stage('Publish Reports & Enforce Gate') {
+      steps {
+        junit allowEmptyResults: true, testResults: 'cbom-out/cbom-junit.xml'
+        archiveArtifacts artifacts: 'cbom-out/*', fingerprint: true
+        sh '''
+          CODE=$(cat cbom-exit-code.txt)
+          echo "cbom-zos exited with code $CODE"
+          exit "$CODE"
+        '''
+      }
+    }
+  }
+}

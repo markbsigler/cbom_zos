@@ -1,6 +1,6 @@
 ANTLR4_VERSION := 4.13.2
 
-.PHONY: sync generate setup lint format typecheck test check clean
+.PHONY: sync generate setup lint format typecheck test check sample clean
 
 sync:
 	uv sync --all-packages
@@ -33,6 +33,17 @@ test:
 	uv run pytest -v --cov
 
 check: lint typecheck test
+
+sample:
+	uv run cbom-zos samples/payroll-zos \
+		--config samples/payroll-zos/cbom-zos.toml \
+		--app-name PAYROLL-ZOS \
+		--app-version 2.4.0 \
+		--unit-hierarchy \
+		--deterministic \
+		--validate \
+		--output-dir samples/outputs \
+		--emit cyclonedx,sarif,markdown,junit
 
 clean:
 	rm -rf build dist *.egg-info .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov coverage.xml

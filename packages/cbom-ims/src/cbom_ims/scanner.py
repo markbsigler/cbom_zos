@@ -144,7 +144,9 @@ def _scan_ims_hwscfg(
 
     for m in _GSK_CIPHER_KV_RE.finditer(text):
         line_no = text.count("\n", 0, m.start()) + 1
-        suites = parse_gsk_cipher_specs(m.group(1))
+        suites = parse_gsk_cipher_specs(
+            m.group(1), expanded=True
+        ) or parse_gsk_cipher_specs(m.group(1), expanded=False)
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.PROTOCOL,

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="cbom-zos:PAYROLL-ZOS" tests="64" failures="19" skipped="1" errors="0">
+    <testcase classname="cbom.attls.ZOS-CRYPTO-007" name="RACF-Keyring:PAYSRV/PAYRING (samples/payroll-zos/attls/payroll.attls:15)" />
+    <testcase classname="cbom.attls.ZOS-CRYPTO-004" name="AT-TLS (TLSv1) (samples/payroll-zos/attls/payroll.attls:19)">
+      <failure type="ZOS-CRYPTO-004" message="[CRITICAL] Deprecated SSL/TLS protocol version '1.0' referenced by AT-TLS (TLSv1).">Deprecated SSL/TLS protocol version '1.0' referenced by AT-TLS (TLSv1).
+Recommendation: Upgrade TLS configuration to TLS 1.3 (or TLS 1.2).</failure>
+    </testcase>
+    <testcase classname="cbom.attls.ZOS-CRYPTO-007" name="AT-TLS (TLSv1.2) (samples/payroll-zos/attls/payroll.attls:20)" />
+    <testcase classname="cbom.attls.ZOS-CRYPTO-007" name="AT-TLS (TLSv1.3) (samples/payroll-zos/attls/payroll.attls:21)" />
+    <testcase classname="cbom.attls.ZOS-CRYPTO-001" name="AT-TLS Cipher Suites (samples/payroll-zos/attls/payroll.attls:25)">
+      <failure type="ZOS-CRYPTO-001" message="[CRITICAL] Weak TLS/SSL cipher suites (TLS_RSA_WITH_3DES_EDE_CBC_SHA) configured by AT-TLS Cipher Suites.">Weak TLS/SSL cipher suites (TLS_RSA_WITH_3DES_EDE_CBC_SHA) configured by AT-TLS Cipher Suites.
+Recommendation: Restrict cipher specs to TLS 1.3 or ECDHE-AEAD suites (e.g. 1301, 1302, C02F, C030).</failure>
+    </testcase>
+    <testcase classname="cbom.cics.ZOS-CRYPTO-001" name="CICS ciphers.xml (ciphers.xml) (samples/payroll-zos/cics/ciphers.xml:3)">
+      <failure type="ZOS-CRYPTO-001" message="[CRITICAL] Weak TLS/SSL cipher suites (TLS_RSA_WITH_3DES_EDE_CBC_SHA) configured by CICS ciphers.xml (ciphers.xml).">Weak TLS/SSL cipher suites (TLS_RSA_WITH_3DES_EDE_CBC_SHA) configured by CICS ciphers.xml (ciphers.xml).
+Recommendation: Restrict cipher specs to TLS 1.3 or ECDHE-AEAD suites (e.g. 1301, 1302, C02F, C030).</failure>
+    </testcase>
+    <testcase classname="cbom.cics.ZOS-CRYPTO-007" name="TLS (CICS TCPIPSERVICE PAYHTTPS) (samples/payroll-zos/cics/payroll.csd:1)" />
+    <testcase classname="cbom.cics.ZOS-CRYPTO-007" name="CICS-Certificate:PAYROLL-TLS-CERT (samples/payroll-zos/cics/payroll.csd:1)" />
+    <testcase classname="cbom.cics.ZOS-CRYPTO-004" name="CICS-TCPIPSERVICE Plaintext (PAYPLAIN) (samples/payroll-zos/cics/payroll.csd:4)">
+      <failure type="ZOS-CRYPTO-004" message="[CRITICAL] Plaintext / unencrypted transport protocol 'CICS-TCPIPSERVICE Plaintext (PAYPLAIN)'.">Plaintext / unencrypted transport protocol 'CICS-TCPIPSERVICE Plaintext (PAYPLAIN)'.
+Recommendation: Enable TLS 1.3 (or TLS 1.2) via AT-TLS, System SSL, or CICS/IMS SSL configuration.</failure>
+    </testcase>
+    <testcase classname="cbom.cics.ZOS-CRYPTO-007" name="TLS (CICS URIMAP BANKAPI) (samples/payroll-zos/cics/payroll.csd:6)" />
+    <testcase classname="cbom.cics.ZOS-CRYPTO-007" name="RACF-Keyring:PAYSRV/CICS.PAYRING (samples/payroll-zos/cics/payroll.sit:1)" />
+    <testcase classname="cbom.cics.ZOS-CRYPTO-004" name="CICS SIT MINTLSLEVEL (TLS10) (samples/payroll-zos/cics/payroll.sit:2)">
+      <failure type="ZOS-CRYPTO-004" message="[CRITICAL] Deprecated SSL/TLS protocol version '1.0' referenced by CICS SIT MINTLSLEVEL (TLS10).">Deprecated SSL/TLS protocol version '1.0' referenced by CICS SIT MINTLSLEVEL (TLS10).
+Recommendation: Upgrade TLS configuration to TLS 1.3 (or TLS 1.2).</failure>
+    </testcase>
+    <testcase classname="cbom.cics.ZOS-CRYPTO-007" name="CICS SIT MAXTLSLEVEL (TLS13) (samples/payroll-zos/cics/payroll.sit:3)" />
+    <testcase classname="cbom.cobol.ZOS-CRYPTO-007" name="CKDS-KeyLabel:PAYROLL.COBOL.AES256.KEY (samples/payroll-zos/cobol/PAYCOB01.cbl:6)" />
+    <testcase classname="cbom.cobol.ZOS-CRYPTO-007" name="AES (CSNBSYE) (samples/payroll-zos/cobol/PAYCOB01.cbl:12)" />
+    <testcase classname="cbom.cobol.ZOS-CRYPTO-007" name="System-SSL (GSK_ENVIRONMENT_OPEN) (samples/payroll-zos/cobol/PAYCOB01.cbl:13)" />
+    <testcase classname="cbom.cobol.ZOS-CRYPTO-007" name="RACF-R_datalib (IRRSDL00) (samples/payroll-zos/cobol/PAYCOB01.cbl:14)" />
+    <testcase classname="cbom.cobol.ZOS-CRYPTO-006" name="COBOL-FUNCTION-RANDOM (samples/payroll-zos/cobol/PAYCOB01.cbl:15)" />
+    <testcase classname="cbom.db2.ZOS-CRYPTO-001" name="3DES-CBC (Db2 ENCRYPT_TDES) (samples/payroll-zos/cobol/PAYCOB01.cbl:17)">
+      <failure type="ZOS-CRYPTO-001" message="[CRITICAL] Deprecated or weak cryptographic algorithm '3DES-CBC (Db2 ENCRYPT_TDES)'.">Deprecated or weak cryptographic algorithm '3DES-CBC (Db2 ENCRYPT_TDES)'.
+Recommendation: Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3.</failure>
+    </testcase>
+    <testcase classname="cbom.db2.ZOS-CRYPTO-007" name="SHA-256 (Db2 HASH) (samples/payroll-zos/cobol/PAYCOB01.cbl:17)" />
+    <testcase classname="cbom.cics.ZOS-CRYPTO-004" name="HTTP (EXEC CICS WEB OPEN Plaintext) (samples/payroll-zos/cobol/PAYCOB01.cbl:20)">
+      <failure type="ZOS-CRYPTO-004" message="[CRITICAL] Plaintext / unencrypted transport protocol 'HTTP (EXEC CICS WEB OPEN Plaintext)'.">Plaintext / unencrypted transport protocol 'HTTP (EXEC CICS WEB OPEN Plaintext)'.
+Recommendation: Enable TLS 1.3 (or TLS 1.2) via AT-TLS, System SSL, or CICS/IMS SSL configuration.</failure>
+    </testcase>
+    <testcase classname="cbom.ims.ZOS-CRYPTO-007" name="IMS-DLI-Protected-Segment (EMPKEYSG) (samples/payroll-zos/cobol/PAYCOB01.cbl:22)" />
+    <testcase classname="cbom.db2.ZOS-CRYPTO-007" name="AES-256 (Db2 ENCRYPT_AES) (samples/payroll-zos/db2/payroll.sql:13)" />
+    <testcase classname="cbom.db2.ZOS-CRYPTO-001" name="3DES-CBC (Db2 ENCRYPT_TDES) (samples/payroll-zos/db2/payroll.sql:14)">
+      <failure type="ZOS-CRYPTO-001" message="[CRITICAL] Deprecated or weak cryptographic algorithm '3DES-CBC (Db2 ENCRYPT_TDES)'.">Deprecated or weak cryptographic algorithm '3DES-CBC (Db2 ENCRYPT_TDES)'.
+Recommendation: Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3.</failure>
+    </testcase>
+    <testcase classname="cbom.db2.ZOS-CRYPTO-007" name="SHA-256 (Db2 HASH_SHA256) (samples/payroll-zos/db2/payroll.sql:16)" />
+    <testcase classname="cbom.db2.ZOS-CRYPTO-001" name="MD5 (Db2 HASH) (samples/payroll-zos/db2/payroll.sql:15)">
+      <failure type="ZOS-CRYPTO-001" message="[CRITICAL] Deprecated or weak cryptographic algorithm 'MD5 (Db2 HASH)'.">Deprecated or weak cryptographic algorithm 'MD5 (Db2 HASH)'.
+Recommendation: Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3.</failure>
+    </testcase>
+    <testcase classname="cbom.db2.ZOS-CRYPTO-007" name="CKDS-KeyLabel:PAYROLL.DB2.STOGROUP.AES256 (samples/payroll-zos/db2/payroll.sql:3)" />
+    <testcase classname="cbom.db2.ZOS-CRYPTO-007" name="CKDS-KeyLabel:PAYROLL.DB2.EMP.AES256 (samples/payroll-zos/db2/payroll.sql:9)" />
+    <testcase classname="cbom.db2.ZOS-CRYPTO-003" name="DB2_ENCRYPTION_PASSWORD (samples/payroll-zos/db2/payroll.sql:11)">
+      <failure type="ZOS-CRYPTO-003" message="[CRITICAL] Hardcoded crypto material 'DB2_ENCRYPTION_PASSWORD' detected in source.">Hardcoded crypto material 'DB2_ENCRYPTION_PASSWORD' detected in source.
+Recommendation: Move key/IV/password material out of source code into ICSF CKDS/PKDS or RACF keyrings.</failure>
+    </testcase>
+    <testcase classname="cbom.hlasm.ZOS-CRYPTO-007" name="AES-256-CBC (samples/payroll-zos/hlasm/PAYCRYPT.asm:5)" />
+    <testcase classname="cbom.hlasm.ZOS-CRYPTO-007" name="AES-256-GCM (samples/payroll-zos/hlasm/PAYCRYPT.asm:7)" />
+    <testcase classname="cbom.hlasm.ZOS-CRYPTO-007" name="SHA-256 (samples/payroll-zos/hlasm/PAYCRYPT.asm:9)" />
+    <testcase classname="cbom.hlasm.ZOS-CRYPTO-001" name="DEA (samples/payroll-zos/hlasm/PAYCRYPT.asm:11)">
+      <failure type="ZOS-CRYPTO-001" message="[CRITICAL] Deprecated or weak cryptographic algorithm 'DEA'.">Deprecated or weak cryptographic algorithm 'DEA'.
+Recommendation: Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3.</failure>
+    </testcase>
+    <testcase classname="cbom.hlasm.ZOS-CRYPTO-006" name="ICSF-PKA-Key-Generate (samples/payroll-zos/hlasm/PAYCRYPT.asm:12)" />
+    <testcase classname="cbom.hlasm.ZOS-CRYPTO-007" name="ICSF-Key-Label (PAYROLL.PQC.MLKEM.KEY) (samples/payroll-zos/hlasm/PAYCRYPT.asm:12)" />
+    <testcase classname="cbom.hlasm.ZOS-CRYPTO-007" name="System-SSL (GSK_ENVIRONMENT_OPEN) (samples/payroll-zos/hlasm/PAYCRYPT.asm:13)" />
+    <testcase classname="cbom.hlasm.ZOS-CRYPTO-007" name="RACF-R_datalib (IRRSDL00) (samples/payroll-zos/hlasm/PAYCRYPT.asm:14)" />
+    <testcase classname="cbom.hlasm.ZOS-CRYPTO-003" name="AES_KEY (samples/payroll-zos/hlasm/PAYCRYPT.asm:18)">
+      <failure type="ZOS-CRYPTO-003" message="[CRITICAL] Hardcoded crypto material 'AES_KEY' detected in source.">Hardcoded crypto material 'AES_KEY' detected in source.
+Recommendation: Move key/IV/password material out of source code into ICSF CKDS/PKDS or RACF keyrings.</failure>
+    </testcase>
+    <testcase classname="cbom.ims.ZOS-CRYPTO-007" name="TLS (IMS Connect SSLPORT) (samples/payroll-zos/ims/HWSCFG01.hwscfg:2)" />
+    <testcase classname="cbom.ims.ZOS-CRYPTO-007" name="IMS Connect SSLENVAR (HWSSSL01) (samples/payroll-zos/ims/HWSCFG01.hwscfg:2)" />
+    <testcase classname="cbom.ims.ZOS-CRYPTO-001" name="IMS Connect GSK Cipher Suites (samples/payroll-zos/ims/HWSCFG01.hwscfg:5)">
+      <failure type="ZOS-CRYPTO-001" message="[CRITICAL] Weak TLS/SSL cipher suites (TLS_RSA_WITH_3DES_EDE_CBC_SHA) configured by IMS Connect GSK Cipher Suites.">Weak TLS/SSL cipher suites (TLS_RSA_WITH_3DES_EDE_CBC_SHA) configured by IMS Connect GSK Cipher Suites.
+Recommendation: Restrict cipher specs to TLS 1.3 or ECDHE-AEAD suites (e.g. 1301, 1302, C02F, C030).</failure>
+    </testcase>
+    <testcase classname="cbom.ims.ZOS-CRYPTO-004" name="IMS Connect TLS (GSK_PROTOCOL_TLSV1) (samples/payroll-zos/ims/HWSCFG01.hwscfg:4)">
+      <failure type="ZOS-CRYPTO-004" message="[CRITICAL] Deprecated SSL/TLS protocol version '1.0' referenced by IMS Connect TLS (GSK_PROTOCOL_TLSV1).">Deprecated SSL/TLS protocol version '1.0' referenced by IMS Connect TLS (GSK_PROTOCOL_TLSV1).
+Recommendation: Upgrade TLS configuration to TLS 1.3 (or TLS 1.2).</failure>
+    </testcase>
+    <testcase classname="cbom.ims.ZOS-CRYPTO-007" name="RACF-Keyring:PAYSRV/IMS.PAYRING (samples/payroll-zos/ims/HWSCFG01.hwscfg:3)" />
+    <testcase classname="cbom.ims.ZOS-CRYPTO-007" name="IMS-Segment-Crypto-Exit (AESENCR0) (samples/payroll-zos/ims/PAYEMPDB.dbd:3)" />
+    <testcase classname="cbom.ims.ZOS-CRYPTO-007" name="CKDS-KeyLabel:PAYROLL.IMS.EMPDB.AES256 (samples/payroll-zos/ims/PAYEMPDB.dbd:2)" />
+    <testcase classname="cbom.jcl.ZOS-CRYPTO-007" name="CKDS-KeyLabel:PAYROLL.VSAM.AES256 (samples/payroll-zos/jcl/PAYBATCH.jcl:5)" />
+    <testcase classname="cbom.jcl.ZOS-CRYPTO-007" name="ICSF-KGUP (CSFKGUP) (samples/payroll-zos/jcl/PAYBATCH.jcl:9)" />
+    <testcase classname="cbom.jcl.ZOS-CRYPTO-004" name="FTP (Plaintext JCL Step) (samples/payroll-zos/jcl/PAYBATCH.jcl:19)">
+      <failure type="ZOS-CRYPTO-004" message="[CRITICAL] Plaintext / unencrypted transport protocol 'FTP (Plaintext JCL Step)'.">Plaintext / unencrypted transport protocol 'FTP (Plaintext JCL Step)'.
+Recommendation: Enable TLS 1.3 (or TLS 1.2) via AT-TLS, System SSL, or CICS/IMS SSL configuration.</failure>
+    </testcase>
+    <testcase classname="cbom.jcl.ZOS-CRYPTO-007" name="CKDS-KeyLabel:PAYROLL.KSDS.AES256 (samples/payroll-zos/jcl/PAYBATCH.jcl:7)" />
+    <testcase classname="cbom.jcl.ZOS-CRYPTO-007" name="CKDS-KeyLabel:LEGACY.PAYROLL.DES (samples/payroll-zos/jcl/PAYBATCH.jcl:11)" />
+    <testcase classname="cbom.jcl.ZOS-CRYPTO-001" name="DES (CSFKGUP) (samples/payroll-zos/jcl/PAYBATCH.jcl:11)">
+      <failure type="ZOS-CRYPTO-001" message="[CRITICAL] Deprecated or weak cryptographic algorithm 'DES (CSFKGUP)'.">Deprecated or weak cryptographic algorithm 'DES (CSFKGUP)'.
+Recommendation: Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3.</failure>
+    </testcase>
+    <testcase classname="cbom.racf.ZOS-CRYPTO-001" name="RSA-1024 (RACDCERT) (samples/payroll-zos/jcl/PAYBATCH.jcl:15)">
+      <failure type="ZOS-CRYPTO-001" message="[CRITICAL] Deprecated or weak cryptographic algorithm 'RSA-1024 (RACDCERT)'.">Deprecated or weak cryptographic algorithm 'RSA-1024 (RACDCERT)'.
+Recommendation: Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3.</failure>
+    </testcase>
+    <testcase classname="cbom.racf.ZOS-CRYPTO-007" name="RACF-Keyring:PAYRING (samples/payroll-zos/jcl/PAYBATCH.jcl:17)" />
+    <testcase classname="cbom.pli.ZOS-CRYPTO-007" name="CKDS-KeyLabel:PAYROLL.PLI.AES256.KEY (samples/payroll-zos/pli/PAYPLI01.pli:4)" />
+    <testcase classname="cbom.pli.ZOS-CRYPTO-007" name="AES (CSNBSYE) (samples/payroll-zos/pli/PAYPLI01.pli:10)" />
+    <testcase classname="cbom.pli.ZOS-CRYPTO-007" name="SHA-256 (samples/payroll-zos/pli/PAYPLI01.pli:11)" />
+    <testcase classname="cbom.pli.ZOS-CRYPTO-001" name="MD5 (samples/payroll-zos/pli/PAYPLI01.pli:12)">
+      <failure type="ZOS-CRYPTO-001" message="[CRITICAL] Deprecated or weak cryptographic algorithm 'MD5'.">Deprecated or weak cryptographic algorithm 'MD5'.
+Recommendation: Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3.</failure>
+    </testcase>
+    <testcase classname="cbom.pli.ZOS-CRYPTO-006" name="PLI-BUILTIN-RANDOM (samples/payroll-zos/pli/PAYPLI01.pli:13)" />
+    <testcase classname="cbom.db2.ZOS-CRYPTO-007" name="AES-256 (Db2 ENCRYPT_AES) (samples/payroll-zos/pli/PAYPLI01.pli:16)" />
+    <testcase classname="cbom.rexx.ZOS-CRYPTO-007" name="AES (CSNBSYE) (samples/payroll-zos/rexx/PAYROT.rexx:4)" />
+    <testcase classname="cbom.rexx.ZOS-CRYPTO-007" name="CKDS-KeyLabel:PAYROLL.AUDIT.AES256 (samples/payroll-zos/rexx/PAYROT.rexx:3)" />
+    <testcase classname="cbom.rexx.ZOS-CRYPTO-004" name="FTP (Plaintext) (samples/payroll-zos/rexx/PAYROT.rexx:8)">
+      <failure type="ZOS-CRYPTO-004" message="[CRITICAL] Plaintext / unencrypted transport protocol 'FTP (Plaintext)'.">Plaintext / unencrypted transport protocol 'FTP (Plaintext)'.
+Recommendation: Enable TLS 1.3 (or TLS 1.2) via AT-TLS, System SSL, or CICS/IMS SSL configuration.</failure>
+    </testcase>
+    <testcase classname="cbom.rexx.ZOS-CRYPTO-005" name="RSA-2048 (RACDCERT) (samples/payroll-zos/rexx/PAYROT.rexx:5)">
+      <skipped message="Approved transitional RSA-2048 certificate during FY2027 PQC ML-DSA migration (CHG-2026-4412)." />
+    </testcase>
+    <testcase classname="cbom.rexx.ZOS-CRYPTO-007" name="RACF-Keyring:PAYRING (samples/payroll-zos/rexx/PAYROT.rexx:7)" />
+  </testsuite>
+</testsuites>

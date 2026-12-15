@@ -1,0 +1,45 @@
+# Multi-stage Dockerfile for cbom-zos
+# Stage 1 (builder): installs uv + OpenJDK to compile the ANTLR4 HLASM grammar once.
+# Stage 2 (runtime): slim Python image with ZERO Java runtime — fast and small in CI.
+
+FROM python:3.13-slim AS builder
+
+ARG ANTLR4_VERSION=4.13.2
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        default-jre-headless \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:0.6 /uv /uvx /usr/local/bin/
+
+WORKDIR /app
+COPY pyproject.toml uv.lock README.md Makefile ./
+COPY src ./src
+COPY packages ./packages
+
+RUN uv sync --all-packages --no-dev
+RUN ANTLR4_TOOLS_ANTLR_VERSION=${ANTLR4_VERSION} uv run antlr4 \
+        -Dlanguage=Python3 -no-visitor \
+        -o packages/cbom-hlasm/src/cbom_hlasm/generated \
+        packages/cbom-hlasm/grammar/HLASMCrypto.g4 \
+    && mv packages/cbom-hlasm/src/cbom_hlasm/generated/packages/cbom-hlasm/grammar/* \
+        packages/cbom-hlasm/src/cbom_hlasm/generated/ \
+    && rm -rf packages/cbom-hlasm/src/cbom_hlasm/generated/packages
+
+FROM python:3.13-slim AS runtime
+
+LABEL org.opencontainers.image.title="cbom-zos" \
+      org.opencontainers.image.description="IBM z/OS Multi-Language CycloneDX 1.6 CBOM Scanner"
+
+WORKDIR /app
+COPY --from=builder /app/.venv /app/.venv
+COPY --from=builder /app/src /app/src
+COPY --from=builder /app/packages /app/packages
+
+ENV PATH="/app/.venv/bin:${PATH}" \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+ENTRYPOINT ["cbom-zos"]
+CMD ["--help"]

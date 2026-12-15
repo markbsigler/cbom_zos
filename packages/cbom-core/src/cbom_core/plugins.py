@@ -91,7 +91,7 @@ class PluginRegistry:
         """Register an embedded-block scanner plugin for its declared block kinds."""
         for kind in plugin.block_kinds:
             bucket = self._embedded.setdefault(kind, [])
-            if plugin not in bucket:
+            if all(existing.name != plugin.name for existing in bucket):
                 bucket.append(plugin)
 
     @property

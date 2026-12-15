@@ -1,0 +1,72 @@
+# Reusable GitHub Actions workflow template for z/OS application repositories.
+# Copy into .github/workflows/cbom-zos.yml in your mainframe application repo.
+
+name: z/OS CBOM Security Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  cbom-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute changed files for PR delta scan
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --name-only --diff-filter=ACMR \
+            "origin/${{ github.base_ref }}...HEAD" > changed-files.txt || true
+
+      - name: Run cbom-zos polyglot scan
+        id: cbom
+        continue-on-error: true
+        run: |
+          ARGS=(
+            .
+            --app-name "${{ github.event.repository.name }}"
+            --unit-hierarchy
+            --deterministic
+            --validate
+            --output-dir cbom-out
+            --emit cyclonedx,sarif,markdown,junit
+            --fail-on-expired-suppressions
+          )
+          if [ -f cbom-zos.toml ]; then
+            ARGS+=(--config cbom-zos.toml)
+          fi
+          if [ -f cbom-baseline.json ]; then
+            ARGS+=(--diff cbom-baseline.json --fail-on-regression)
+          else
+            ARGS+=(--fail-on critical)
+          fi
+          cbom-zos "${ARGS[@]}"
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always() && hashFiles('cbom-out/cbom.sarif.json') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: cbom-out/cbom.sarif.json
+
+      - name: Publish Markdown summary
+        if: always() && hashFiles('cbom-out/cbom-report.md') != ''
+        run: cat cbom-out/cbom-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload CBOM & JUnit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zos-cbom-artifacts
+          path: cbom-out/
+
+      - name: Enforce CBOM gate exit code
+        if: steps.cbom.outcome == 'failure'
+        run: exit 1

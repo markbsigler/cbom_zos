@@ -1,0 +1,34 @@
+# Reusable GitLab CI template for z/OS application repositories.
+# Include in your .gitlab-ci.yml or copy directly.
+
+cbom-zos-scan:
+  stage: test
+  image:
+    name: ghcr.io/markbsigler/cbom-zos:latest
+    entrypoint: [""]
+  script:
+    - |
+      EXTRA_ARGS=""
+      if [ -f cbom-zos.toml ]; then
+        EXTRA_ARGS="$EXTRA_ARGS --config cbom-zos.toml"
+      fi
+      if [ -f cbom-baseline.json ]; then
+        EXTRA_ARGS="$EXTRA_ARGS --diff cbom-baseline.json --fail-on-regression"
+      else
+        EXTRA_ARGS="$EXTRA_ARGS --fail-on critical"
+      fi
+      cbom-zos . \
+        --app-name "$CI_PROJECT_NAME" \
+        --unit-hierarchy \
+        --deterministic \
+        --validate \
+        --output-dir cbom-out \
+        --emit cyclonedx,sarif,markdown,junit \
+        --fail-on-expired-suppressions \
+        $EXTRA_ARGS
+  artifacts:
+    when: always
+    paths:
+      - cbom-out/
+    reports:
+      junit: cbom-out/cbom-junit.xml

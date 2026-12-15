@@ -103,7 +103,8 @@ def _scan_csd_defines(
             )
         elif ssl_val in {"YES", "CLIENTAUTH", "ATTLSAWARE"} or scheme_val == "HTTPS":
             parsed_suites = (
-                parse_gsk_cipher_specs(ciphers_val)
+                parse_gsk_cipher_specs(ciphers_val, expanded=True)
+                or parse_gsk_cipher_specs(ciphers_val, expanded=False)
                 if re.fullmatch(r"[0-9A-Fa-f]{2,}", ciphers_val)
                 else ()
             )
@@ -234,7 +235,7 @@ def _scan_sit_and_ciphers_xml(
     if xml_hex:
         first_m = _XML_CIPHER_RE.search(text)
         line_no = text.count("\n", 0, first_m.start()) + 1 if first_m else 1
-        suites = parse_gsk_cipher_specs("".join(xml_hex))
+        suites = parse_gsk_cipher_specs("".join(xml_hex), expanded=True)
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.PROTOCOL,
@@ -319,7 +320,8 @@ def scan_cics_exec(
             )
         elif scheme == "HTTPS" or ciphers:
             suites = (
-                parse_gsk_cipher_specs(ciphers)
+                parse_gsk_cipher_specs(ciphers, expanded=True)
+                or parse_gsk_cipher_specs(ciphers, expanded=False)
                 if re.fullmatch(r"[0-9A-Fa-f]{2,}", ciphers)
                 else ()
             )

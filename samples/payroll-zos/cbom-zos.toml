@@ -1,0 +1,10 @@
+# Enterprise z/OS CBOM policy configuration for the PAYROLL-ZOS showcase app.
+
+[policy]
+fail_on = "critical"
+
+[[suppressions]]
+rule_id = "ZOS-CRYPTO-005"
+asset = "RSA-2048*"
+reason = "Approved transitional RSA-2048 certificate during FY2027 PQC ML-DSA migration (CHG-2026-4412)."
+expires = "2027-12-31"

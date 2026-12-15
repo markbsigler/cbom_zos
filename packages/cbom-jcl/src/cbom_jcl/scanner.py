@@ -104,7 +104,7 @@ def _parse_attls_cipher(token: str) -> CipherSuiteSpec:
     """Parse either a 4-hex GSK cipher spec or an IANA/AT-TLS suite name."""
     upper = token.upper()
     if re.fullmatch(r"[0-9A-F]{4}", upper):
-        parsed = parse_gsk_cipher_specs(upper)
+        parsed = parse_gsk_cipher_specs(upper, expanded=True)
         if parsed:
             return parsed[0]
     weak = (

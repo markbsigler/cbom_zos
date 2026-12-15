@@ -1,0 +1,717 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "cbom-zos",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/CycloneDX/specification",
+          "rules": [
+            {
+              "id": "ZOS-CRYPTO-001",
+              "name": "WeakOrDeprecatedAlgorithm",
+              "shortDescription": {
+                "text": "Weak or deprecated cryptographic algorithm"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "ZOS-CRYPTO-002",
+              "name": "InsecureCipherMode",
+              "shortDescription": {
+                "text": "Insecure block cipher mode (ECB)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "ZOS-CRYPTO-003",
+              "name": "HardcodedCryptographicMaterial",
+              "shortDescription": {
+                "text": "Hardcoded cryptographic key, IV, or password in source"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "ZOS-CRYPTO-004",
+              "name": "DeprecatedTLSProtocol",
+              "shortDescription": {
+                "text": "Deprecated SSL/TLS protocol version or plaintext transport"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "ZOS-CRYPTO-005",
+              "name": "QuantumVulnerableAsymmetric",
+              "shortDescription": {
+                "text": "Quantum-vulnerable asymmetric cryptography (Shor-susceptible)"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "ZOS-CRYPTO-006",
+              "name": "UnresolvedCryptoCallSite",
+              "shortDescription": {
+                "text": "Unresolved cryptographic function code or rule array"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "ZOS-CRYPTO-007",
+              "name": "CryptographicAssetInventory",
+              "shortDescription": {
+                "text": "Informational cryptographic asset inventory entry"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "ZOS-CRYPTO-004",
+          "level": "error",
+          "message": {
+            "text": "Deprecated SSL/TLS protocol version '1.0' referenced by AT-TLS (TLSv1). Upgrade TLS configuration to TLS 1.3 (or TLS 1.2)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/attls/payroll.attls"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "AT-TLS (TLSv1)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PayrollInboundTLS",
+            "unit": "PayrollInboundTLS",
+            "language": "attls"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-001",
+          "level": "error",
+          "message": {
+            "text": "Weak TLS/SSL cipher suites (TLS_RSA_WITH_3DES_EDE_CBC_SHA) configured by AT-TLS Cipher Suites. Restrict cipher specs to TLS 1.3 or ECDHE-AEAD suites (e.g. 1301, 1302, C02F, C030)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/attls/payroll.attls"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "AT-TLS Cipher Suites",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PayrollInboundTLS",
+            "unit": "PayrollInboundTLS",
+            "language": "attls"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-001",
+          "level": "error",
+          "message": {
+            "text": "Weak TLS/SSL cipher suites (TLS_RSA_WITH_3DES_EDE_CBC_SHA) configured by CICS ciphers.xml (ciphers.xml). Restrict cipher specs to TLS 1.3 or ECDHE-AEAD suites (e.g. 1301, 1302, C02F, C030)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/cics/ciphers.xml"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "CICS ciphers.xml (ciphers.xml)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "CIPHERS",
+            "unit": "CIPHERS",
+            "language": "cics"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-004",
+          "level": "error",
+          "message": {
+            "text": "Plaintext / unencrypted transport protocol 'CICS-TCPIPSERVICE Plaintext (PAYPLAIN)'. Enable TLS 1.3 (or TLS 1.2) via AT-TLS, System SSL, or CICS/IMS SSL configuration."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/cics/payroll.csd"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "CICS-TCPIPSERVICE Plaintext (PAYPLAIN)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYPLAIN",
+            "unit": "PAYPLAIN",
+            "language": "cics"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-004",
+          "level": "error",
+          "message": {
+            "text": "Deprecated SSL/TLS protocol version '1.0' referenced by CICS SIT MINTLSLEVEL (TLS10). Upgrade TLS configuration to TLS 1.3 (or TLS 1.2)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/cics/payroll.sit"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "CICS SIT MINTLSLEVEL (TLS10)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYROLL",
+            "unit": "PAYROLL",
+            "language": "cics"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-006",
+          "level": "warning",
+          "message": {
+            "text": "Unresolved cryptographic call site 'COBOL-FUNCTION-RANDOM' (dynamic parameter or untraced rule array). Inspect calling context or supply copybook/include paths (-I) to resolve the exact algorithm."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/cobol/PAYCOB01.cbl"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "COBOL-FUNCTION-RANDOM",
+            "risk": "medium",
+            "quantumStatus": "review-required",
+            "csect": "PAYCOB01",
+            "unit": "PAYCOB01",
+            "language": "cobol"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-001",
+          "level": "error",
+          "message": {
+            "text": "Deprecated or weak cryptographic algorithm '3DES-CBC (Db2 ENCRYPT_TDES)'. Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/cobol/PAYCOB01.cbl"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "3DES-CBC (Db2 ENCRYPT_TDES)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYCOB01",
+            "unit": "PAYCOB01",
+            "language": "db2"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-004",
+          "level": "error",
+          "message": {
+            "text": "Plaintext / unencrypted transport protocol 'HTTP (EXEC CICS WEB OPEN Plaintext)'. Enable TLS 1.3 (or TLS 1.2) via AT-TLS, System SSL, or CICS/IMS SSL configuration."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/cobol/PAYCOB01.cbl"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "HTTP (EXEC CICS WEB OPEN Plaintext)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYCOB01",
+            "unit": "PAYCOB01",
+            "language": "cics"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-001",
+          "level": "error",
+          "message": {
+            "text": "Deprecated or weak cryptographic algorithm '3DES-CBC (Db2 ENCRYPT_TDES)'. Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/db2/payroll.sql"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "3DES-CBC (Db2 ENCRYPT_TDES)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYROLL",
+            "unit": "PAYROLL",
+            "language": "db2"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-001",
+          "level": "error",
+          "message": {
+            "text": "Deprecated or weak cryptographic algorithm 'MD5 (Db2 HASH)'. Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/db2/payroll.sql"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "MD5 (Db2 HASH)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYROLL",
+            "unit": "PAYROLL",
+            "language": "db2"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-003",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded crypto material 'DB2_ENCRYPTION_PASSWORD' detected in source. Move key/IV/password material out of source code into ICSF CKDS/PKDS or RACF keyrings."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/db2/payroll.sql"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "DB2_ENCRYPTION_PASSWORD",
+            "risk": "critical",
+            "quantumStatus": "review-required",
+            "csect": "PAYROLL",
+            "unit": "PAYROLL",
+            "language": "db2"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-001",
+          "level": "error",
+          "message": {
+            "text": "Deprecated or weak cryptographic algorithm 'DEA'. Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/hlasm/PAYCRYPT.asm"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "DEA",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYCRYPT",
+            "unit": "PAYCRYPT",
+            "language": "hlasm"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-006",
+          "level": "warning",
+          "message": {
+            "text": "Unresolved cryptographic call site 'ICSF-PKA-Key-Generate' (dynamic parameter or untraced rule array). Inspect calling context or supply copybook/include paths (-I) to resolve the exact algorithm."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/hlasm/PAYCRYPT.asm"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "ICSF-PKA-Key-Generate",
+            "risk": "medium",
+            "quantumStatus": "review-required",
+            "csect": "PAYCRYPT",
+            "unit": "PAYCRYPT",
+            "language": "hlasm"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-003",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded crypto material 'AES_KEY' detected in source. Move key/IV/password material out of source code into ICSF CKDS/PKDS or RACF keyrings."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/hlasm/PAYCRYPT.asm"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "AES_KEY",
+            "risk": "critical",
+            "quantumStatus": "review-required",
+            "csect": "PAYCRYPT",
+            "unit": "PAYCRYPT",
+            "language": "hlasm"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-001",
+          "level": "error",
+          "message": {
+            "text": "Weak TLS/SSL cipher suites (TLS_RSA_WITH_3DES_EDE_CBC_SHA) configured by IMS Connect GSK Cipher Suites. Restrict cipher specs to TLS 1.3 or ECDHE-AEAD suites (e.g. 1301, 1302, C02F, C030)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/ims/HWSCFG01.hwscfg"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "IMS Connect GSK Cipher Suites",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYHWS1",
+            "unit": "PAYHWS1",
+            "language": "ims"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-004",
+          "level": "error",
+          "message": {
+            "text": "Deprecated SSL/TLS protocol version '1.0' referenced by IMS Connect TLS (GSK_PROTOCOL_TLSV1). Upgrade TLS configuration to TLS 1.3 (or TLS 1.2)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/ims/HWSCFG01.hwscfg"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "IMS Connect TLS (GSK_PROTOCOL_TLSV1)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYHWS1",
+            "unit": "PAYHWS1",
+            "language": "ims"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-004",
+          "level": "error",
+          "message": {
+            "text": "Plaintext / unencrypted transport protocol 'FTP (Plaintext JCL Step)'. Enable TLS 1.3 (or TLS 1.2) via AT-TLS, System SSL, or CICS/IMS SSL configuration."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/jcl/PAYBATCH.jcl"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "FTP (Plaintext JCL Step)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYBATCH",
+            "unit": "PAYBATCH",
+            "language": "jcl"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-001",
+          "level": "error",
+          "message": {
+            "text": "Deprecated or weak cryptographic algorithm 'DES (CSFKGUP)'. Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/jcl/PAYBATCH.jcl"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "DES (CSFKGUP)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYBATCH",
+            "unit": "PAYBATCH",
+            "language": "jcl"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-001",
+          "level": "error",
+          "message": {
+            "text": "Deprecated or weak cryptographic algorithm 'RSA-1024 (RACDCERT)'. Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/jcl/PAYBATCH.jcl"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "RSA-1024 (RACDCERT)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYBATCH",
+            "unit": "PAYBATCH",
+            "language": "racf"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-001",
+          "level": "error",
+          "message": {
+            "text": "Deprecated or weak cryptographic algorithm 'MD5'. Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/pli/PAYPLI01.pli"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "MD5",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYPLI01",
+            "unit": "PAYPLI01",
+            "language": "pli"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-006",
+          "level": "warning",
+          "message": {
+            "text": "Unresolved cryptographic call site 'PLI-BUILTIN-RANDOM' (dynamic parameter or untraced rule array). Inspect calling context or supply copybook/include paths (-I) to resolve the exact algorithm."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/pli/PAYPLI01.pli"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "PLI-BUILTIN-RANDOM",
+            "risk": "medium",
+            "quantumStatus": "review-required",
+            "csect": "PAYPLI01",
+            "unit": "PAYPLI01",
+            "language": "pli"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-004",
+          "level": "error",
+          "message": {
+            "text": "Plaintext / unencrypted transport protocol 'FTP (Plaintext)'. Enable TLS 1.3 (or TLS 1.2) via AT-TLS, System SSL, or CICS/IMS SSL configuration."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/rexx/PAYROT.rexx"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "FTP (Plaintext)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYROT",
+            "unit": "PAYROT",
+            "language": "rexx"
+          }
+        },
+        {
+          "ruleId": "ZOS-CRYPTO-005",
+          "level": "warning",
+          "message": {
+            "text": "Quantum-vulnerable asymmetric algorithm 'RSA-2048 (RACDCERT)' (NIST quantum security level 0). Plan migration to NIST PQC algorithms (ML-KEM / ML-DSA) via ICSF."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/payroll-zos/rexx/PAYROT.rexx"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "RSA-2048 (RACDCERT)",
+            "risk": "high",
+            "quantumStatus": "quantum-vulnerable",
+            "csect": "PAYROT",
+            "unit": "PAYROT",
+            "language": "rexx",
+            "suppressed": "true"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "justification": "Approved transitional RSA-2048 certificate during FY2027 PQC ML-DSA migration (CHG-2026-4412)."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

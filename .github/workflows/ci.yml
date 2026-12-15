@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java (for ANTLR4 grammar generation)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up workspace & generate HLASM parser
+        run: make setup
+
+      - name: Lint, typecheck, and test
+        run: make check
+
+      - name: Verify polyglot PAYROLL-ZOS sample CBOM & CycloneDX 1.6 schema
+        run: make sample
+
+      - name: Upload polyglot CBOM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: payroll-zos-cbom
+          path: samples/outputs/

@@ -1,0 +1,2780 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:cddd40e8-f564-5183-9ce2-703f8ede1716",
+  "version": 1,
+  "metadata": {
+    "timestamp": "1970-01-01T00:00:00+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "cbom-zos",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "app-614c1a06-79db-53e4-b154-2797ddb60f83",
+      "type": "application",
+      "name": "PAYROLL-ZOS",
+      "version": "2.4.0"
+    },
+    "properties": [
+      {
+        "name": "cbom:zos:files-scanned",
+        "value": "12"
+      },
+      {
+        "name": "cbom:zos:findings-total",
+        "value": "64"
+      },
+      {
+        "name": "cbom:zos:unresolved-sites",
+        "value": "3"
+      },
+      {
+        "name": "cbom:zos:parse-errors",
+        "value": "0"
+      },
+      {
+        "name": "cbom:zos:scanner:attls:files",
+        "value": "1"
+      },
+      {
+        "name": "cbom:zos:scanner:cics:files",
+        "value": "3"
+      },
+      {
+        "name": "cbom:zos:scanner:cobol:files",
+        "value": "1"
+      },
+      {
+        "name": "cbom:zos:scanner:db2:files",
+        "value": "1"
+      },
+      {
+        "name": "cbom:zos:scanner:hlasm:files",
+        "value": "1"
+      },
+      {
+        "name": "cbom:zos:scanner:ims:files",
+        "value": "2"
+      },
+      {
+        "name": "cbom:zos:scanner:jcl:files",
+        "value": "1"
+      },
+      {
+        "name": "cbom:zos:scanner:pli:files",
+        "value": "1"
+      },
+      {
+        "name": "cbom:zos:scanner:rexx:files",
+        "value": "1"
+      }
+    ]
+  },
+  "components": [
+    {
+      "bom-ref": "unit-attls-rule-PayrollInboundTLS",
+      "type": "library",
+      "name": "PayrollInboundTLS",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "attls-rule"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "attls"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-cics-ciphers-CIPHERS",
+      "type": "library",
+      "name": "CIPHERS",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "cics-ciphers"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-cics-tcpipservice-PAYHTTPS",
+      "type": "library",
+      "name": "PAYHTTPS",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "cics-tcpipservice"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-cics-tcpipservice-PAYPLAIN",
+      "type": "library",
+      "name": "PAYPLAIN",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "cics-tcpipservice"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-cics-urimap-BANKAPI",
+      "type": "library",
+      "name": "BANKAPI",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "cics-urimap"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-cics-config-PAYROLL",
+      "type": "library",
+      "name": "PAYROLL",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "cics-config"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-cobol-program-PAYCOB01",
+      "type": "library",
+      "name": "PAYCOB01",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "cobol-program"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "cobol,db2,cics,ims"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-db2-ddl-PAYROLL",
+      "type": "library",
+      "name": "PAYROLL",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "db2-ddl"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "db2"
+        }
+      ]
+    },
+    {
+      "bom-ref": "csect-PAYCRYPT",
+      "type": "library",
+      "name": "PAYCRYPT",
+      "properties": [
+        {
+          "name": "cbom:hlasm:component-kind",
+          "value": "csect"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-ims-connect-PAYHWS1",
+      "type": "library",
+      "name": "PAYHWS1",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "ims-connect"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "ims"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-ims-dbd-PAYEMPDB",
+      "type": "library",
+      "name": "PAYEMPDB",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "ims-dbd"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "ims"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-jcl-job-PAYBATCH",
+      "type": "library",
+      "name": "PAYBATCH",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "jcl-job"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "jcl,racf"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-pli-procedure-PAYPLI01",
+      "type": "library",
+      "name": "PAYPLI01",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "pli-procedure"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "pli,db2"
+        }
+      ]
+    },
+    {
+      "bom-ref": "unit-rexx-exec-PAYROT",
+      "type": "library",
+      "name": "PAYROT",
+      "properties": [
+        {
+          "name": "cbom:zos:component-kind",
+          "value": "rexx-exec"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "rexx"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-324dbc8a-b047-5073-8e89-b894d663dd25",
+      "type": "cryptographic-asset",
+      "name": "RACF-Keyring:PAYSRV/PAYRING",
+      "cryptoProperties": {
+        "assetType": "certificate"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/attls/payroll.attls",
+            "line": 15,
+            "symbol": "PAYSRV/PAYRING",
+            "additionalContext": "ATTLS-RULE=PayrollInboundTLS | Keyring PAYSRV/PAYRING"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "attls"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "AT-TLS"
+        },
+        {
+          "name": "cbom:zos:keyring",
+          "value": "PAYSRV/PAYRING"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-e8a05ed3-d066-56c9-90b1-f1ae6b2550a4",
+      "type": "cryptographic-asset",
+      "name": "AT-TLS (TLSv1)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.0"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/attls/payroll.attls",
+            "line": 19,
+            "symbol": "TLSv1",
+            "additionalContext": "ATTLS-RULE=PayrollInboundTLS | TLSv1 On"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "attls"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "AT-TLS"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-a2c63d79-eede-50ba-8fab-d17b4bc529c9",
+      "type": "cryptographic-asset",
+      "name": "AT-TLS (TLSv1.2)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/attls/payroll.attls",
+            "line": 20,
+            "symbol": "TLSv1.2",
+            "additionalContext": "ATTLS-RULE=PayrollInboundTLS | TLSv1.2 On"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "attls"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "AT-TLS"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-2bf3ab22-d255-5358-8c40-91ed841a74ac",
+      "type": "cryptographic-asset",
+      "name": "AT-TLS (TLSv1.3)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/attls/payroll.attls",
+            "line": 21,
+            "symbol": "TLSv1.3",
+            "additionalContext": "ATTLS-RULE=PayrollInboundTLS | TLSv1.3 On"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "attls"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "AT-TLS"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-f7f3207a-b711-5c81-a252-c298bffced8e",
+      "type": "cryptographic-asset",
+      "name": "AT-TLS Cipher Suites",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "cipherSuites": [
+            {
+              "name": "TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+              "identifiers": [
+                "TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+              ]
+            },
+            {
+              "name": "TLS_AES_128_GCM_SHA256",
+              "identifiers": [
+                "0x13",
+                "0x01"
+              ]
+            },
+            {
+              "name": "TLS_AES_256_GCM_SHA384",
+              "identifiers": [
+                "0x13",
+                "0x02"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/attls/payroll.attls",
+            "line": 25,
+            "symbol": "TLS_RSA_WITH_3DES_EDE_CBC_SHA, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384",
+            "additionalContext": "ATTLS-RULE=PayrollInboundTLS | V3CipherSuites (3 configured)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "attls"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "AT-TLS"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-88480312-2507-575d-9c21-db9f4c906803",
+      "type": "cryptographic-asset",
+      "name": "CICS ciphers.xml (ciphers.xml)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_128_GCM_SHA256",
+              "identifiers": [
+                "0x13",
+                "0x01"
+              ]
+            },
+            {
+              "name": "TLS_AES_256_GCM_SHA384",
+              "identifiers": [
+                "0x13",
+                "0x02"
+              ]
+            },
+            {
+              "name": "TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+              "identifiers": [
+                "0x00",
+                "0x0A"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cics/ciphers.xml",
+            "line": 3,
+            "symbol": "1301, 1302, 000A",
+            "additionalContext": "CICS-CIPHERS=CIPHERS | <ciphers> (3 suites)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "CICS-TS"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-c319e217-4492-58e2-ae6f-85859a6f1e8d",
+      "type": "cryptographic-asset",
+      "name": "TLS (CICS TCPIPSERVICE PAYHTTPS)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_128_GCM_SHA256",
+              "identifiers": [
+                "0x13",
+                "0x01"
+              ]
+            },
+            {
+              "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+              "identifiers": [
+                "0xC0",
+                "0x2F"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cics/payroll.csd",
+            "line": 1,
+            "symbol": "TCPIPSERVICE, PAYHTTPS",
+            "additionalContext": "CICS-TCPIPSERVICE=PAYHTTPS | DEFINE TCPIPSERVICE(PAYHTTPS)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "CICS-TS"
+        },
+        {
+          "name": "cbom:zos:cics-resource",
+          "value": "TCPIPSERVICE:PAYHTTPS"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-46a70263-2a07-5325-922e-cde0c65a373a",
+      "type": "cryptographic-asset",
+      "name": "CICS-Certificate:PAYROLL-TLS-CERT",
+      "cryptoProperties": {
+        "assetType": "certificate"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cics/payroll.csd",
+            "line": 1,
+            "symbol": "PAYROLL-TLS-CERT",
+            "additionalContext": "CICS-TCPIPSERVICE=PAYHTTPS | CERTIFICATE(PAYROLL-TLS-CERT)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "CICS-TS"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-2d30248f-484c-5b52-9aa1-3b085907b0ed",
+      "type": "cryptographic-asset",
+      "name": "CICS-TCPIPSERVICE Plaintext (PAYPLAIN)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cics/payroll.csd",
+            "line": 4,
+            "symbol": "TCPIPSERVICE, PAYPLAIN",
+            "additionalContext": "CICS-TCPIPSERVICE=PAYPLAIN | DEFINE TCPIPSERVICE(PAYPLAIN)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "CICS-TS"
+        },
+        {
+          "name": "cbom:zos:plaintext-protocol",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-7a83d3fd-fcb5-576e-9665-00a66306ecd9",
+      "type": "cryptographic-asset",
+      "name": "TLS (CICS URIMAP BANKAPI)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_256_GCM_SHA384",
+              "identifiers": [
+                "0x13",
+                "0x02"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cics/payroll.csd",
+            "line": 6,
+            "symbol": "URIMAP, BANKAPI",
+            "additionalContext": "CICS-URIMAP=BANKAPI | DEFINE URIMAP(BANKAPI)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "CICS-TS"
+        },
+        {
+          "name": "cbom:zos:cics-resource",
+          "value": "URIMAP:BANKAPI"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-3d88ee06-70a5-58ec-9641-f85cf513b6d6",
+      "type": "cryptographic-asset",
+      "name": "RACF-Keyring:PAYSRV/CICS.PAYRING",
+      "cryptoProperties": {
+        "assetType": "certificate"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cics/payroll.sit",
+            "line": 1,
+            "symbol": "KEYRING, PAYSRV/CICS.PAYRING",
+            "additionalContext": "CICS-CONFIG=PAYROLL | KEYRING=PAYSRV/CICS.PAYRING"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "CICS-TS"
+        },
+        {
+          "name": "cbom:zos:keyring",
+          "value": "PAYSRV/CICS.PAYRING"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-691e36b9-9c9b-564a-8d2a-b5ec1a430a2d",
+      "type": "cryptographic-asset",
+      "name": "CICS SIT MINTLSLEVEL (TLS10)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.0"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cics/payroll.sit",
+            "line": 2,
+            "symbol": "MINTLSLEVEL, TLS10",
+            "additionalContext": "CICS-CONFIG=PAYROLL | MINTLSLEVEL=TLS10"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "CICS-TS"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-58d0a3a2-0b17-51c7-a31b-3a4eddcbe5f6",
+      "type": "cryptographic-asset",
+      "name": "CICS SIT MAXTLSLEVEL (TLS13)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cics/payroll.sit",
+            "line": 3,
+            "symbol": "MAXTLSLEVEL, TLS13",
+            "additionalContext": "CICS-CONFIG=PAYROLL | MAXTLSLEVEL=TLS13"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "CICS-TS"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-7046f77f-239d-5e3f-a0f9-4bf97f403f67",
+      "type": "cryptographic-asset",
+      "name": "CKDS-KeyLabel:PAYROLL.COBOL.AES256.KEY",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "id": "PAYROLL.COBOL.AES256.KEY",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "ICSF CKDS"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cobol/PAYCOB01.cbl",
+            "line": 6,
+            "symbol": "WS-KEY-LABEL",
+            "additionalContext": "COBOL-PROGRAM=PAYCOB01 | 01  WS-KEY-LABEL    PIC X(64) VALUE 'PAYROLL.COBOL.AES256.KEY'."
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cobol"
+        },
+        {
+          "name": "cbom:zos:key-store",
+          "value": "CKDS"
+        },
+        {
+          "name": "cbom:zos:key-label",
+          "value": "PAYROLL.COBOL.AES256.KEY"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-9be06f5a-e188-543b-b371-0bb31ad8cc8b",
+      "type": "cryptographic-asset",
+      "name": "AES (CSNBSYE)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt"
+          ],
+          "executionEnvironment": "hardware",
+          "mode": "cbc",
+          "padding": "pkcs7",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cobol/PAYCOB01.cbl",
+            "line": 12,
+            "symbol": "CSNBSYE",
+            "additionalContext": "COBOL-PROGRAM=PAYCOB01 | CALL 'CSNBSYE' USING WS-RULE-ARRAY WS-KEY-LABEL"
+          },
+          {
+            "location": "samples/payroll-zos/rexx/PAYROT.rexx",
+            "line": 4,
+            "symbol": "CSNBSYE",
+            "additionalContext": "REXX-EXEC=PAYROT | ADDRESS LINKPGM \"CSNBSYE rc rsn rule_cnt rule_arr\""
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cobol"
+        },
+        {
+          "name": "cbom:zos:icsf-service",
+          "value": "CSNBSYE"
+        },
+        {
+          "name": "cbom:zos:icsf-api",
+          "value": "cca"
+        },
+        {
+          "name": "cbom:zos:addressing-mode",
+          "value": "31-bit"
+        },
+        {
+          "name": "cbom:zos:icsf-rule-keyword",
+          "value": "AES"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "rexx"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-3d1a235d-bdd6-57f9-bbf8-5c08133e984f",
+      "type": "cryptographic-asset",
+      "name": "System-SSL (GSK_ENVIRONMENT_OPEN)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_128_GCM_SHA256",
+              "identifiers": [
+                "0x13",
+                "0x01"
+              ]
+            },
+            {
+              "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+              "identifiers": [
+                "0xC0",
+                "0x2F"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cobol/PAYCOB01.cbl",
+            "line": 13,
+            "symbol": "GSK_ENVIRONMENT_OPEN",
+            "additionalContext": "COBOL-PROGRAM=PAYCOB01 | CALL 'GSK_ENVIRONMENT_OPEN' USING WS-CIPHER-SPEC"
+          },
+          {
+            "location": "samples/payroll-zos/hlasm/PAYCRYPT.asm",
+            "line": 13,
+            "symbol": "CALL, GSK_ENVIRONMENT_OPEN",
+            "additionalContext": "CSECT=PAYCRYPT | CALL  GSK_ENVIRONMENT_OPEN,(ENV_HANDLE)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cobol"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "System SSL"
+        },
+        {
+          "name": "cbom:zos:service",
+          "value": "GSK_ENVIRONMENT_OPEN"
+        },
+        {
+          "name": "cbom:hlasm:gsk-symbol",
+          "value": "GSK_ENVIRONMENT_OPEN"
+        },
+        {
+          "name": "cbom:hlasm:gsk-category",
+          "value": "tls-session"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "hlasm"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-fad12731-4c3d-53e2-b862-e60b8637c7bd",
+      "type": "cryptographic-asset",
+      "name": "RACF-R_datalib (IRRSDL00)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cobol/PAYCOB01.cbl",
+            "line": 14,
+            "symbol": "IRRSDL00",
+            "additionalContext": "COBOL-PROGRAM=PAYCOB01 | CALL 'IRRSDL00'"
+          },
+          {
+            "location": "samples/payroll-zos/hlasm/PAYCRYPT.asm",
+            "line": 14,
+            "symbol": "CALL, IRRSDL00",
+            "additionalContext": "CSECT=PAYCRYPT | CALL  IRRSDL00,(RC,RSN)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cobol"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "RACF"
+        },
+        {
+          "name": "cbom:zos:service",
+          "value": "IRRSDL00"
+        },
+        {
+          "name": "cbom:zos:service-kind",
+          "value": "key-ring"
+        },
+        {
+          "name": "cbom:hlasm:racf-service",
+          "value": "IRRSDL00"
+        },
+        {
+          "name": "cbom:hlasm:material-kind",
+          "value": "key-ring"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "hlasm"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-3396c451-16ad-56d4-98d9-22da4c23ec1b",
+      "type": "cryptographic-asset",
+      "name": "COBOL-FUNCTION-RANDOM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "generate"
+          ],
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cobol/PAYCOB01.cbl",
+            "line": 15,
+            "symbol": "FUNCTION RANDOM",
+            "additionalContext": "COBOL-PROGRAM=PAYCOB01 | FUNCTION RANDOM"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cobol"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-2dcc667f-60e0-5847-8642-7145751ddd47",
+      "type": "cryptographic-asset",
+      "name": "3DES-CBC (Db2 ENCRYPT_TDES)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt"
+          ],
+          "parameterSetIdentifier": "168",
+          "executionEnvironment": "hardware",
+          "mode": "cbc",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.3.7"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cobol/PAYCOB01.cbl",
+            "line": 17,
+            "symbol": "ENCRYPT_TDES",
+            "additionalContext": "COBOL-PROGRAM=PAYCOB01 | SELECT ENCRYPT_TDES(SSN, :WS-PWD), HASH(SSN, 2)"
+          },
+          {
+            "location": "samples/payroll-zos/db2/payroll.sql",
+            "line": 14,
+            "symbol": "ENCRYPT_TDES",
+            "additionalContext": "DB2-DDL=PAYROLL | ENCRYPT_TDES(SSN_ENC),"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "db2"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "Db2"
+        },
+        {
+          "name": "cbom:zos:function",
+          "value": "ENCRYPT_TDES"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-c7de782d-c916-5c6c-bf00-cd0974a5c468",
+      "type": "cryptographic-asset",
+      "name": "SHA-256 (Db2 HASH)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 2
+        },
+        "oid": "2.16.840.1.101.3.4.2.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cobol/PAYCOB01.cbl",
+            "line": 17,
+            "symbol": "HASH",
+            "additionalContext": "COBOL-PROGRAM=PAYCOB01 | SELECT ENCRYPT_TDES(SSN, :WS-PWD), HASH(SSN, 2)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "db2"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "Db2"
+        },
+        {
+          "name": "cbom:zos:function",
+          "value": "HASH"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-c48db65c-44b8-59c6-87a5-cf3d91118819",
+      "type": "cryptographic-asset",
+      "name": "HTTP (EXEC CICS WEB OPEN Plaintext)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cobol/PAYCOB01.cbl",
+            "line": 20,
+            "symbol": "WEB OPEN",
+            "additionalContext": "COBOL-PROGRAM=PAYCOB01 | WEB OPEN HOST('bank.corp') SCHEME(HTTP)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "cics"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "CICS-TS"
+        },
+        {
+          "name": "cbom:zos:plaintext-protocol",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-215299be-aa7f-50ff-a3b4-b175bd3048c7",
+      "type": "cryptographic-asset",
+      "name": "IMS-DLI-Protected-Segment (EMPKEYSG)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other",
+          "id": "EMPKEYSG"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/cobol/PAYCOB01.cbl",
+            "line": 22,
+            "symbol": "EMPKEYSG",
+            "additionalContext": "COBOL-PROGRAM=PAYCOB01 | GU USING PCB(1) SEGMENT(EMPKEYSG) INTO(WS-REC)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "ims"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "IMS-DB"
+        },
+        {
+          "name": "cbom:zos:segment",
+          "value": "EMPKEYSG"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-041e75df-6dcb-57e9-8d8b-f180fe0acaf0",
+      "type": "cryptographic-asset",
+      "name": "AES-256 (Db2 ENCRYPT_AES)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt"
+          ],
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "hardware",
+          "mode": "cbc",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        },
+        "oid": "2.16.840.1.101.3.4.1.42"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/db2/payroll.sql",
+            "line": 13,
+            "symbol": "ENCRYPT_AES",
+            "additionalContext": "DB2-DDL=PAYROLL | SELECT ENCRYPT_AES(ACCT_ENC),"
+          },
+          {
+            "location": "samples/payroll-zos/pli/PAYPLI01.pli",
+            "line": 16,
+            "symbol": "ENCRYPT_AES",
+            "additionalContext": "PLI-PROCEDURE=PAYPLI01 | SELECT ENCRYPT_AES(ROUTING_NO) FROM PAYROLL.DIRECT_DEPOSIT"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "db2"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "Db2"
+        },
+        {
+          "name": "cbom:zos:function",
+          "value": "ENCRYPT_AES"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-ff30c461-43f4-56ad-aea3-324818d4c50a",
+      "type": "cryptographic-asset",
+      "name": "SHA-256 (Db2 HASH_SHA256)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 2
+        },
+        "oid": "2.16.840.1.101.3.4.2.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/db2/payroll.sql",
+            "line": 16,
+            "symbol": "HASH_SHA256",
+            "additionalContext": "DB2-DDL=PAYROLL | HASH_SHA256(EMP_ID)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "db2"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "Db2"
+        },
+        {
+          "name": "cbom:zos:function",
+          "value": "HASH_SHA256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-1e6b7349-9fc5-5767-bd8c-97f2bb19eac5",
+      "type": "cryptographic-asset",
+      "name": "MD5 (Db2 HASH)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "parameterSetIdentifier": "128",
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 64,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.2.5"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/db2/payroll.sql",
+            "line": 15,
+            "symbol": "HASH",
+            "additionalContext": "DB2-DDL=PAYROLL | HASH(SSN_ENC, 0),"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "db2"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "Db2"
+        },
+        {
+          "name": "cbom:zos:function",
+          "value": "HASH"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-a9b81772-31a2-5d62-bd8c-fae800bcf4a3",
+      "type": "cryptographic-asset",
+      "name": "CKDS-KeyLabel:PAYROLL.DB2.STOGROUP.AES256",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "id": "PAYROLL.DB2.STOGROUP.AES256",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "ICSF CKDS"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/db2/payroll.sql",
+            "line": 3,
+            "symbol": "KEY_LABEL",
+            "additionalContext": "DB2-DDL=PAYROLL | KEY LABEL PAYROLL.DB2.STOGROUP.AES256;"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "db2"
+        },
+        {
+          "name": "cbom:zos:key-store",
+          "value": "CKDS"
+        },
+        {
+          "name": "cbom:zos:key-label",
+          "value": "PAYROLL.DB2.STOGROUP.AES256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-d8f92b3b-3a9d-50a0-b4d0-b913ccafb58f",
+      "type": "cryptographic-asset",
+      "name": "CKDS-KeyLabel:PAYROLL.DB2.EMP.AES256",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "id": "PAYROLL.DB2.EMP.AES256",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "ICSF CKDS"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/db2/payroll.sql",
+            "line": 9,
+            "symbol": "KEY_LABEL",
+            "additionalContext": "DB2-DDL=PAYROLL | ) KEY LABEL PAYROLL.DB2.EMP.AES256;"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "db2"
+        },
+        {
+          "name": "cbom:zos:key-store",
+          "value": "CKDS"
+        },
+        {
+          "name": "cbom:zos:key-label",
+          "value": "PAYROLL.DB2.EMP.AES256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-1b3a5ff6-d717-5e46-9280-6ba2376a6b42",
+      "type": "cryptographic-asset",
+      "name": "DB2_ENCRYPTION_PASSWORD",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "password",
+          "state": "compromised",
+          "size": 176
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/db2/payroll.sql",
+            "line": 11,
+            "symbol": "DB2_ENCRYPTION_PASSWORD",
+            "additionalContext": "DB2-DDL=PAYROLL | SET ENCRYPTION PASSWORD = 'DemoLegacyDb2Password!';"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "db2"
+        },
+        {
+          "name": "cbom:zos:hardcoded",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-e028e683-8149-51ea-9013-0ac8b07a9f0c",
+      "type": "cryptographic-asset",
+      "name": "AES-256-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt"
+          ],
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "hardware",
+          "mode": "cbc",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.1.42"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/hlasm/PAYCRYPT.asm",
+            "line": 5,
+            "symbol": "KMC, R0=20",
+            "additionalContext": "CSECT=PAYCRYPT | KMC   R2,R4"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KMC"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "hlasm"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-e300c762-43ae-50f6-b289-5085c0618bdb",
+      "type": "cryptographic-asset",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt",
+            "tag"
+          ],
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "hardware",
+          "mode": "gcm",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.1.46"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/hlasm/PAYCRYPT.asm",
+            "line": 7,
+            "symbol": "KMA, R0=20",
+            "additionalContext": "CSECT=PAYCRYPT | KMA   R2,R6,R4"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KMA"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "hlasm"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-2ddeda05-755d-571c-952b-4ced1b04dbf4",
+      "type": "cryptographic-asset",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 2
+        },
+        "oid": "2.16.840.1.101.3.4.2.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/hlasm/PAYCRYPT.asm",
+            "line": 9,
+            "symbol": "KIMD, R0=2",
+            "additionalContext": "CSECT=PAYCRYPT | KIMD  R0,R2"
+          },
+          {
+            "location": "samples/payroll-zos/pli/PAYPLI01.pli",
+            "line": 11,
+            "symbol": "SHA256DIGEST",
+            "additionalContext": "PLI-PROCEDURE=PAYPLI01 | SHA256DIGEST(...)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KIMD"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "hlasm"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "pli"
+        },
+        {
+          "name": "cbom:zos:builtin",
+          "value": "SHA256DIGEST"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-2807428d-dc30-5a76-8a90-4039d2278efe",
+      "type": "cryptographic-asset",
+      "name": "DEA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt"
+          ],
+          "parameterSetIdentifier": "56",
+          "executionEnvironment": "hardware",
+          "mode": "ecb",
+          "classicalSecurityLevel": 56,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.3.14.3.2.6"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/hlasm/PAYCRYPT.asm",
+            "line": 11,
+            "symbol": "KM, R0=1",
+            "additionalContext": "CSECT=PAYCRYPT | KM    R2,R4"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KM"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "hlasm"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-4f4a5636-48bc-5a77-b611-35cd7a2909ba",
+      "type": "cryptographic-asset",
+      "name": "ICSF-PKA-Key-Generate",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "hardware"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/hlasm/PAYCRYPT.asm",
+            "line": 12,
+            "symbol": "CALL, CSNDPKG",
+            "additionalContext": "CSECT=PAYCRYPT | CALL  CSNDPKG,(RC,RSN,EXLEN,EXDATA,RULCNT,PQC_RULE,KEYLBL)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:icsf-service",
+          "value": "CSNDPKG"
+        },
+        {
+          "name": "cbom:hlasm:icsf-api",
+          "value": "cca-pka"
+        },
+        {
+          "name": "cbom:hlasm:addressing-mode",
+          "value": "31-bit"
+        },
+        {
+          "name": "cbom:hlasm:rule-array",
+          "value": "KYBER,PAYROLL,PQC,MLKEM,KEY"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "hlasm"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-da71096f-b219-5a28-a49a-aaa1c785c9c9",
+      "type": "cryptographic-asset",
+      "name": "ICSF-Key-Label (PAYROLL.PQC.MLKEM.KEY)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "id": "PAYROLL.PQC.MLKEM.KEY",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "HSM"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/hlasm/PAYCRYPT.asm",
+            "line": 12,
+            "symbol": "CALL, CSNDPKG, KEYLBL",
+            "additionalContext": "CSECT=PAYCRYPT | CALL  CSNDPKG,(RC,RSN,EXLEN,EXDATA,RULCNT,PQC_RULE,KEYLBL)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:icsf-service",
+          "value": "CSNDPKG"
+        },
+        {
+          "name": "cbom:hlasm:key-store",
+          "value": "PKDS"
+        },
+        {
+          "name": "cbom:hlasm:key-label-symbol",
+          "value": "KEYLBL"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "hlasm"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-8d4b91c8-7f08-5877-a33e-d0aded958927",
+      "type": "cryptographic-asset",
+      "name": "AES_KEY",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "size": 128,
+          "securedBy": {
+            "mechanism": "None"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/hlasm/PAYCRYPT.asm",
+            "line": 18,
+            "symbol": "AES_KEY, DC",
+            "additionalContext": "CSECT=PAYCRYPT | AES_KEY  DC    XL16'00112233445566778899AABBCCDDEEFF'"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:hardcoded",
+          "value": "true"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "hlasm"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-a43bc43b-ece4-522c-8de9-64b3f624e90a",
+      "type": "cryptographic-asset",
+      "name": "TLS (IMS Connect SSLPORT)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/ims/HWSCFG01.hwscfg",
+            "line": 2,
+            "symbol": "SSLPORT",
+            "additionalContext": "IMS-CONNECT=PAYHWS1 | SSLPORT=(8843)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "ims"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "IMS-Connect"
+        },
+        {
+          "name": "cbom:zos:sslport",
+          "value": "8843"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-d7195bd2-e6bf-5248-9c52-86ad1a2c3ff5",
+      "type": "cryptographic-asset",
+      "name": "IMS Connect SSLENVAR (HWSSSL01)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/ims/HWSCFG01.hwscfg",
+            "line": 2,
+            "symbol": "SSLENVAR, HWSSSL01",
+            "additionalContext": "IMS-CONNECT=PAYHWS1 | SSLENVAR=HWSSSL01"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "ims"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "IMS-Connect"
+        },
+        {
+          "name": "cbom:zos:sslenvar-member",
+          "value": "HWSSSL01"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-a2e5f5fe-1e31-5511-99bf-ab9afd44b54a",
+      "type": "cryptographic-asset",
+      "name": "IMS Connect GSK Cipher Suites",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_128_GCM_SHA256",
+              "identifiers": [
+                "0x13",
+                "0x01"
+              ]
+            },
+            {
+              "name": "TLS_RSA_WITH_3DES_EDE_CBC_SHA",
+              "identifiers": [
+                "0x00",
+                "0x0A"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/ims/HWSCFG01.hwscfg",
+            "line": 5,
+            "symbol": "GSK_V3_CIPHER_SPECS",
+            "additionalContext": "IMS-CONNECT=PAYHWS1 | GSK_V3_CIPHER_SPECS=1301000A"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "ims"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "IMS-Connect"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-04040bf5-3d80-5373-a95b-b7a1250262ca",
+      "type": "cryptographic-asset",
+      "name": "IMS Connect TLS (GSK_PROTOCOL_TLSV1)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.0"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/ims/HWSCFG01.hwscfg",
+            "line": 4,
+            "symbol": "GSK_PROTOCOL_TLSV1",
+            "additionalContext": "IMS-CONNECT=PAYHWS1 | GSK_PROTOCOL_TLSV1=ON"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "ims"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "IMS-Connect"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-075cff57-3045-5917-968e-1d0fbe2c6d02",
+      "type": "cryptographic-asset",
+      "name": "RACF-Keyring:PAYSRV/IMS.PAYRING",
+      "cryptoProperties": {
+        "assetType": "certificate"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/ims/HWSCFG01.hwscfg",
+            "line": 3,
+            "symbol": "GSK_KEYRING_FILE, PAYSRV/IMS.PAYRING",
+            "additionalContext": "IMS-CONNECT=PAYHWS1 | GSK_KEYRING_FILE=PAYSRV/IMS.PAYRING"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "ims"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "IMS-Connect"
+        },
+        {
+          "name": "cbom:zos:keyring",
+          "value": "PAYSRV/IMS.PAYRING"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-093b08bf-e8ca-58c9-8306-dc53a76cae16",
+      "type": "cryptographic-asset",
+      "name": "IMS-Segment-Crypto-Exit (AESENCR0)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/ims/PAYEMPDB.dbd",
+            "line": 3,
+            "symbol": "AESENCR0",
+            "additionalContext": "IMS-DBD=PAYEMPDB | EXIT=(AESENCR0"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "ims"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "IMS-DB"
+        },
+        {
+          "name": "cbom:zos:exit",
+          "value": "AESENCR0"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-bd45397a-3a94-555e-a907-7210809d745e",
+      "type": "cryptographic-asset",
+      "name": "CKDS-KeyLabel:PAYROLL.IMS.EMPDB.AES256",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "id": "PAYROLL.IMS.EMPDB.AES256",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "ICSF CKDS"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/ims/PAYEMPDB.dbd",
+            "line": 2,
+            "symbol": "KEYLABEL",
+            "additionalContext": "IMS-DBD=PAYEMPDB | KEYLABEL=PAYROLL.IMS.EMPDB.AES256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "ims"
+        },
+        {
+          "name": "cbom:zos:key-store",
+          "value": "CKDS"
+        },
+        {
+          "name": "cbom:zos:key-label",
+          "value": "PAYROLL.IMS.EMPDB.AES256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-737827e1-6635-5379-9b8e-62b50b856511",
+      "type": "cryptographic-asset",
+      "name": "CKDS-KeyLabel:PAYROLL.VSAM.AES256",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "id": "PAYROLL.VSAM.AES256",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "ICSF CKDS"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/jcl/PAYBATCH.jcl",
+            "line": 5,
+            "symbol": "DSKEYLBL",
+            "additionalContext": "JCL-JOB=PAYBATCH | //            DSKEYLBL='PAYROLL.VSAM.AES256'"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "jcl"
+        },
+        {
+          "name": "cbom:zos:key-store",
+          "value": "CKDS"
+        },
+        {
+          "name": "cbom:zos:key-label",
+          "value": "PAYROLL.VSAM.AES256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-ca3d738c-70fe-5b9b-baf9-60464b30f776",
+      "type": "cryptographic-asset",
+      "name": "ICSF-KGUP (CSFKGUP)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "hardware"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/jcl/PAYBATCH.jcl",
+            "line": 9,
+            "symbol": "CSFKGUP",
+            "additionalContext": "JCL-JOB=PAYBATCH | //STEP2    EXEC PGM=CSFKGUP"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "jcl"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "ICSF"
+        },
+        {
+          "name": "cbom:zos:utility",
+          "value": "CSFKGUP"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-fc2acfd1-3afa-56e3-b8fe-4c053c87019a",
+      "type": "cryptographic-asset",
+      "name": "FTP (Plaintext JCL Step)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/jcl/PAYBATCH.jcl",
+            "line": 19,
+            "symbol": "FTP",
+            "additionalContext": "JCL-JOB=PAYBATCH | //STEP4    EXEC PGM=FTP"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "jcl"
+        },
+        {
+          "name": "cbom:zos:plaintext-protocol",
+          "value": "true"
+        },
+        {
+          "name": "cbom:zos:utility",
+          "value": "FTP"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-b998360b-e535-5759-9009-f00702b6f8ce",
+      "type": "cryptographic-asset",
+      "name": "CKDS-KeyLabel:PAYROLL.KSDS.AES256",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "id": "PAYROLL.KSDS.AES256",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "ICSF CKDS"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/jcl/PAYBATCH.jcl",
+            "line": 7,
+            "symbol": "IDCAMS",
+            "additionalContext": "JCL-JOB=PAYBATCH | DEFINE CLUSTER(NAME(PAY.ENC.KSDS) KEYLABEL(PAYROLL.KSDS.AES256))"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "jcl"
+        },
+        {
+          "name": "cbom:zos:key-store",
+          "value": "CKDS"
+        },
+        {
+          "name": "cbom:zos:key-label",
+          "value": "PAYROLL.KSDS.AES256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-69eb50fc-767f-50ce-8127-ff90b7f74513",
+      "type": "cryptographic-asset",
+      "name": "CKDS-KeyLabel:LEGACY.PAYROLL.DES",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "id": "LEGACY.PAYROLL.DES",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "ICSF CKDS"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/jcl/PAYBATCH.jcl",
+            "line": 11,
+            "symbol": "CSFKGUP",
+            "additionalContext": "JCL-JOB=PAYBATCH | ADD TYPE(DATA) ALGORITHM(DES) LABEL(LEGACY.PAYROLL.DES)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "jcl"
+        },
+        {
+          "name": "cbom:zos:key-store",
+          "value": "CKDS"
+        },
+        {
+          "name": "cbom:zos:key-label",
+          "value": "LEGACY.PAYROLL.DES"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-85835071-2f6b-5bbf-884f-7798a1192fec",
+      "type": "cryptographic-asset",
+      "name": "DES (CSFKGUP)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 56,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/jcl/PAYBATCH.jcl",
+            "line": 11,
+            "symbol": "CSFKGUP",
+            "additionalContext": "JCL-JOB=PAYBATCH | ADD TYPE(DATA) ALGORITHM(DES) LABEL(LEGACY.PAYROLL.DES)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "jcl"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "ICSF"
+        },
+        {
+          "name": "cbom:zos:utility",
+          "value": "CSFKGUP"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-ae3647d1-56b7-558b-85ca-46035f8ce7c2",
+      "type": "cryptographic-asset",
+      "name": "RSA-1024 (RACDCERT)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "keygen",
+            "sign"
+          ],
+          "parameterSetIdentifier": "1024",
+          "executionEnvironment": "software-plain-ram",
+          "classicalSecurityLevel": 80,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/jcl/PAYBATCH.jcl",
+            "line": 15,
+            "symbol": "RACDCERT",
+            "additionalContext": "JCL-JOB=PAYBATCH | RACDCERT ID(PAYSRV) GENCERT +"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "racf"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "RACF"
+        },
+        {
+          "name": "cbom:zos:command",
+          "value": "RACDCERT"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-b54252d0-eb33-598f-a104-843cd53e2293",
+      "type": "cryptographic-asset",
+      "name": "RACF-Keyring:PAYRING",
+      "cryptoProperties": {
+        "assetType": "certificate"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/jcl/PAYBATCH.jcl",
+            "line": 17,
+            "symbol": "RACDCERT, PAYRING",
+            "additionalContext": "JCL-JOB=PAYBATCH | RACDCERT ID(PAYSRV) CONNECT(RING(PAYRING) LABEL('PAYBATCH-CERT'))"
+          },
+          {
+            "location": "samples/payroll-zos/rexx/PAYROT.rexx",
+            "line": 7,
+            "symbol": "RACDCERT, PAYRING",
+            "additionalContext": "REXX-EXEC=PAYROT | RACDCERT ID(PAYSRV) CONNECT(RING(PAYRING) LABEL('PAYCERT-2026'))"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "racf"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "RACF"
+        },
+        {
+          "name": "cbom:zos:keyring",
+          "value": "PAYRING"
+        },
+        {
+          "name": "cbom:zos:language",
+          "value": "rexx"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-d63467d5-ff44-5dab-be4f-46fdef3ff432",
+      "type": "cryptographic-asset",
+      "name": "CKDS-KeyLabel:PAYROLL.PLI.AES256.KEY",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "id": "PAYROLL.PLI.AES256.KEY",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "ICSF CKDS"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/pli/PAYPLI01.pli",
+            "line": 4,
+            "symbol": "KEY_LABEL",
+            "additionalContext": "PLI-PROCEDURE=PAYPLI01 | DCL KEY_LABEL CHAR(64) INIT('PAYROLL.PLI.AES256.KEY')"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "pli"
+        },
+        {
+          "name": "cbom:zos:key-store",
+          "value": "CKDS"
+        },
+        {
+          "name": "cbom:zos:key-label",
+          "value": "PAYROLL.PLI.AES256.KEY"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-e7e5b6fb-3ed7-527a-8b7c-b00d1fe40ea8",
+      "type": "cryptographic-asset",
+      "name": "AES (CSNBSYE)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt"
+          ],
+          "executionEnvironment": "hardware",
+          "mode": "gcm",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/pli/PAYPLI01.pli",
+            "line": 10,
+            "symbol": "CSNBSYE",
+            "additionalContext": "PLI-PROCEDURE=PAYPLI01 | CALL CSNBSYE(RC, RSN, RULE_ARR, KEY_LABEL);"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "pli"
+        },
+        {
+          "name": "cbom:zos:icsf-service",
+          "value": "CSNBSYE"
+        },
+        {
+          "name": "cbom:zos:icsf-api",
+          "value": "cca"
+        },
+        {
+          "name": "cbom:zos:addressing-mode",
+          "value": "31-bit"
+        },
+        {
+          "name": "cbom:zos:icsf-rule-keyword",
+          "value": "AES"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-f01ab774-96f8-59ba-b0a3-77f67f1eeb0a",
+      "type": "cryptographic-asset",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "parameterSetIdentifier": "128",
+          "executionEnvironment": "software-plain-ram",
+          "classicalSecurityLevel": 64,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.2.5"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/pli/PAYPLI01.pli",
+            "line": 12,
+            "symbol": "MD5DIGEST",
+            "additionalContext": "PLI-PROCEDURE=PAYPLI01 | MD5DIGEST(...)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "pli"
+        },
+        {
+          "name": "cbom:zos:builtin",
+          "value": "MD5DIGEST"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-875ea09b-9bd0-53d6-95fd-9e6779aab2d9",
+      "type": "cryptographic-asset",
+      "name": "PLI-BUILTIN-RANDOM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "generate"
+          ],
+          "executionEnvironment": "software-plain-ram"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/pli/PAYPLI01.pli",
+            "line": 13,
+            "symbol": "RANDOM",
+            "additionalContext": "PLI-PROCEDURE=PAYPLI01 | RANDOM(...)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "pli"
+        },
+        {
+          "name": "cbom:zos:builtin",
+          "value": "RANDOM"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-3d53ec2d-ac16-5732-ad4d-9e27cc884df7",
+      "type": "cryptographic-asset",
+      "name": "CKDS-KeyLabel:PAYROLL.AUDIT.AES256",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "id": "PAYROLL.AUDIT.AES256",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "ICSF CKDS"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/rexx/PAYROT.rexx",
+            "line": 3,
+            "symbol": "KEYLABEL",
+            "additionalContext": "REXX-EXEC=PAYROT | KEYLABEL('PAYROLL.AUDIT.AES256')"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "rexx"
+        },
+        {
+          "name": "cbom:zos:key-store",
+          "value": "CKDS"
+        },
+        {
+          "name": "cbom:zos:key-label",
+          "value": "PAYROLL.AUDIT.AES256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-cd4a7649-706e-55f6-8c36-1a92e8bcf7d9",
+      "type": "cryptographic-asset",
+      "name": "FTP (Plaintext)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "none"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/rexx/PAYROT.rexx",
+            "line": 8,
+            "symbol": "FTP",
+            "additionalContext": "REXX-EXEC=PAYROT | ADDRESS TSO \"FTP 10.24.0.15\""
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "rexx"
+        },
+        {
+          "name": "cbom:zos:plaintext-protocol",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-ee78d582-c2d7-5fb9-bc30-f17d93087fd2",
+      "type": "cryptographic-asset",
+      "name": "RSA-2048 (RACDCERT)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "keygen",
+            "sign"
+          ],
+          "parameterSetIdentifier": "2048",
+          "executionEnvironment": "software-plain-ram",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/payroll-zos/rexx/PAYROT.rexx",
+            "line": 5,
+            "symbol": "RACDCERT",
+            "additionalContext": "REXX-EXEC=PAYROT | RACDCERT ID(PAYSRV) GENCERT +"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:zos:language",
+          "value": "rexx"
+        },
+        {
+          "name": "cbom:zos:provider",
+          "value": "RACF"
+        },
+        {
+          "name": "cbom:zos:command",
+          "value": "RACDCERT"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app-614c1a06-79db-53e4-b154-2797ddb60f83",
+      "dependsOn": [
+        "unit-attls-rule-PayrollInboundTLS",
+        "unit-cics-ciphers-CIPHERS",
+        "unit-cics-tcpipservice-PAYHTTPS",
+        "unit-cics-tcpipservice-PAYPLAIN",
+        "unit-cics-urimap-BANKAPI",
+        "unit-cics-config-PAYROLL",
+        "unit-cobol-program-PAYCOB01",
+        "unit-db2-ddl-PAYROLL",
+        "csect-PAYCRYPT",
+        "unit-ims-connect-PAYHWS1",
+        "unit-ims-dbd-PAYEMPDB",
+        "unit-jcl-job-PAYBATCH",
+        "unit-pli-procedure-PAYPLI01",
+        "unit-rexx-exec-PAYROT"
+      ]
+    },
+    {
+      "ref": "unit-attls-rule-PayrollInboundTLS",
+      "dependsOn": [
+        "crypto-324dbc8a-b047-5073-8e89-b894d663dd25",
+        "crypto-e8a05ed3-d066-56c9-90b1-f1ae6b2550a4",
+        "crypto-a2c63d79-eede-50ba-8fab-d17b4bc529c9",
+        "crypto-2bf3ab22-d255-5358-8c40-91ed841a74ac",
+        "crypto-f7f3207a-b711-5c81-a252-c298bffced8e"
+      ]
+    },
+    {
+      "ref": "unit-cics-ciphers-CIPHERS",
+      "dependsOn": [
+        "crypto-88480312-2507-575d-9c21-db9f4c906803"
+      ]
+    },
+    {
+      "ref": "unit-cics-tcpipservice-PAYHTTPS",
+      "dependsOn": [
+        "crypto-c319e217-4492-58e2-ae6f-85859a6f1e8d",
+        "crypto-46a70263-2a07-5325-922e-cde0c65a373a"
+      ]
+    },
+    {
+      "ref": "unit-cics-tcpipservice-PAYPLAIN",
+      "dependsOn": [
+        "crypto-2d30248f-484c-5b52-9aa1-3b085907b0ed"
+      ]
+    },
+    {
+      "ref": "unit-cics-urimap-BANKAPI",
+      "dependsOn": [
+        "crypto-7a83d3fd-fcb5-576e-9665-00a66306ecd9"
+      ]
+    },
+    {
+      "ref": "unit-cics-config-PAYROLL",
+      "dependsOn": [
+        "crypto-3d88ee06-70a5-58ec-9641-f85cf513b6d6",
+        "crypto-691e36b9-9c9b-564a-8d2a-b5ec1a430a2d",
+        "crypto-58d0a3a2-0b17-51c7-a31b-3a4eddcbe5f6"
+      ]
+    },
+    {
+      "ref": "unit-cobol-program-PAYCOB01",
+      "dependsOn": [
+        "crypto-7046f77f-239d-5e3f-a0f9-4bf97f403f67",
+        "crypto-9be06f5a-e188-543b-b371-0bb31ad8cc8b",
+        "crypto-3d1a235d-bdd6-57f9-bbf8-5c08133e984f",
+        "crypto-fad12731-4c3d-53e2-b862-e60b8637c7bd",
+        "crypto-3396c451-16ad-56d4-98d9-22da4c23ec1b",
+        "crypto-2dcc667f-60e0-5847-8642-7145751ddd47",
+        "crypto-c7de782d-c916-5c6c-bf00-cd0974a5c468",
+        "crypto-c48db65c-44b8-59c6-87a5-cf3d91118819",
+        "crypto-215299be-aa7f-50ff-a3b4-b175bd3048c7"
+      ]
+    },
+    {
+      "ref": "unit-db2-ddl-PAYROLL",
+      "dependsOn": [
+        "crypto-041e75df-6dcb-57e9-8d8b-f180fe0acaf0",
+        "crypto-2dcc667f-60e0-5847-8642-7145751ddd47",
+        "crypto-ff30c461-43f4-56ad-aea3-324818d4c50a",
+        "crypto-1e6b7349-9fc5-5767-bd8c-97f2bb19eac5",
+        "crypto-a9b81772-31a2-5d62-bd8c-fae800bcf4a3",
+        "crypto-d8f92b3b-3a9d-50a0-b4d0-b913ccafb58f",
+        "crypto-1b3a5ff6-d717-5e46-9280-6ba2376a6b42"
+      ]
+    },
+    {
+      "ref": "csect-PAYCRYPT",
+      "dependsOn": [
+        "crypto-e028e683-8149-51ea-9013-0ac8b07a9f0c",
+        "crypto-e300c762-43ae-50f6-b289-5085c0618bdb",
+        "crypto-2ddeda05-755d-571c-952b-4ced1b04dbf4",
+        "crypto-2807428d-dc30-5a76-8a90-4039d2278efe",
+        "crypto-4f4a5636-48bc-5a77-b611-35cd7a2909ba",
+        "crypto-da71096f-b219-5a28-a49a-aaa1c785c9c9",
+        "crypto-3d1a235d-bdd6-57f9-bbf8-5c08133e984f",
+        "crypto-fad12731-4c3d-53e2-b862-e60b8637c7bd",
+        "crypto-8d4b91c8-7f08-5877-a33e-d0aded958927"
+      ]
+    },
+    {
+      "ref": "unit-ims-connect-PAYHWS1",
+      "dependsOn": [
+        "crypto-a43bc43b-ece4-522c-8de9-64b3f624e90a",
+        "crypto-d7195bd2-e6bf-5248-9c52-86ad1a2c3ff5",
+        "crypto-a2e5f5fe-1e31-5511-99bf-ab9afd44b54a",
+        "crypto-04040bf5-3d80-5373-a95b-b7a1250262ca",
+        "crypto-075cff57-3045-5917-968e-1d0fbe2c6d02"
+      ]
+    },
+    {
+      "ref": "unit-ims-dbd-PAYEMPDB",
+      "dependsOn": [
+        "crypto-093b08bf-e8ca-58c9-8306-dc53a76cae16",
+        "crypto-bd45397a-3a94-555e-a907-7210809d745e"
+      ]
+    },
+    {
+      "ref": "unit-jcl-job-PAYBATCH",
+      "dependsOn": [
+        "crypto-737827e1-6635-5379-9b8e-62b50b856511",
+        "crypto-ca3d738c-70fe-5b9b-baf9-60464b30f776",
+        "crypto-fc2acfd1-3afa-56e3-b8fe-4c053c87019a",
+        "crypto-b998360b-e535-5759-9009-f00702b6f8ce",
+        "crypto-69eb50fc-767f-50ce-8127-ff90b7f74513",
+        "crypto-85835071-2f6b-5bbf-884f-7798a1192fec",
+        "crypto-ae3647d1-56b7-558b-85ca-46035f8ce7c2",
+        "crypto-b54252d0-eb33-598f-a104-843cd53e2293"
+      ]
+    },
+    {
+      "ref": "unit-pli-procedure-PAYPLI01",
+      "dependsOn": [
+        "crypto-d63467d5-ff44-5dab-be4f-46fdef3ff432",
+        "crypto-e7e5b6fb-3ed7-527a-8b7c-b00d1fe40ea8",
+        "crypto-2ddeda05-755d-571c-952b-4ced1b04dbf4",
+        "crypto-f01ab774-96f8-59ba-b0a3-77f67f1eeb0a",
+        "crypto-875ea09b-9bd0-53d6-95fd-9e6779aab2d9",
+        "crypto-041e75df-6dcb-57e9-8d8b-f180fe0acaf0"
+      ]
+    },
+    {
+      "ref": "unit-rexx-exec-PAYROT",
+      "dependsOn": [
+        "crypto-9be06f5a-e188-543b-b371-0bb31ad8cc8b",
+        "crypto-3d53ec2d-ac16-5732-ad4d-9e27cc884df7",
+        "crypto-cd4a7649-706e-55f6-8c36-1a92e8bcf7d9",
+        "crypto-ee78d582-c2d7-5fb9-bc30-f17d93087fd2",
+        "crypto-b54252d0-eb33-598f-a104-843cd53e2293"
+      ]
+    }
+  ]
+}

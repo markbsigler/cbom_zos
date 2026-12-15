@@ -287,6 +287,15 @@ def _merge_cipher_suites(
             seen_suites.add(cs.name)
 
 
+def _finding_properties(finding: CryptoFinding) -> tuple[tuple[str, str], ...]:
+    props: list[tuple[str, str]] = list(finding.properties)
+    if finding.language:
+        lang_prop = ("cbom:zos:language", finding.language)
+        if lang_prop not in props:
+            props.append(lang_prop)
+    return tuple(dict.fromkeys(props))
+
+
 def _merge_component(
     existing: CryptoAssetComponentDict,
     finding: CryptoFinding,
@@ -321,10 +330,11 @@ def _merge_component(
 
     _merge_cipher_suites(existing, finding)
 
-    if finding.properties:
+    merged_props = _finding_properties(finding)
+    if merged_props:
         existing_props = existing.setdefault("properties", [])
         seen = {(p["name"], p["value"]) for p in existing_props}
-        for name, value in finding.properties:
+        for name, value in merged_props:
             if (name, value) not in seen:
                 existing_props.append({"name": name, "value": value})
                 seen.add((name, value))
@@ -445,11 +455,9 @@ def build_cyclonedx_cbom(  # noqa: PLR0913
                 "cryptoProperties": _build_crypto_properties(finding),
                 "evidence": {"occurrences": [occurrence]},
             }
-            if finding.properties:
-                comp["properties"] = [
-                    {"name": k, "value": v}
-                    for k, v in dict.fromkeys(finding.properties)
-                ]
+            comp_props = _finding_properties(finding)
+            if comp_props:
+                comp["properties"] = [{"name": k, "value": v} for k, v in comp_props]
             grouped[key] = comp
             depends_on.append(comp_ref)
 

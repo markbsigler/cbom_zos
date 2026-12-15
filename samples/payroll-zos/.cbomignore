@@ -1,0 +1,3 @@
+# Ignore scratch exports and vendor listings
+*.bak
+*.tmp
