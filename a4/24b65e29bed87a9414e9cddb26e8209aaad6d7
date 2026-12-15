@@ -1,0 +1,37 @@
+packages/cbom-core/tests/test_core.py
+  s_7dcdc14ff790cf::t_84586affc2b786 427-538,541-558,560-630,632-673
+  s_7dcdc14ff790cf::t_e5bab6f91ad90d 559
+  s_7dcdc14ff790cf::t_a34b090c43c4f3 539-540
+  s_7dcdc14ff790cf::t_abc9b0378dd4ec 631
+packages/cbom-core/tests/test_pipeline.py
+  s_7dcdc14ff790cf::t_94bb827b2a593a 325-445
+packages/cbom-core/src/cbom_core/zos_catalog_helpers.py
+  s_7dcdc14ff790cf::t_de9b895ff6ba64 277
+packages/cbom-hlasm/src/cbom_hlasm/_cfg.py
+  s_7dcdc14ff790cf::t_77e457c476b4fb 526-528,532-536,569-573
+  s_7dcdc14ff790cf::t_8a01214b4a19e5 539-549,576-578
+  s_7dcdc14ff790cf::t_1535f3a08c35d3 537-538
+packages/cbom-hlasm/tests/test_scanner.py
+  s_7dcdc14ff790cf::t_71ab0773faf95b 1647-1688
+  s_7dcdc14ff790cf::t_e00e07d8ac13f7 1616-1646
+pyproject.toml
+  s_7dcdc14ff790cf::t_1bc5dcd8258731 163,167-172
+Makefile
+  s_7dcdc14ff790cf::t_aa24f9192f5bd6 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a424b65e29bed87a9414e9cddb26e8209aaad6d7",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
