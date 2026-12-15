@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "IBM IMS Connect HWSCFG, DBDGEN, and EXEC DLI CBOM scanner plugin"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = ["cbom-core"]
+dependencies = ["cbom-core>=0.1.0,<0.2"]
 
 [project.entry-points."cbom_zos.scanners"]
 ims = "cbom_ims.scanner:ImsScannerPlugin"

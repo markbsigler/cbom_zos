@@ -11,8 +11,15 @@ from typing import Final, Protocol, runtime_checkable
 from .config import PolicyConfig
 from .models import CryptoFinding, EmbeddedBlock, ParseDiagnostic
 
+PLUGIN_API_VERSION: Final = 1
+"""Plugin contract version. Plugins may declare ``plugin_api_version`` to opt in."""
+
 SCANNER_ENTRY_POINT_GROUP: Final = "cbom_zos.scanners"
 EMBEDDED_ENTRY_POINT_GROUP: Final = "cbom_zos.embedded_scanners"
+
+
+class PluginAPIError(RuntimeError):
+    """Raised when an installed plugin targets an incompatible plugin API version."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,6 +163,17 @@ class PluginRegistry:
             diagnostics=tuple(diagnostics),
         )
 
+    @staticmethod
+    def _check_api_version(plugin: object, entry_point_name: str) -> None:
+        declared = getattr(plugin, "plugin_api_version", PLUGIN_API_VERSION)
+        if declared != PLUGIN_API_VERSION:
+            msg = (
+                f"Plugin {entry_point_name!r} targets plugin API {declared!r}, "
+                f"but cbom-core provides API {PLUGIN_API_VERSION}. "
+                "Upgrade or remove the plugin."
+            )
+            raise PluginAPIError(msg)
+
     @classmethod
     def discover(cls) -> PluginRegistry:
         """Discover all installed cbom-zos plugins via Python entry points."""
@@ -163,18 +181,22 @@ class PluginRegistry:
         for ep in entry_points(group=SCANNER_ENTRY_POINT_GROUP):
             loaded = ep.load()
             plugin = loaded() if callable(loaded) else loaded
+            cls._check_api_version(plugin, ep.name)
             registry.register(plugin)
         for ep in entry_points(group=EMBEDDED_ENTRY_POINT_GROUP):
             loaded = ep.load()
             plugin = loaded() if callable(loaded) else loaded
+            cls._check_api_version(plugin, ep.name)
             registry.register_embedded(plugin)
         return registry
 
 
 __all__ = [
     "EMBEDDED_ENTRY_POINT_GROUP",
+    "PLUGIN_API_VERSION",
     "SCANNER_ENTRY_POINT_GROUP",
     "EmbeddedBlockScanner",
+    "PluginAPIError",
     "PluginRegistry",
     "PluginScanResult",
     "ScanContext",

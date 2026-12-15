@@ -346,6 +346,8 @@ my_lang = "my_pkg.scanner:MyLangScannerPlugin"
 
 3. Install the package into the environment — `cbom-zos --list-scanners` automatically discovers and activates it.
 
+The plugin contract is versioned by `cbom_core.plugins.PLUGIN_API_VERSION` (currently `1`). A plugin may declare a `plugin_api_version` class attribute; discovery fails closed with `PluginAPIError` when it does not match, rather than running a scanner against an interface it was not written for. Breaking protocol changes bump the version and are listed in the [changelog](./CHANGELOG.md). Packages in this workspace constrain `cbom-core` to the same minor series (`>=0.1.0,<0.2`).
+
 ---
 
 ## Author

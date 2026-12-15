@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "IBM Db2 for z/OS SQL/DDL and EXEC SQL CBOM scanner plugin"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = ["cbom-core"]
+dependencies = ["cbom-core>=0.1.0,<0.2"]
 
 [project.entry-points."cbom_zos.scanners"]
 db2 = "cbom_db2.scanner:Db2ScannerPlugin"

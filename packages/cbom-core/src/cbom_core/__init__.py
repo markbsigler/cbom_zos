@@ -40,8 +40,10 @@ from .models import (
 from .orchestrator import ScanReport, iter_candidate_files, scan_paths
 from .plugins import (
     EMBEDDED_ENTRY_POINT_GROUP,
+    PLUGIN_API_VERSION,
     SCANNER_ENTRY_POINT_GROUP,
     EmbeddedBlockScanner,
+    PluginAPIError,
     PluginRegistry,
     PluginScanResult,
     ScanContext,
@@ -71,6 +73,7 @@ from .validation import validate_cyclonedx_cbom
 
 __all__ = [
     "EMBEDDED_ENTRY_POINT_GROUP",
+    "PLUGIN_API_VERSION",
     "SCANNER_ENTRY_POINT_GROUP",
     "AppSettings",
     "AssetType",
@@ -90,6 +93,7 @@ __all__ = [
     "LogicalLine",
     "MaterialType",
     "ParseDiagnostic",
+    "PluginAPIError",
     "PluginRegistry",
     "PluginScanResult",
     "PolicyAssessment",

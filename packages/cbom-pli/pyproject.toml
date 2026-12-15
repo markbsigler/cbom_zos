@@ -9,7 +9,7 @@ description = "Enterprise PL/I for z/OS cryptographic scanner plugin for cbom-zo
 license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
-    "cbom-core",
+    "cbom-core>=0.1.0,<0.2",
 ]
 
 [project.entry-points."cbom_zos.scanners"]

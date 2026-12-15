@@ -25,15 +25,15 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "cbom-core",
-    "cbom-hlasm",
-    "cbom-cobol",
-    "cbom-pli",
-    "cbom-rexx",
-    "cbom-jcl",
-    "cbom-db2",
-    "cbom-cics",
-    "cbom-ims",
+    "cbom-core>=0.1.0,<0.2",
+    "cbom-hlasm>=0.1.0,<0.2",
+    "cbom-cobol>=0.1.0,<0.2",
+    "cbom-pli>=0.1.0,<0.2",
+    "cbom-rexx>=0.1.0,<0.2",
+    "cbom-jcl>=0.1.0,<0.2",
+    "cbom-db2>=0.1.0,<0.2",
+    "cbom-cics>=0.1.0,<0.2",
+    "cbom-ims>=0.1.0,<0.2",
 ]
 
 [project.optional-dependencies]

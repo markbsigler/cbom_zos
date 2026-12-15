@@ -1,6 +1,8 @@
 """End-to-end pipeline & test-automation tests for the unified cbom-zos CLI."""
 
 import json
+import sys
+import types
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, cast
@@ -829,3 +831,26 @@ def test_large_inputs_scale_linearly() -> None:
     assert len(algorithms) == 1
     evidence = cast("dict[str, Any]", algorithms[0])["evidence"]
     assert len(evidence["occurrences"]) == 20_000
+
+
+def test_incompatible_plugin_api_version_fails_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from importlib.metadata import EntryPoint  # noqa: PLC0415
+
+    from cbom_core import plugins  # noqa: PLC0415
+
+    class Future:
+        plugin_api_version = 99
+        name = "future"
+        block_kinds = frozenset({"x"})
+
+    module = types.ModuleType("future_plugin")
+    module.Future = Future  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "future_plugin", module)
+    bad = EntryPoint(
+        "future", "future_plugin:Future", plugins.SCANNER_ENTRY_POINT_GROUP
+    )
+    monkeypatch.setattr(plugins, "entry_points", lambda **_kw: [bad])
+    with pytest.raises(plugins.PluginAPIError, match="plugin API 99"):
+        plugins.PluginRegistry.discover()

@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres
+to [Semantic Versioning](https://semver.org/). Plugin API changes are called out
+explicitly.
+
+## [Unreleased]
+
+### Added
+- Exit code `5` (scan incomplete) when a file cannot be read or decoded, a
+  scanner crashes, or an internal error occurs; reports are still written.
+- `--encoding auto` (default) with a built-in `cp1047` codec and EBCDIC
+  detection; undecodable input fails closed.
+- `--source-root` for portable, repository-relative paths in all reports.
+- SARIF `partialFingerprints`, rule help/help URIs, `security-severity`, and
+  tool execution notifications for scan errors.
+- Regression detection for new usage of an already-risky cryptographic asset.
+- Shared baseline protection for the legacy `cbom-hlasm` CLI.
+- Plugin API versioning (`PLUGIN_API_VERSION = 1`) enforced during discovery.
+- Release workflow (PyPI trusted publishing, GitHub release, versioned GHCR
+  image with SBOM and provenance), CodeQL, Dependabot, `make audit`, and
+  pre-commit configuration.
+
+### Changed
+- Container image runs as non-root uid `10001`; CI templates pin a versioned
+  image instead of `:latest` and pass `--user`.
+- CI tests Python 3.11 through 3.14; workflow actions are pinned by SHA.
+- Inter-package dependencies are constrained to `>=0.1.0,<0.2`.
+
+### Performance
+- Removed quadratic occurrence merging in the CBOM builder and per-match line
+  counting in scanners (20k-finding scans: ~3.8s to ~0.3s).
