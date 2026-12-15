@@ -36,8 +36,12 @@ _PROC_RE: Final[re.Pattern[str]] = re.compile(
 _INCLUDE_RE: Final[re.Pattern[str]] = re.compile(
     r"%INCLUDE\s+([A-Z0-9@#$_]+)\s*;", re.IGNORECASE
 )
-_DCL_INIT_RE: Final[re.Pattern[str]] = re.compile(
-    r"\b(?:DCL|DECLARE)\s+([A-Z@#$][A-Z0-9@#$_]*)\b[^;]*?"
+_DCL_STMT_RE: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:DCL|DECLARE)\b(.*?);",
+    re.IGNORECASE | re.DOTALL,
+)
+_DCL_ITEM_INIT_RE: Final[re.Pattern[str]] = re.compile(
+    r"^\s*(?:\d+\s+)?([A-Z@#$][A-Z0-9@#$_]*)\b.*?"
     r"\bINIT(?:IAL)?\s*\(\s*['\"]([^'\"]+)['\"]([XB])?\s*\)",
     re.IGNORECASE | re.DOTALL,
 )
@@ -70,7 +74,7 @@ _BUILTIN_SPECS: Final[dict[str, _BuiltinEntry]] = {
         "SHA-256",
         CryptoPrimitive.HASH,
         "256",
-        256,
+        128,
         2,
         "2.16.840.1.101.3.4.2.1",
     ),
@@ -78,7 +82,7 @@ _BUILTIN_SPECS: Final[dict[str, _BuiltinEntry]] = {
         "SHA-384",
         CryptoPrimitive.HASH,
         "384",
-        384,
+        192,
         4,
         "2.16.840.1.101.3.4.2.2",
     ),
@@ -86,7 +90,7 @@ _BUILTIN_SPECS: Final[dict[str, _BuiltinEntry]] = {
         "SHA-512",
         CryptoPrimitive.HASH,
         "512",
-        512,
+        256,
         5,
         "2.16.840.1.101.3.4.2.3",
     ),
@@ -137,6 +141,30 @@ def _load_include_text(
     return None
 
 
+def _split_top_level_commas(body: str, base_offset: int) -> list[tuple[int, str]]:
+    """Split a PL/I DCL body on top-level commas outside quotes and parens."""
+    items: list[tuple[int, str]] = []
+    depth = 0
+    quote: str | None = None
+    start = 0
+    for idx, ch in enumerate(body):
+        if quote is not None:
+            if ch == quote:
+                quote = None
+            continue
+        if ch in {"'", '"'}:
+            quote = ch
+        elif ch == "(":
+            depth += 1
+        elif ch == ")" and depth > 0:
+            depth -= 1
+        elif ch == "," and depth == 0:
+            items.append((base_offset + start, body[start:idx]))
+            start = idx + 1
+    items.append((base_offset + start, body[start:]))
+    return items
+
+
 def _collect_dcls(
     cleaned: str,
     *,
@@ -145,46 +173,53 @@ def _collect_dcls(
     findings: list[CryptoFinding],
 ) -> dict[str, str]:
     values: dict[str, str] = {}
-    for match in _DCL_INIT_RE.finditer(cleaned):
-        var_name = match.group(1).upper()
-        lit_val = match.group(2)
-        suffix = (match.group(3) or "").upper()
-        is_hex = suffix == "X"
-        line_no = cleaned.count("\n", 0, match.start()) + 1
-        values[var_name] = lit_val
+    for stmt in _DCL_STMT_RE.finditer(cleaned):
+        for item_offset, item_text in _split_top_level_commas(
+            stmt.group(1), stmt.start(1)
+        ):
+            match = _DCL_ITEM_INIT_RE.match(item_text)
+            if match is None:
+                continue
+            var_name = match.group(1).upper()
+            lit_val = match.group(2)
+            suffix = (match.group(3) or "").upper()
+            is_hex = suffix == "X"
+            line_no = cleaned.count("\n", 0, item_offset + match.start(1)) + 1
+            values[var_name] = lit_val
+            snippet = item_text.strip().splitlines()[0]
 
-        if _KEY_LABEL_VAR_RE.search(var_name) and not is_hex and "." in lit_val:
-            store = "PKDS" if "PKDS" in var_name else "CKDS"
-            findings.append(
-                build_key_label_finding(
-                    lit_val.strip(),
-                    key_store=store,
-                    file_path=file_path,
-                    line_no=line_no,
-                    language="pli",
-                    unit_name=unit_name,
-                    unit_type="pli-procedure",
-                    symbol=var_name,
-                    context_snippet=match.group(0).strip().splitlines()[0],
-                )
-            )
-        elif HARDCODED_MATERIAL_NAME_RE.search(
-            var_name
-        ) and not _KEY_LABEL_VAR_RE.search(var_name):
-            size_bits = len(lit_val) * 4 if is_hex else len(lit_val) * 8
-            if size_bits >= 32:  # noqa: PLR2004
+            if _KEY_LABEL_VAR_RE.search(var_name) and not is_hex and "." in lit_val:
+                store = "PKDS" if "PKDS" in var_name else "CKDS"
                 findings.append(
-                    build_hardcoded_material_finding(
-                        var_name,
-                        size_bits=size_bits,
+                    build_key_label_finding(
+                        lit_val.strip(),
+                        key_store=store,
                         file_path=file_path,
                         line_no=line_no,
                         language="pli",
                         unit_name=unit_name,
                         unit_type="pli-procedure",
-                        context_snippet=match.group(0).strip().splitlines()[0],
+                        symbol=var_name,
+                        context_snippet=snippet,
                     )
                 )
+            elif HARDCODED_MATERIAL_NAME_RE.search(
+                var_name
+            ) and not _KEY_LABEL_VAR_RE.search(var_name):
+                size_bits = len(lit_val) * 4 if is_hex else len(lit_val) * 8
+                if size_bits >= 32:  # noqa: PLR2004
+                    findings.append(
+                        build_hardcoded_material_finding(
+                            var_name,
+                            size_bits=size_bits,
+                            file_path=file_path,
+                            line_no=line_no,
+                            language="pli",
+                            unit_name=unit_name,
+                            unit_type="pli-procedure",
+                            context_snippet=snippet,
+                        )
+                    )
     return values
 
 

@@ -47,6 +47,8 @@ def test_db2_standalone_ddl_and_sql(tmp_path: Path) -> None:
     assert "AES-256 (Db2 ENCRYPT_AES)" in names
     assert "MD5 (Db2 HASH)" in names
     assert "SHA-256 (Db2 HASH_SHA256)" in names
+    sha256 = next(f for f in res.findings if f.name == "SHA-256 (Db2 HASH_SHA256)")
+    assert sha256.classical_security_level == 128
 
     assessments = evaluate_findings(res.findings)
     rule_ids = {a.rule_id for a in assessments}

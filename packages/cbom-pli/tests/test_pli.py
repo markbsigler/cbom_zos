@@ -51,3 +51,25 @@ def test_pli_include_resolution(tmp_path: Path) -> None:
     src = "MODINC: PROC;\n%INCLUDE CRYPTINC;\nCALL CSNBOWH(INC_RULE);\nEND;\n"
     findings = scan_pli_source(src, include_paths=(tmp_path,))
     assert any("SHA-256" in f.name for f in findings)
+
+
+def test_pli_structure_dcl_and_sha_collision_security_levels() -> None:
+    src = """STRUCTP: PROC OPTIONS(MAIN);
+  DCL 1 CRYPTO_BLK,
+        2 RULE_ARR CHAR(8) INIT('AES     '),
+        2 SECRET_KEY CHAR(16) INIT('00112233445566778899AABBCCDDEEFF'X),
+        2 KEY_LABEL CHAR(64) INIT('PAYROLL.STRUCT.AES.KEY');
+  CALL CSNBSYE(RC, RSN, CRYPTO_BLK.RULE_ARR, CRYPTO_BLK.KEY_LABEL);
+  A = SHA256DIGEST(X);
+  B = SHA384DIGEST(X);
+  C = SHA512DIGEST(X);
+END STRUCTP;
+"""
+    findings = scan_pli_source(src)
+    by_name = {f.name: f for f in findings}
+    assert "AES (CSNBSYE)" in by_name
+    assert "SECRET_KEY" in by_name
+    assert "CKDS-KeyLabel:PAYROLL.STRUCT.AES.KEY" in by_name
+    assert by_name["SHA-256"].classical_security_level == 128
+    assert by_name["SHA-384"].classical_security_level == 192
+    assert by_name["SHA-512"].classical_security_level == 256
