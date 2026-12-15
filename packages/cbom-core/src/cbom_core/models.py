@@ -125,6 +125,7 @@ class CryptoFinding:
     material_id: str | None = None
     material_state: str | None = None
     secured_by_mechanism: str | None = None
+    protocol_type: str | None = None
     protocol_version: str | None = None
     cipher_suites: tuple[CipherSuiteSpec, ...] = ()
     csect: str | None = None

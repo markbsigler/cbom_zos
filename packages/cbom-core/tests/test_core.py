@@ -389,3 +389,38 @@ def test_scan_overrides_admit_custom_extensions_in_directory_scan(
     report = scan_paths([tmp_path], registry=reg, config=cfg)
     assert report.files_scanned == 1
     assert len(report.findings) == 1
+
+
+def test_plaintext_protocol_emits_protocol_type_other_and_validates() -> None:
+    from cbom_core.validation import validate_cyclonedx_cbom  # noqa: PLC0415
+
+    plaintext = CryptoFinding(
+        asset_type=AssetType.PROTOCOL,
+        name="FTP (Plaintext JCL Step)",
+        language="jcl",
+        properties=(
+            ("cbom:zos:language", "jcl"),
+            ("cbom:zos:plaintext-protocol", "true"),
+        ),
+        file_path="BATCH.jcl",
+        line_numbers=(10,),
+    )
+    tls = CryptoFinding(
+        asset_type=AssetType.PROTOCOL,
+        name="TLS 1.3",
+        protocol_version="1.3",
+        language="attls",
+        properties=(("cbom:zos:language", "attls"),),
+        file_path="policy.attls",
+        line_numbers=(5,),
+    )
+    cbom = build_cyclonedx_cbom([plaintext, tls], deterministic=True)
+    assert validate_cyclonedx_cbom(cbom) == []
+
+    by_name = {
+        c["name"]: c["cryptoProperties"]["protocolProperties"]["type"]
+        for c in cbom["components"]
+        if c["type"] == "cryptographic-asset"
+    }
+    assert by_name["FTP (Plaintext JCL Step)"] == "other"
+    assert by_name["TLS 1.3"] == "tls"

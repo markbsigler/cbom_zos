@@ -241,7 +241,14 @@ def _build_material_properties(
 
 
 def _build_protocol_properties(finding: CryptoFinding) -> ProtocolPropertiesDict:
-    proto_props: ProtocolPropertiesDict = {"type": "tls"}
+    props = dict(finding.properties)
+    if finding.protocol_type is not None:
+        proto_type = finding.protocol_type
+    elif props.get("cbom:zos:plaintext-protocol") == "true":
+        proto_type = "other"
+    else:
+        proto_type = "tls"
+    proto_props: ProtocolPropertiesDict = {"type": proto_type}
     if finding.protocol_version is not None:
         proto_props["version"] = finding.protocol_version
     if finding.cipher_suites:
