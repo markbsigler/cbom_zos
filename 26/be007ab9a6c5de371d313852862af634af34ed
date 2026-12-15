@@ -1,0 +1,21 @@
+packages/cbom-core/src/cbom_core/orchestrator.py
+  s_7dcdc14ff790cf::t_823430eeb7f18f 86,102,104,119,135,282
+packages/cbom-core/tests/test_core.py
+  s_7dcdc14ff790cf::t_5f953e22483cb1 368-391
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "26be007ab9a6c5de371d313852862af634af34ed",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
