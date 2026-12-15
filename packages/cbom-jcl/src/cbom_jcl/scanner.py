@@ -22,6 +22,8 @@ from cbom_core.models import (
 from cbom_core.plugins import PluginRegistry, PluginScanResult, ScanContext
 from cbom_core.zos_catalog_helpers import build_key_label_finding
 
+from ._attls import line_owners
+
 # --- JCL patterns ---
 _JCL_JOB_RE: Final[re.Pattern[str]] = re.compile(
     r"^//([A-Z@#$][A-Z0-9@#$]{0,7})\s+(JOB|PROC)\b", re.IGNORECASE
@@ -121,6 +123,17 @@ def _parse_attls_cipher(token: str) -> CipherSuiteSpec:
     )
 
 
+def _attls_attribution(
+    rules: tuple[str, ...], default_unit: str
+) -> tuple[str, tuple[tuple[str, str], ...]]:
+    """Return the unit for a line and, if shared by several rules, a property."""
+    if not rules:
+        return default_unit, ()
+    if len(rules) == 1:
+        return rules[0], ()
+    return rules[0], (("cbom:zos:attls:rules", ",".join(rules)),)
+
+
 def scan_attls_source(
     text: str,
     *,
@@ -129,9 +142,16 @@ def scan_attls_source(
     unit_name: str | None = None,
     unit_type: str | None = None,
 ) -> list[CryptoFinding]:
-    """Scan IBM z/OS Policy Agent AT-TLS configuration text."""
+    """Scan IBM z/OS Policy Agent AT-TLS configuration text.
+
+    Findings are attributed to the ``TTLSRule`` that references the action or
+    parameter block containing them. An explicit ``unit_name`` overrides this,
+    and content outside any referenced block falls back to the first rule.
+    """
+    lines = text.splitlines()
+    owners = line_owners(lines) if unit_name is None else [() for _ in lines]
     rule_match = _ATTLS_RULE_RE.search(text)
-    resolved_unit = (
+    default_unit = (
         unit_name
         or (rule_match.group(1) if rule_match else None)
         or Path(file_path).stem.upper()
@@ -139,14 +159,15 @@ def scan_attls_source(
     resolved_type = unit_type or "attls-rule"
 
     findings: list[CryptoFinding] = []
-    suites: list[CipherSuiteSpec] = []
-    suite_line: int | None = None
+    suites: dict[str, tuple[list[CipherSuiteSpec], int, tuple[tuple[str, str], ...]]]
+    suites = {}
 
-    for offset, raw_line in enumerate(text.splitlines()):
+    for offset, raw_line in enumerate(lines):
         line_no = start_line + offset
         stripped = raw_line.split("#", 1)[0].strip()
         if not stripped:
             continue
+        resolved_unit, extra = _attls_attribution(owners[offset], default_unit)
 
         tls_match = _ATTLS_TLS_FLAG_RE.search(stripped)
         if tls_match is not None and tls_match.group(2).upper() == "ON":
@@ -163,6 +184,7 @@ def scan_attls_source(
                     properties=(
                         ("cbom:zos:language", "attls"),
                         ("cbom:zos:provider", "AT-TLS"),
+                        *extra,
                     ),
                     file_path=file_path,
                     line_numbers=(line_no,),
@@ -173,9 +195,8 @@ def scan_attls_source(
 
         ciph_match = _ATTLS_CIPHER_RE.search(stripped)
         if ciph_match is not None:
-            suites.append(_parse_attls_cipher(ciph_match.group(1)))
-            if suite_line is None:
-                suite_line = line_no
+            entry = suites.setdefault(resolved_unit, ([], line_no, extra))
+            entry[0].append(_parse_attls_cipher(ciph_match.group(1)))
 
         ring_match = _ATTLS_KEYRING_RE.search(stripped)
         if ring_match is not None:
@@ -194,6 +215,7 @@ def scan_attls_source(
                         ("cbom:zos:language", "attls"),
                         ("cbom:zos:provider", "AT-TLS"),
                         ("cbom:zos:keyring", ring_name),
+                        *extra,
                     ),
                     file_path=file_path,
                     line_numbers=(line_no,),
@@ -202,23 +224,24 @@ def scan_attls_source(
                 )
             )
 
-    if suites and suite_line is not None:
+    for unit, (unit_suites, suite_line, extra) in suites.items():
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.PROTOCOL,
                 name="AT-TLS Cipher Suites",
-                cipher_suites=tuple(suites),
-                unit_name=resolved_unit,
+                cipher_suites=tuple(unit_suites),
+                unit_name=unit,
                 unit_type=resolved_type,
                 language="attls",
                 properties=(
                     ("cbom:zos:language", "attls"),
                     ("cbom:zos:provider", "AT-TLS"),
+                    *extra,
                 ),
                 file_path=file_path,
                 line_numbers=(suite_line,),
-                symbols=tuple(s.name for s in suites[:5]),
-                context_snippet=f"V3CipherSuites ({len(suites)} configured)",
+                symbols=tuple(s.name for s in unit_suites[:5]),
+                context_snippet=f"V3CipherSuites ({len(unit_suites)} configured)",
             )
         )
 

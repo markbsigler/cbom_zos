@@ -52,3 +52,7 @@ explicitly.
   hides later calls, call text inside literals or quoted identifiers is ignored,
   and `HASH(expr, n)` now matches nested-call first arguments. See
   `docs/parsing-strategy.md` for the measured ANTLR4 comparison.
+- AT-TLS findings are attributed to the `TTLSRule` that references the
+  containing action or parameter block (through `...Ref` statements) instead of
+  always the first rule in the file; findings in blocks shared by several rules
+  carry a `cbom:zos:attls:rules` property.

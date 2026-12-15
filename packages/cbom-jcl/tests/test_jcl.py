@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import pytest
 from cbom_core import PolicyRuleId, evaluate_findings
 from cbom_core.models import EmbeddedBlock, ParseDiagnostic
 from cbom_core.plugins import PluginRegistry, PluginScanResult, ScanContext
@@ -224,7 +223,22 @@ TTLSEnvironmentAction envTwo
 """
 
 
-@pytest.mark.xfail(strict=True, reason="all findings attributed to the first rule")
 def test_attls_findings_are_attributed_to_referencing_rule() -> None:
     units = {f.name: f.unit_name for f in scan_attls_source(_TWO_RULE_ATTLS)}
     assert units == {"AT-TLS (TLSv1.3)": "RuleOne", "AT-TLS (TLSv1)": "RuleTwo"}
+
+
+def test_attls_shared_action_lists_all_rules_and_unreferenced_falls_back() -> None:
+    text = (
+        "TTLSRule A { TTLSEnvironmentActionRef shared }\n"
+        "TTLSRule B\n{\n  TTLSEnvironmentActionRef shared\n}\n"
+        "TTLSEnvironmentAction shared\n{\n  TLSv1 On\n}\n"
+        "TTLSEnvironmentAction orphan\n{\n  SSLv3 On\n}\n"
+    )
+    findings = {f.name: f for f in scan_attls_source(text)}
+    shared = findings["AT-TLS (TLSv1)"]
+    assert shared.unit_name == "A"
+    assert ("cbom:zos:attls:rules", "A,B") in shared.properties
+    orphan = findings["AT-TLS (SSLv3)"]
+    assert orphan.unit_name == "A"
+    assert all(k != "cbom:zos:attls:rules" for k, _ in orphan.properties)
