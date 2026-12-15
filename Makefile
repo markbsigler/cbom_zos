@@ -9,7 +9,7 @@ HLASM_GEN_DIR := packages/cbom-hlasm/src/cbom_hlasm/generated
 PYTEST_ARGS ?=
 DOCKER_IMAGE ?= cbom-zos:local
 
-.PHONY: help sync generate setup lint format typecheck test test-fast cov-html check sample ci build docker clean clean-generated
+.PHONY: help sync generate setup lint format typecheck test test-fast cov-html check audit sample ci build docker clean clean-generated
 
 help: ## Show available make targets
 	@awk 'BEGIN {FS = ":.*## "; printf "Usage: make <target>\n\nTargets:\n"} \
@@ -52,6 +52,10 @@ cov-html: ## Generate HTML coverage report in htmlcov/
 
 check: lint typecheck test ## Run lint, typecheck, tests, coverage gate and README examples
 	uv run python -m doctest README.md
+
+audit: ## Audit locked third-party dependencies for known vulnerabilities (pip-audit)
+	uv export --frozen --all-packages --no-emit-workspace --no-hashes -q -o "$${TMPDIR:-/tmp}/cbom-zos-requirements.txt"
+	uvx pip-audit -r "$${TMPDIR:-/tmp}/cbom-zos-requirements.txt" --no-deps --disable-pip
 
 sample: ## Run the PAYROLL-ZOS showcase and emit validated outputs to samples/outputs/
 	uv run cbom-zos samples/payroll-zos \

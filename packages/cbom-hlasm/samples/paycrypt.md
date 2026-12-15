@@ -54,4 +54,3 @@
 | LOW | review-required | System-SSL (GSK_V3_CIPHER_SPECS_EXPANDED) | PAYTLS | `samples/paycrypt.hlasm:108` | HLASM-CRYPTO-007 |
 | LOW | review-required | zOS-AT-TLS (SIOCTTLSCTL) | PAYTLS | `samples/paycrypt.hlasm:110` | HLASM-CRYPTO-007 |
 | CRITICAL (suppressed) | broken | DEA-CBC | PAYLEG | `samples/paycrypt.hlasm:117` | HLASM-CRYPTO-001 |
-

@@ -96,6 +96,12 @@ uv run cbom-zos --list-scanners
 # Run Ruff, strict mypy, pytest (>=95% coverage), and the README examples
 make check
 
+# Audit locked dependencies for known vulnerabilities (pip-audit)
+make audit
+
+# Optional: run the lint/type hooks before every commit
+uvx pre-commit install
+
 # Run the polyglot PAYROLL-ZOS showcase (emits validated outputs to samples/outputs/)
 make sample
 ```
