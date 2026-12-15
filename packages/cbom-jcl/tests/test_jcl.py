@@ -5,6 +5,7 @@ from pathlib import Path
 from cbom_core import PolicyRuleId, evaluate_findings
 from cbom_core.plugins import PluginRegistry, ScanContext
 from cbom_jcl import AttlsScannerPlugin, JclScannerPlugin
+from cbom_jcl.scanner import scan_attls_source
 from cbom_rexx import RexxScannerPlugin
 
 _SAMPLE_JCL = """//PAYBATCH JOB (ACCT),'PAYROLL',CLASS=A
@@ -105,3 +106,24 @@ def test_attls_detects_weak_tls_cipher_suites_and_keyring(tmp_path: Path) -> Non
     rule_ids = {a.rule_id for a in assessments}
     assert PolicyRuleId.DEPRECATED_PROTOCOL in rule_ids
     assert PolicyRuleId.WEAK_ALGORITHM in rule_ids
+
+
+def test_attls_flags_null_sha256_3des_sha256_and_2hex_codes() -> None:
+    for suite in (
+        "TLS_RSA_WITH_NULL_SHA256",
+        "TLS_RSA_WITH_3DES_EDE_CBC_SHA256",
+        "0A",
+    ):
+        text = f"TTLSCipherParms\n{{\n  V3CipherSuites {suite}\n}}\n"
+        findings = scan_attls_source(text)
+        assert len(findings) == 1
+        assert findings[0].cipher_suites[0].weak is True
+        assessments = evaluate_findings(findings)
+        assert assessments[0].rule_id is PolicyRuleId.WEAK_ALGORITHM
+
+    strong = scan_attls_source(
+        "TTLSCipherParms\n{\n"
+        "  V3CipherSuites TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384\n"
+        "}\n"
+    )
+    assert strong[0].cipher_suites[0].weak is False

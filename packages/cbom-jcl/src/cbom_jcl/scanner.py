@@ -80,14 +80,14 @@ _TLS_VERSION_MAP: Final[dict[str, str]] = {
     "TLSV1.2": "1.2",
     "TLSV1.3": "1.3",
 }
-_WEAK_SUITE_TOKENS: Final[tuple[str, ...]] = (
+_UNCONDITIONAL_WEAK_TOKENS: Final[tuple[str, ...]] = (
     "3DES",
     "DES",
     "RC4",
     "NULL",
     "EXPORT",
     "MD5",
-    "_SHA",
+    "ANON",
 )
 
 
@@ -101,21 +101,22 @@ class _InlineBlock:
 
 
 def _parse_attls_cipher(token: str) -> CipherSuiteSpec:
-    """Parse either a 4-hex GSK cipher spec or an IANA/AT-TLS suite name."""
+    """Parse a 2-hex/4-hex GSK cipher spec or an IANA/AT-TLS suite name."""
     upper = token.upper()
     if re.fullmatch(r"[0-9A-F]{4}", upper):
         parsed = parse_gsk_cipher_specs(upper, expanded=True)
         if parsed:
             return parsed[0]
-    weak = (
-        any(tok in upper for tok in _WEAK_SUITE_TOKENS)
-        and "SHA256" not in upper
-        and "SHA384" not in upper
-    )
+    elif re.fullmatch(r"[0-9A-F]{2}", upper):
+        parsed = parse_gsk_cipher_specs(upper, expanded=False)
+        if parsed:
+            return parsed[0]
+    has_weak_cipher = any(tok in upper for tok in _UNCONDITIONAL_WEAK_TOKENS)
+    has_sha1_mac = upper.endswith("_SHA") or "_SHA_" in upper
     return CipherSuiteSpec(
         name=upper,
         identifiers=(upper,),
-        weak=weak,
+        weak=has_weak_cipher or has_sha1_mac,
     )
 
 
