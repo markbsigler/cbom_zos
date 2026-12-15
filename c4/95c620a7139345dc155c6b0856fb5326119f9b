@@ -1,0 +1,53 @@
+packages/cbom-pli/src/cbom_pli/scanner.py
+  s_7dcdc14ff790cf::t_1edd1569dfb387 64-92,95-110,171,173,209
+  s_7dcdc14ff790cf::t_756970f75b4f2d 1-63,93-94,111-170,172,174-208,210-359
+packages/cbom-rexx/src/cbom_rexx/__init__.py
+  s_7dcdc14ff790cf::t_4e223d0140d3e0 1-5
+packages/cbom-pli/tests/test_pli.py
+  s_7dcdc14ff790cf::t_1fcca8535be540 1-53
+packages/cbom-rexx/tests/test_rexx.py
+  s_7dcdc14ff790cf::t_e77f3dd075c6fb 1-12,15-44
+  s_7dcdc14ff790cf::t_255b6333254b49 13-14
+packages/cbom-rexx/src/cbom_rexx/scanner.py
+  s_7dcdc14ff790cf::t_3059c82fdc803a 1-54,56-72,74-352,354-366
+  s_7dcdc14ff790cf::t_8e2fda78f9d3e8 73
+  s_7dcdc14ff790cf::t_e3842487923ba6 55
+  s_7dcdc14ff790cf::t_44e84f3f1255e9 353
+packages/cbom-pli/pyproject.toml
+  s_7dcdc14ff790cf::t_7222d4354073a7 1-16
+packages/cbom-cobol/pyproject.toml
+  s_7dcdc14ff790cf::t_7977f989ff0c6d 1-16
+packages/cbom-rexx/pyproject.toml
+  s_7dcdc14ff790cf::t_033817801d4ee1 1-19
+packages/cbom-pli/src/cbom_pli/__init__.py
+  s_7dcdc14ff790cf::t_46f4b9aec2d49e 1-5
+pyproject.toml
+  s_7dcdc14ff790cf::t_c35230da557d57 26-28,56-58,106-108,129-131,139-141
+packages/cbom-cobol/src/cbom_cobol/__init__.py
+  s_7dcdc14ff790cf::t_7efef6d5cb23a1 1-5
+packages/cbom-cobol/tests/test_cobol.py
+  s_7dcdc14ff790cf::t_6ceb8c0a43ad96 16
+  s_7dcdc14ff790cf::t_89e19e518a51f2 1-15,17-37,39-100
+  s_7dcdc14ff790cf::t_be9e481e0980f7 38
+packages/cbom-cobol/src/cbom_cobol/scanner.py
+  s_7dcdc14ff790cf::t_62a1e9669992fc 1-133,135,137-244,246-273,275-287,291-388
+  s_7dcdc14ff790cf::t_cc7e49a1de3a49 134,136,245,274,288-290
+uv.lock
+  s_7dcdc14ff790cf::t_a91fef5b6a8ed4 11,14-15,113-123,182-203,209,212-213,234,237-238
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c495c620a7139345dc155c6b0856fb5326119f9b",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
