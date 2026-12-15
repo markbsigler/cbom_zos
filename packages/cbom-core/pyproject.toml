@@ -1,0 +1,19 @@
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "cbom-core"
+version = "0.1.0"
+description = "Core CycloneDX 1.6 CBOM engine, z/OS crypto catalog, policy, reporters, and plugin SDK for cbom-zos"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+validate = [
+    "jsonschema>=4.23",
+]
+
+[project.scripts]
+cbom-zos = "cbom_core.cli:main"
