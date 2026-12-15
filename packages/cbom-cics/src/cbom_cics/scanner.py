@@ -257,20 +257,35 @@ def _scan_sit_and_ciphers_xml(
     return findings
 
 
+_XML_COMMENT_RE: Final[re.Pattern[str]] = re.compile(r"<!--.*?-->", re.DOTALL)
+
+
+def _strip_cics_comments(text: str) -> str:
+    """Strip XML comments and column-1 `*` lines while preserving line numbers."""
+    without_xml = _XML_COMMENT_RE.sub(
+        lambda m: "\n" * m.group(0).count("\n"),
+        text,
+    )
+    return "\n".join(
+        "" if ln.startswith("*") else ln for ln in without_xml.splitlines()
+    )
+
+
 def scan_cics_source(
     text: str,
     *,
     file_path: str = "<memory>",
 ) -> list[CryptoFinding]:
     """Scan standalone CICS CSD, SIT, or ciphers.xml configuration."""
+    cleaned = _strip_cics_comments(text)
     unit_name = Path(file_path).stem.upper()
     unit_type = "cics-config"
     findings = _scan_csd_defines(
-        text, file_path=file_path, unit_name=unit_name, unit_type=unit_type
+        cleaned, file_path=file_path, unit_name=unit_name, unit_type=unit_type
     )
     findings.extend(
         _scan_sit_and_ciphers_xml(
-            text, file_path=file_path, unit_name=unit_name, unit_type=unit_type
+            cleaned, file_path=file_path, unit_name=unit_name, unit_type=unit_type
         )
     )
     return findings

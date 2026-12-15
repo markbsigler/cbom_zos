@@ -69,3 +69,18 @@ def test_ims_embedded_exec_dli_from_cobol(tmp_path: Path) -> None:
     res = cobol.scan_file(ScanContext(file_path=p, text=_COBOL_WITH_DLI, registry=reg))
     names = {f.name for f in res.findings}
     assert "IMS-DLI-Protected-Segment (EMPKEYSG)" in names
+
+
+def test_ims_dual_port_reports_plaintext_and_ignores_star_comments() -> None:
+    from cbom_ims.scanner import scan_ims_source  # noqa: PLC0415
+
+    src = """* Legacy TLS setting commented out:
+*GSK_PROTOCOL_TLSV1=ON
+HWS=(ID=PAYHWS2)
+TCPIP=(HOSTNAME=TCPIP,PORT=(9999),SSLPORT=(8843),SSLENVAR=HWSSSL02)
+"""
+    findings = scan_ims_source(src, file_path="HWSCFG02.hwscfg")
+    names = {f.name for f in findings}
+    assert "TLS (IMS Connect SSLPORT)" in names
+    assert "IMS Connect Plaintext TCP PORT" in names
+    assert "IMS Connect TLS (GSK_PROTOCOL_TLSV1)" not in names

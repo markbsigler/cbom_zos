@@ -66,6 +66,13 @@ _SENSITIVE_SEG_RE: Final[re.Pattern[str]] = re.compile(
 )
 
 
+def _strip_ims_comments(text: str) -> str:
+    """Blank column-1 `*` and `#` comment lines while preserving line numbers."""
+    return "\n".join(
+        "" if ln.startswith(("*", "#")) else ln for ln in text.splitlines()
+    )
+
+
 def _scan_ims_hwscfg(
     text: str,
     *,
@@ -75,7 +82,6 @@ def _scan_ims_hwscfg(
 ) -> list[CryptoFinding]:
     """Scan IMS Connect HWSCFG and SSLENVAR TLS settings."""
     findings: list[CryptoFinding] = []
-    has_sslport = bool(_SSLPORT_RE.search(text))
 
     for m in _SSLPORT_RE.finditer(text):
         line_no = text.count("\n", 0, m.start()) + 1
@@ -98,27 +104,26 @@ def _scan_ims_hwscfg(
             )
         )
 
-    if not has_sslport:
-        for m in _PLAIN_PORT_RE.finditer(text):
-            line_no = text.count("\n", 0, m.start()) + 1
-            findings.append(
-                CryptoFinding(
-                    asset_type=AssetType.PROTOCOL,
-                    name="IMS Connect Plaintext TCP PORT",
-                    unit_name=unit_name,
-                    unit_type=unit_type,
-                    language="ims",
-                    properties=(
-                        ("cbom:zos:language", "ims"),
-                        ("cbom:zos:provider", "IMS-Connect"),
-                        ("cbom:zos:plaintext-protocol", "true"),
-                    ),
-                    file_path=file_path,
-                    line_numbers=(line_no,),
-                    symbols=("PORT",),
-                    context_snippet=m.group(0).strip(),
-                )
+    for m in _PLAIN_PORT_RE.finditer(text):
+        line_no = text.count("\n", 0, m.start()) + 1
+        findings.append(
+            CryptoFinding(
+                asset_type=AssetType.PROTOCOL,
+                name="IMS Connect Plaintext TCP PORT",
+                unit_name=unit_name,
+                unit_type=unit_type,
+                language="ims",
+                properties=(
+                    ("cbom:zos:language", "ims"),
+                    ("cbom:zos:provider", "IMS-Connect"),
+                    ("cbom:zos:plaintext-protocol", "true"),
+                ),
+                file_path=file_path,
+                line_numbers=(line_no,),
+                symbols=("PORT",),
+                context_snippet=m.group(0).strip(),
             )
+        )
 
     for m in _SSLENVAR_RE.finditer(text):
         line_no = text.count("\n", 0, m.start()) + 1
@@ -224,8 +229,9 @@ def scan_ims_source(
     file_path: str = "<memory>",
 ) -> list[CryptoFinding]:
     """Scan standalone IMS Connect HWSCFG, SSLENVAR, or DBDGEN files."""
-    hws_m = _HWS_ID_RE.search(text)
-    dbd_m = _DBD_NAME_RE.search(text)
+    cleaned = _strip_ims_comments(text)
+    hws_m = _HWS_ID_RE.search(cleaned)
+    dbd_m = _DBD_NAME_RE.search(cleaned)
     if dbd_m is not None:
         unit_name = dbd_m.group(1).upper()
         unit_type = "ims-dbd"
@@ -237,13 +243,13 @@ def scan_ims_source(
         unit_type = "ims-config"
 
     findings = _scan_ims_hwscfg(
-        text, file_path=file_path, unit_name=unit_name, unit_type=unit_type
+        cleaned, file_path=file_path, unit_name=unit_name, unit_type=unit_type
     )
 
-    for m in _EXIT_RE.finditer(text):
+    for m in _EXIT_RE.finditer(cleaned):
         exit_name = m.group(1).upper()
         if _CRYPTO_EXIT_HINT_RE.search(exit_name):
-            line_no = text.count("\n", 0, m.start()) + 1
+            line_no = cleaned.count("\n", 0, m.start()) + 1
             findings.append(
                 CryptoFinding(
                     asset_type=AssetType.ALGORITHM,
@@ -265,8 +271,8 @@ def scan_ims_source(
                 )
             )
 
-    for m in _KEYLABEL_RE.finditer(text):
-        line_no = text.count("\n", 0, m.start()) + 1
+    for m in _KEYLABEL_RE.finditer(cleaned):
+        line_no = cleaned.count("\n", 0, m.start()) + 1
         findings.append(
             build_key_label_finding(
                 m.group(1).upper(),

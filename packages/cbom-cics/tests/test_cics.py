@@ -86,3 +86,28 @@ def test_cics_embedded_exec_cics_from_cobol(tmp_path: Path) -> None:
     assert "HTTP (EXEC CICS WEB OPEN Plaintext)" in names
     assert "CICS-RACF-Auth (EXEC CICS VERIFY)" in names
     assert "CICS-Client-Certificate (EXTRACT CERTIFICATE)" in names
+
+
+def test_cics_ignores_star_and_xml_comments() -> None:
+    from cbom_cics.scanner import scan_cics_source  # noqa: PLC0415
+
+    sit_src = "*ENCRYPTION=WEAK\n*MINTLSLEVEL=TLS10\nMINTLSLEVEL=TLS13\n"
+    sit_findings = scan_cics_source(sit_src, file_path="prod.sit")
+    sit_names = {f.name for f in sit_findings}
+    assert "CICS SIT ENCRYPTION=WEAK (DES/RC4)" not in sit_names
+    assert "CICS SIT MINTLSLEVEL (TLS10)" not in sit_names
+    assert "CICS SIT MINTLSLEVEL (TLS13)" in sit_names
+
+    xml_src = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        "<ciphers>\n"
+        "  <!-- deprecated weak suite:\n"
+        "  <cipher>000A</cipher>\n"
+        "  -->\n"
+        "  <cipher>1302</cipher>\n"
+        "</ciphers>\n"
+    )
+    xml_findings = scan_cics_source(xml_src, file_path="ciphers.xml")
+    assert len(xml_findings) == 1
+    assert [s.name for s in xml_findings[0].cipher_suites] == ["TLS_AES_256_GCM_SHA384"]
+    assert xml_findings[0].line_numbers == (6,)
