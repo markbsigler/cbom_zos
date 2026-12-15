@@ -8,8 +8,11 @@ resolution-markers = [
 
 [manifest]
 members = [
+    "cbom-cobol",
     "cbom-core",
     "cbom-hlasm",
+    "cbom-pli",
+    "cbom-rexx",
     "cbom-zos",
 ]
 
@@ -108,6 +111,17 @@ wheels = [
 ]
 
 [[package]]
+name = "cbom-cobol"
+version = "0.1.0"
+source = { editable = "packages/cbom-cobol" }
+dependencies = [
+    { name = "cbom-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "cbom-core", editable = "packages/cbom-core" }]
+
+[[package]]
 name = "cbom-core"
 version = "0.1.0"
 source = { editable = "packages/cbom-core" }
@@ -166,12 +180,37 @@ dev = [
 ]
 
 [[package]]
+name = "cbom-pli"
+version = "0.1.0"
+source = { editable = "packages/cbom-pli" }
+dependencies = [
+    { name = "cbom-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "cbom-core", editable = "packages/cbom-core" }]
+
+[[package]]
+name = "cbom-rexx"
+version = "0.1.0"
+source = { editable = "packages/cbom-rexx" }
+dependencies = [
+    { name = "cbom-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "cbom-core", editable = "packages/cbom-core" }]
+
+[[package]]
 name = "cbom-zos"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "cbom-cobol" },
     { name = "cbom-core" },
     { name = "cbom-hlasm" },
+    { name = "cbom-pli" },
+    { name = "cbom-rexx" },
 ]
 
 [package.optional-dependencies]
@@ -192,8 +231,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "cbom-cobol", editable = "packages/cbom-cobol" },
     { name = "cbom-core", editable = "packages/cbom-core" },
     { name = "cbom-hlasm", editable = "packages/cbom-hlasm" },
+    { name = "cbom-pli", editable = "packages/cbom-pli" },
+    { name = "cbom-rexx", editable = "packages/cbom-rexx" },
     { name = "jsonschema", marker = "extra == 'validate'", specifier = ">=4.23" },
 ]
 provides-extras = ["validate"]

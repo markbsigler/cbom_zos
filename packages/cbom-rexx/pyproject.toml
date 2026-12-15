@@ -1,0 +1,19 @@
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "cbom-rexx"
+version = "0.1.0"
+description = "IBM z/OS TSO/E REXX and RACDCERT cryptographic scanner plugin for cbom-zos"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "cbom-core",
+]
+
+[project.entry-points."cbom_zos.scanners"]
+rexx = "cbom_rexx.scanner:RexxScannerPlugin"
+
+[project.entry-points."cbom_zos.embedded_scanners"]
+rexx_racdcert = "cbom_rexx.scanner:RexxScannerPlugin"

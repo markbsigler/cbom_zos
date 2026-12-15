@@ -1,0 +1,16 @@
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "cbom-cobol"
+version = "0.1.0"
+description = "Enterprise COBOL for z/OS cryptographic scanner plugin for cbom-zos"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "cbom-core",
+]
+
+[project.entry-points."cbom_zos.scanners"]
+cobol = "cbom_cobol.scanner:CobolScannerPlugin"
