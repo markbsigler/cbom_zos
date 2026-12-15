@@ -1,0 +1,29 @@
+packages/cbom-core/src/cbom_core/knowledge_base/__init__.py
+  s_7dcdc14ff790cf::t_9afa274640f7fa 1-67
+packages/cbom-core/src/cbom_core/knowledge_base/cpacf.py
+  s_7dcdc14ff790cf::t_ec2c216f3150ac 1-1224
+packages/cbom-core/src/cbom_core/knowledge_base/gsk.py
+  s_7dcdc14ff790cf::t_856e52e8b966fb 1-174
+packages/cbom-core/src/cbom_core/knowledge_base/icsf.py
+  s_7dcdc14ff790cf::t_a9fb755c1bf19e 1-746
+packages/cbom-core/src/cbom_core/knowledge_base/racf.py
+  s_7dcdc14ff790cf::t_45d60281b80ad4 1-50
+packages/cbom-core/src/cbom_core/knowledge_base/specs.py
+  s_7dcdc14ff790cf::t_3c5b6b7107d38d 1-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d58ece463e9df4f134cc337f1fd9f987815c966e",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
