@@ -98,3 +98,25 @@ def test_cobol_copybook_resolution(tmp_path: Path) -> None:
     )
     findings = scan_cobol_source(src, include_paths=(tmp_path,))
     assert any("DEA" in f.name or "DES" in f.name for f in findings)
+
+
+def test_cobol_structured_end_call_without_periods_detects_all_calls() -> None:
+    src = (
+        "       IDENTIFICATION DIVISION.\n"
+        "       PROGRAM-ID. STRUCT01.\n"
+        "       DATA DIVISION.\n"
+        "       WORKING-STORAGE SECTION.\n"
+        "       01  WS-CALL-RULE1 PIC X(16) VALUE 'AES     CBC     '.\n"
+        "       01  WS-RULE2      PIC X(16) VALUE 'DES     ECB     '.\n"
+        "       PROCEDURE DIVISION.\n"
+        "           IF WS-FLAG = 'Y'\n"
+        "               CALL 'CSNBSYE' USING WS-CALL-RULE1\n"
+        "               END-CALL\n"
+        "               CALL 'CSNBSYE' USING WS-RULE2\n"
+        "               END-CALL\n"
+        "           END-IF.\n"
+    )
+    findings = scan_cobol_source(src)
+    names = [f.name for f in findings]
+    assert "AES (CSNBSYE)" in names
+    assert any("DES" in n or "DEA" in n for n in names)

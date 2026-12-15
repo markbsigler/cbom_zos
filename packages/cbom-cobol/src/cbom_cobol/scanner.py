@@ -39,10 +39,19 @@ _VALUE_LIT_RE: Final[re.Pattern[str]] = re.compile(
     r"\bVALUE\s+(?:IS\s+)?(X)?['\"]([^'\"]+)['\"]",
     re.IGNORECASE,
 )
+_COBOL_STMT_STOP: Final[str] = (
+    r"\.|"
+    r"(?<![A-Z0-9_-])(?:END-CALL|END-IF|END-PERFORM|END-EVALUATE|END-READ|"
+    r"END-WRITE|ON\s+OVERFLOW|ON\s+EXCEPTION|NOT\s+ON\s+EXCEPTION|RETURNING|"
+    r"CALL|EXEC|MOVE|COMPUTE|IF|ELSE|PERFORM|EVALUATE|WHEN|SET|ADD|"
+    r"SUBTRACT|MULTIPLY|DIVIDE|DISPLAY|ACCEPT|READ|WRITE|OPEN|CLOSE|"
+    r"STOP|GOBACK|EXIT|GO\s+TO|CONTINUE|STRING|UNSTRING|INSPECT|"
+    r"INITIALIZE|SEARCH)(?![A-Z0-9_-])"
+)
 _CALL_STMT_RE: Final[re.Pattern[str]] = re.compile(
-    r"\bCALL\s+(?:['\"]([A-Z0-9_@#$-]+)['\"]|([A-Z0-9][A-Z0-9_-]*))"
-    r"(?:\s+USING\s+([^.]+))?",
-    re.IGNORECASE,
+    r"(?<![A-Z0-9_-])CALL\s+(?:['\"]([A-Z0-9_@#$-]+)['\"]|([A-Z0-9][A-Z0-9_-]*))"
+    rf"(?:\s+USING\s+(.+?)(?=(?:{_COBOL_STMT_STOP})|\Z))?",
+    re.IGNORECASE | re.DOTALL,
 )
 _FUNC_RANDOM_RE: Final[re.Pattern[str]] = re.compile(
     r"\bFUNCTION\s+RANDOM\b", re.IGNORECASE
