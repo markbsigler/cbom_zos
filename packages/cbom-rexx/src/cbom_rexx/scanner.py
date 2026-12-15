@@ -334,13 +334,14 @@ class RexxScannerPlugin:
 
     def sniff_confidence(self, path: Path, head_text: str) -> float:
         suffix = path.suffix.lower()
+        is_rexx_ext = suffix in self.supported_extensions or suffix == ""
         first_line = head_text.splitlines()[0] if head_text else ""
         if _REXX_FIRST_LINE_RE.search(first_line):
-            return 0.98
+            return 0.98 if is_rexx_ext else 0.5
         if suffix in {".rexx", ".rex"}:
             return 0.9
         if _REXX_SNIFF_RE.search(head_text):
-            return 0.8
+            return 0.8 if is_rexx_ext else 0.4
         return 0.0
 
     def scan_file(self, ctx: ScanContext) -> PluginScanResult:
