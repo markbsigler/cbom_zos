@@ -1,0 +1,61 @@
+packages/cbom-db2/pyproject.toml
+  s_7dcdc14ff790cf::t_940e616ac0ac60 1-19
+packages/cbom-db2/src/cbom_db2/__init__.py
+  s_7dcdc14ff790cf::t_33ff676207070c 1-5
+packages/cbom-jcl/tests/test_jcl.py
+  s_7dcdc14ff790cf::t_a5638a76e638d6 1-107
+packages/cbom-jcl/src/cbom_jcl/scanner.py
+  s_7dcdc14ff790cf::t_2f3b7b9ac5fd4a 14,103,115,140,157,269,331,333,337,342,374,563-567,569,590-591,594-595,597
+  s_7dcdc14ff790cf::t_7f03bb29e6134e 258-259,357,405-408,428,432-434,436,461-468,477,479-485,524,526,528-545
+  s_7dcdc14ff790cf::t_b0345161596c7d 1-13,15-102,104-114,116-139,141-156,158-257,260-268,270-330,332,334-336,338-341,343-356,358-373,375-404,409-427,429-431,435,469-476,478,486-510,518,520-523,525,527,546-562,568,570-589,592-593,596,598-617
+  s_7dcdc14ff790cf::t_1884a297198e6e 437-460,511-517,519
+packages/cbom-cics/pyproject.toml
+  s_7dcdc14ff790cf::t_62d2db77d16d1d 1-19
+packages/cbom-ims/src/cbom_ims/scanner.py
+  s_7dcdc14ff790cf::t_7cc7d08be6fc33 329-330,333-334,336
+  s_7dcdc14ff790cf::t_959c72ecf78f01 1-328,331-332,335,337-356
+packages/cbom-cics/src/cbom_cics/__init__.py
+  s_7dcdc14ff790cf::t_c6558094460c69 1-5
+packages/cbom-db2/tests/test_db2.py
+  s_7dcdc14ff790cf::t_eb56320011e1e5 1-72
+pyproject.toml
+  s_7dcdc14ff790cf::t_e674badd5ae654 29-32,63-66,117-120,144-147,158-161
+packages/cbom-jcl/pyproject.toml
+  s_7dcdc14ff790cf::t_19a612da44f47e 1-20
+packages/cbom-jcl/src/cbom_jcl/__init__.py
+  s_7dcdc14ff790cf::t_ce8d7c1235d12d 1-15
+packages/cbom-db2/src/cbom_db2/scanner.py
+  s_7dcdc14ff790cf::t_a97f65c4bcf282 1-76,78-97,99-122,124-141,143-198,200-227,229-281,284-285,288,290-309
+  s_7dcdc14ff790cf::t_237a96dbf71b6c 77
+  s_7dcdc14ff790cf::t_05d6f00113deac 98,123,142,199,228,282-283,286-287,289
+packages/cbom-cics/tests/test_cics.py
+  s_7dcdc14ff790cf::t_f56d3c3671dbfc 1-88
+packages/cbom-ims/tests/test_ims.py
+  s_7dcdc14ff790cf::t_3f6a36c72a6cdb 1-25,30-71
+  s_7dcdc14ff790cf::t_c8f011d5b785af 26-29
+packages/cbom-ims/src/cbom_ims/__init__.py
+  s_7dcdc14ff790cf::t_29aa4b6581dc23 1-5
+packages/cbom-ims/pyproject.toml
+  s_7dcdc14ff790cf::t_f4c25c65152e71 1-19
+packages/cbom-cics/src/cbom_cics/scanner.py
+  s_7dcdc14ff790cf::t_99e92e602d6da5 1-137,139-370,372-392,395-396,398,400,402,404-423
+  s_7dcdc14ff790cf::t_1c5dd60e4cf88f 138,371,393-394,397,399,401,403
+uv.lock
+  s_7dcdc14ff790cf::t_886488b81fe4b7 11,14,16-17,117-127,153-163,208-229,257,260,262-263,286,289,291-292
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e4bb3d93374ee5101dc860a1189147ca33a40c45",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
