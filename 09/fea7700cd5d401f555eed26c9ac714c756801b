@@ -1,0 +1,25 @@
+CHANGELOG.md
+  s_7dcdc14ff790cf::t_41bd4a622880bd 59
+docs/parsing-strategy.md
+  s_7dcdc14ff790cf::t_8c6eb505901189 56-65
+packages/cbom-cics/src/cbom_cics/scanner.py
+  s_7dcdc14ff790cf::t_800d2baa9c2c7a 8,17,45-46,163-236,243,314-321,358-361,370-374,377-386,520-525
+packages/cbom-cics/tests/test_cics.py
+  s_7dcdc14ff790cf::t_1b49abc7c75026 114-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "09fea7700cd5d401f555eed26c9ac714c756801b",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
