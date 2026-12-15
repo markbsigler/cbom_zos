@@ -6,7 +6,7 @@ import logging
 import os
 from collections.abc import Iterable, Iterator, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Final
@@ -339,8 +339,13 @@ def scan_paths(  # noqa: PLR0913
     exclude_patterns: Sequence[str] = (),
     jobs: int = 1,
     config: PolicyConfig | None = None,
+    source_root: Path | None = None,
 ) -> ScanReport:
-    """Scan one or more files/directories across all active z/OS scanner plugins."""
+    """Scan one or more files/directories across all active z/OS scanner plugins.
+
+    Reported file paths are relative to *source_root* (default: the working
+    directory) when they lie beneath it, so reports and baselines are portable.
+    """
     active_registry = registry if registry is not None else PluginRegistry.discover()
     allowed = tuple(scanners) if scanners else None
     overrides = config.scan.overrides if config is not None else ()
@@ -386,7 +391,33 @@ def scan_paths(  # noqa: PLR0913
             )
             for item in work_items
         ]
-    return _aggregate(results)
+    return _relativize(_aggregate(results), source_root or Path())
+
+
+def _relativize(report: ScanReport, root: Path) -> ScanReport:
+    base = Path(os.path.abspath(root))  # noqa: PTH100
+    cache: dict[str, str] = {}
+
+    def portable(file_path: str) -> str:
+        if not file_path or file_path == "<memory>":
+            return file_path
+        if file_path not in cache:
+            try:
+                rel = Path(os.path.abspath(file_path)).relative_to(base)  # noqa: PTH100
+                cache[file_path] = rel.as_posix()
+            except ValueError:
+                cache[file_path] = file_path
+        return cache[file_path]
+
+    return replace(
+        report,
+        findings=tuple(
+            replace(f, file_path=portable(f.file_path)) for f in report.findings
+        ),
+        diagnostics=tuple(
+            replace(d, file_path=portable(d.file_path)) for d in report.diagnostics
+        ),
+    )
 
 
 def _norm_path(file_path: str) -> str:

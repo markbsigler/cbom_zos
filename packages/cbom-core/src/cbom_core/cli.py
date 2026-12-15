@@ -155,6 +155,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="Source layout hint (default: auto)",
     )
     parser.add_argument(
+        "--source-root",
+        type=Path,
+        default=None,
+        help=(
+            "Report file paths relative to this directory (default: the current "
+            "directory) so CBOMs and baselines compare across checkouts"
+        ),
+    )
+    parser.add_argument(
         "--config",
         type=Path,
         default=None,
@@ -467,6 +476,7 @@ def _scan(
         exclude_patterns=[*settings.exclude, *args.excludes],
         jobs=args.jobs or settings.jobs or 1,
         config=config,
+        source_root=args.source_root,
     )
     if not report.files_scanned and not report.errors:
         msg = "No files scanned; check targets, scanners, extensions and exclusions"

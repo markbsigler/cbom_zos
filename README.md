@@ -190,6 +190,11 @@ with zero findings is a valid scan; zero files scanned is not.
 
 ### Baseline Regression Gating
 
+File paths in reports are relative to `--source-root` (default: the current
+directory), so absolute checkout locations never leak into CBOMs and the same
+sources compare equal from any workspace. Pass `--source-root <app dir>` when
+the baseline and PR jobs scan from different directories.
+
 Compare the same application scope on both revisions. Capture the approved
 baseline once on the base revision, then supply it as a read-only artifact to
 the PR or release job. Do not regenerate it from the revision being evaluated.

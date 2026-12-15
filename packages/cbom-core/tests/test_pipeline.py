@@ -740,3 +740,31 @@ def test_scanner_crash_is_a_scan_error_not_a_traceback(
     err = capsys.readouterr().err
     assert "scanner failed (RuntimeError: kaboom)" in err
     assert "Traceback" not in err
+
+
+def test_source_root_makes_cbom_paths_portable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = tmp_path / "checkout" / "app"
+    app.mkdir(parents=True)
+    (app / "weak.asm").write_text(_WEAK_HLASM, encoding="utf-8")
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    outputs: list[Path] = []
+    for cwd, target in ((app, "."), (elsewhere, str(app))):
+        monkeypatch.chdir(cwd)
+        out = tmp_path / f"out-{len(outputs)}"
+        args = [target, "--source-root", str(app), "--deterministic"]
+        assert main([*args, "--output-dir", str(out), "--emit", "cyclonedx,sarif"]) == 0
+        outputs.append(out)
+
+    assert (outputs[0] / "cbom.json").read_bytes() == (
+        outputs[1] / "cbom.json"
+    ).read_bytes()
+    sarif = json.loads((outputs[1] / "cbom.sarif.json").read_text(encoding="utf-8"))
+    uris = {
+        loc["physicalLocation"]["artifactLocation"]["uri"]
+        for result in sarif["runs"][0]["results"]
+        for loc in result["locations"]
+    }
+    assert uris == {"weak.asm"}
