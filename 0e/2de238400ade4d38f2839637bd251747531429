@@ -1,0 +1,21 @@
+Makefile
+  s_7dcdc14ff790cf::t_2e49f543084774 13-15,17,89-92
+README.md
+  s_7dcdc14ff790cf::t_f489b4425b159d 129,132-133,135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0e2de238400ade4d38f2839637bd251747531429",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
