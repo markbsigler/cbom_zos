@@ -15,14 +15,13 @@ from cbom_core.models import (
     ExecutionEnvironment,
 )
 from cbom_core.plugins import PluginScanResult, ScanContext
+from cbom_core.textmask import mask_literals, strip_comments
 from cbom_core.textpos import newlines_before
 from cbom_core.zos_catalog_helpers import (
     build_hardcoded_material_finding,
     build_key_label_finding,
 )
 
-_SQL_LINE_COMMENT_RE: Final[re.Pattern[str]] = re.compile(r"--[^\n]*")
-_SQL_BLOCK_COMMENT_RE: Final[re.Pattern[str]] = re.compile(r"/\*.*?\*/", re.DOTALL)
 _DB2_SNIFF_RE: Final[re.Pattern[str]] = re.compile(
     r"\b(?:CREATE\s+(?:STOGROUP|TABLESPACE|TABLE)|ENCRYPT_(?:TDES|AES|DATAKEY)|"
     r"DECRYPT_(?:CHAR|BIN|DB|BIT)|SET\s+ENCRYPTION\s+PASSWORD|KEY\s+LABEL)\b",
@@ -36,9 +35,8 @@ _ENCRYPT_FUNC_RE: Final[re.Pattern[str]] = re.compile(
 _HASH_NAMED_RE: Final[re.Pattern[str]] = re.compile(
     r"\b(HASH_MD5|HASH_SHA1|HASH_SHA256|HASH_SHA512)\s*\(", re.IGNORECASE
 )
-_HASH_NUM_RE: Final[re.Pattern[str]] = re.compile(
-    r"\bHASH\s*\([^,()]+,\s*([0-3])\s*\)", re.IGNORECASE
-)
+_HASH_CALL_RE: Final[re.Pattern[str]] = re.compile(r"\bHASH\s*\(", re.IGNORECASE)
+_HASH_ALGORITHM_ARG_RE: Final[re.Pattern[str]] = re.compile(r"\s*([0-3])\s*")
 _KEY_LABEL_RE: Final[re.Pattern[str]] = re.compile(
     r"\bKEY\s+LABEL\s+['\"]?([A-Z0-9@#$._-]+)['\"]?", re.IGNORECASE
 )
@@ -59,12 +57,30 @@ _HASH_SPECS: Final[dict[str, _HashEntry]] = {
 }
 
 
-def _strip_sql_comments(text: str) -> str:
-    no_block = _SQL_BLOCK_COMMENT_RE.sub(
-        lambda m: "\n" * m.group(0).count("\n"),
-        text,
-    )
-    return _SQL_LINE_COMMENT_RE.sub("", no_block)
+def _hash_algorithm_arg(masked: str, open_paren: int) -> str | None:
+    """Return the numeric algorithm of ``HASH(expr, n)`` or ``None``.
+
+    ``masked`` has literals blanked, so only real parentheses and commas count.
+    The first argument may be any expression, including nested calls.
+    """
+    depth = 0
+    comma = -1
+    for pos in range(open_paren, len(masked)):
+        char = masked[pos]
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                if comma < 0:
+                    return None
+                arg = _HASH_ALGORITHM_ARG_RE.fullmatch(masked, comma + 1, pos)
+                return arg.group(1) if arg else None
+        elif char == "," and depth == 1:
+            if comma >= 0:
+                return None
+            comma = pos
+    return None
 
 
 def _line_snippet(text: str, pos: int) -> str:
@@ -165,12 +181,13 @@ def scan_db2_sql(
     unit_type: str | None = None,
 ) -> list[CryptoFinding]:
     """Scan IBM Db2 for z/OS SQL/DDL or embedded EXEC SQL text."""
-    cleaned = _strip_sql_comments(text)
+    cleaned = strip_comments(text, block=True, line_marker="--")
+    masked = mask_literals(cleaned)
     resolved_unit = unit_name or Path(file_path).stem.upper()
     resolved_type = unit_type or "db2-ddl"
     findings: list[CryptoFinding] = []
 
-    for m in _ENCRYPT_FUNC_RE.finditer(cleaned):
+    for m in _ENCRYPT_FUNC_RE.finditer(masked):
         line_no = start_line + newlines_before(cleaned, m.start())
         findings.append(
             _build_encrypt_finding(
@@ -183,7 +200,7 @@ def scan_db2_sql(
             )
         )
 
-    for m in _HASH_NAMED_RE.finditer(cleaned):
+    for m in _HASH_NAMED_RE.finditer(masked):
         key = m.group(1).upper()
         alg, param, csec, qsec, oid = _HASH_SPECS[key]
         line_no = start_line + newlines_before(cleaned, m.start())
@@ -213,8 +230,11 @@ def scan_db2_sql(
             )
         )
 
-    for m in _HASH_NUM_RE.finditer(cleaned):
-        alg, param, csec, qsec, oid = _HASH_SPECS[m.group(1)]
+    for m in _HASH_CALL_RE.finditer(masked):
+        algorithm = _hash_algorithm_arg(masked, m.end() - 1)
+        if algorithm is None:
+            continue
+        alg, param, csec, qsec, oid = _HASH_SPECS[algorithm]
         line_no = start_line + newlines_before(cleaned, m.start())
         findings.append(
             CryptoFinding(

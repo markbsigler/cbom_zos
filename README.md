@@ -42,6 +42,8 @@ cbom-zos/
     └── cbom-ims/                    # IMS Connect HWSCFG (SSLPORT/GSK), DBDGEN exits/KEYLABEL, EXEC DLI
 ```
 
+See [docs/parsing-strategy.md](docs/parsing-strategy.md) for where ANTLR4 is used and why most scanners stay in Python.
+
 ### Cross-Plugin Embedded Block Delegation
 
 Mainframe source files frequently embed subsystem statements inside host languages. `cbom-zos` handles this cleanly with a two-tier plugin architecture:

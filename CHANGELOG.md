@@ -48,3 +48,7 @@ explicitly.
   and `parse_errors` instead of being discarded.
 - A malformed *labeled* HLASM statement now produces a parse diagnostic instead
   of being silently accepted.
+- Db2 scanning is string-literal aware: `--` or `/*` inside a literal no longer
+  hides later calls, call text inside literals or quoted identifiers is ignored,
+  and `HASH(expr, n)` now matches nested-call first arguments. See
+  `docs/parsing-strategy.md` for the measured ANTLR4 comparison.

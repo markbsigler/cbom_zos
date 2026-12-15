@@ -75,10 +75,6 @@ def test_db2_embedded_exec_sql_delegated_from_cobol(tmp_path: Path) -> None:
     assert tdes.unit_type == "cobol-program"
 
 
-def _gap(reason: str) -> pytest.MarkDecorator:
-    return pytest.mark.xfail(strict=True, reason=reason)
-
-
 @pytest.mark.parametrize(
     ("sql", "expected"),
     [
@@ -89,22 +85,39 @@ def _gap(reason: str) -> pytest.MarkDecorator:
             "SELECT HASH(UPPER(NAME), 2) FROM T;",
             ["SHA-256 (Db2 HASH)"],
             id="nested-call",
-            marks=_gap("HASH(...) with a nested call is not matched"),
         ),
         pytest.param(
             "SELECT '--', HASH(NAME, 2) FROM T;",
             ["SHA-256 (Db2 HASH)"],
             id="dashes-in-literal",
-            marks=_gap("line-comment stripping ignores string literals"),
         ),
         pytest.param(
             "SELECT 'HASH(NAME, 2)' FROM T;",
             [],
             id="call-text-in-literal",
-            marks=_gap("call text inside a string literal is matched"),
         ),
         pytest.param("-- HASH(NAME, 2)\nSELECT 1 FROM T;", [], id="line-comment"),
         pytest.param("/* HASH(NAME, 2) */ SELECT 1;", [], id="block-comment"),
+        pytest.param(
+            "SELECT HASH(CONCAT(A, B), 1), HASH(\n  C,\n  3) FROM T;",
+            ["SHA-1 (Db2 HASH)", "SHA-512 (Db2 HASH)"],
+            id="nested-commas-and-multiline",
+        ),
+        pytest.param(
+            "SELECT 'it''s HASH(N, 2)', HASH(M, 3) FROM T;",
+            ["SHA-512 (Db2 HASH)"],
+            id="doubled-quote-literal",
+        ),
+        pytest.param(
+            "SELECT HASH(X, 4), HASH(X), HASH(X, N), MYHASH(X, 2) FROM T;",
+            [],
+            id="non-matching-calls",
+        ),
+        pytest.param(
+            "SELECT HASH(NAME, 2\nSELECT HASH(B, 1) FROM T;",
+            ["SHA-1 (Db2 HASH)"],
+            id="unclosed-call-then-valid",
+        ),
     ],
 )
 def test_db2_hash_detection_baseline(sql: str, expected: list[str]) -> None:
