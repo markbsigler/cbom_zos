@@ -69,7 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--encoding",
         default="utf-8",
-        help="Source file text encoding (default: utf-8; e.g. cp037, cp1047)",
+        help="Source file text encoding (default: utf-8; e.g. cp037, cp500, cp1140)",
     )
     parser.add_argument(
         "--format",

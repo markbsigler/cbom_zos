@@ -20,8 +20,39 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v5
 
-      - name: Set up workspace & generate HLASM parser
-        run: make setup
+      - name: Build distributions from a clean checkout
+        run: make build
+
+      - name: Smoke-test installed wheels outside the workspace
+        shell: bash
+        run: |
+          env_dir="$RUNNER_TEMP/cbom-wheels"
+          uv venv "$env_dir"
+          uv pip install --python "$env_dir/bin/python" dist/*.whl 'cbom-zos[validate]'
+          cd "$RUNNER_TEMP"
+          "$env_dir/bin/cbom-zos" --list-scanners > scanners.txt
+          "$env_dir/bin/cbom-zos" "$GITHUB_WORKSPACE/samples/payroll-zos" \
+            --config "$GITHUB_WORKSPACE/samples/payroll-zos/cbom-zos.toml" \
+            --validate --fail-on none -o payroll.cbom.json
+          "$env_dir/bin/python" -I - <<'PY'
+          import json
+          from importlib.metadata import distribution
+          from pathlib import Path
+
+          core = distribution("cbom-core")
+          notice = next(f for f in core.files if f.name == "THIRD-PARTY-LICENSES.md")
+          assert "Apache License" in notice.read_text()
+          expected = set("attls cics cobol db2 hlasm ims jcl pli rexx".split())
+          listed = Path("scanners.txt").read_text().splitlines()
+          assert {line.split()[0] for line in listed} == expected, listed
+          cbom = json.loads(Path("payroll.cbom.json").read_text())
+          counts = {p["name"]: p["value"] for p in cbom["metadata"]["properties"]}
+          for name in expected:
+              assert int(counts[f"cbom:zos:scanner:{name}:files"]) > 0, name
+          PY
+
+      - name: Install workspace packages and development dependencies
+        run: make sync
 
       - name: Lint, typecheck, and test
         run: make check

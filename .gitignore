@@ -16,4 +16,5 @@ packages/cbom-hlasm/src/cbom_hlasm/generated/*
 !packages/cbom-hlasm/src/cbom_hlasm/generated/__init__.py
 *.cbom.json
 !samples/outputs/*.cbom.json
+!samples/payroll-zos/db2/payroll.sql
 !packages/cbom-hlasm/samples/paycrypt.cbom.json

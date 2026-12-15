@@ -11,7 +11,7 @@
 | Medium (unresolved / review required) | 3 |
 | Low (baseline compliant) | 41 |
 | Suppressed (policy) | 1 |
-| Quantum-safe findings | 14 |
+| Quantum-safe findings | 11 |
 | Parse diagnostics | 0 |
 
 ## Findings by Language / Subsystem
@@ -35,8 +35,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | LOW | review-required | attls | RACF-Keyring:PAYSRV/PAYRING | PayrollInboundTLS | `samples/payroll-zos/attls/payroll.attls:15` | ZOS-CRYPTO-007 |
 | CRITICAL | broken | attls | AT-TLS (TLSv1) | PayrollInboundTLS | `samples/payroll-zos/attls/payroll.attls:19` | ZOS-CRYPTO-004 |
-| LOW | quantum-safe | attls | AT-TLS (TLSv1.2) | PayrollInboundTLS | `samples/payroll-zos/attls/payroll.attls:20` | ZOS-CRYPTO-007 |
-| LOW | quantum-safe | attls | AT-TLS (TLSv1.3) | PayrollInboundTLS | `samples/payroll-zos/attls/payroll.attls:21` | ZOS-CRYPTO-007 |
+| LOW | review-required | attls | AT-TLS (TLSv1.2) | PayrollInboundTLS | `samples/payroll-zos/attls/payroll.attls:20` | ZOS-CRYPTO-007 |
+| LOW | review-required | attls | AT-TLS (TLSv1.3) | PayrollInboundTLS | `samples/payroll-zos/attls/payroll.attls:21` | ZOS-CRYPTO-007 |
 | CRITICAL | broken | attls | AT-TLS Cipher Suites | PayrollInboundTLS | `samples/payroll-zos/attls/payroll.attls:25` | ZOS-CRYPTO-001 |
 | CRITICAL | broken | cics | CICS ciphers.xml (ciphers.xml) | CIPHERS | `samples/payroll-zos/cics/ciphers.xml:3` | ZOS-CRYPTO-001 |
 | LOW | review-required | cics | TLS (CICS TCPIPSERVICE PAYHTTPS) | PAYHTTPS | `samples/payroll-zos/cics/payroll.csd:1` | ZOS-CRYPTO-007 |
@@ -45,7 +45,7 @@
 | LOW | review-required | cics | TLS (CICS URIMAP BANKAPI) | BANKAPI | `samples/payroll-zos/cics/payroll.csd:6` | ZOS-CRYPTO-007 |
 | LOW | review-required | cics | RACF-Keyring:PAYSRV/CICS.PAYRING | PAYROLL | `samples/payroll-zos/cics/payroll.sit:1` | ZOS-CRYPTO-007 |
 | CRITICAL | broken | cics | CICS SIT MINTLSLEVEL (TLS10) | PAYROLL | `samples/payroll-zos/cics/payroll.sit:2` | ZOS-CRYPTO-004 |
-| LOW | quantum-safe | cics | CICS SIT MAXTLSLEVEL (TLS13) | PAYROLL | `samples/payroll-zos/cics/payroll.sit:3` | ZOS-CRYPTO-007 |
+| LOW | review-required | cics | CICS SIT MAXTLSLEVEL (TLS13) | PAYROLL | `samples/payroll-zos/cics/payroll.sit:3` | ZOS-CRYPTO-007 |
 | LOW | review-required | cobol | CKDS-KeyLabel:PAYROLL.COBOL.AES256.KEY | PAYCOB01 | `samples/payroll-zos/cobol/PAYCOB01.cbl:6` | ZOS-CRYPTO-007 |
 | LOW | quantum-safe | cobol | AES (CSNBSYE) | PAYCOB01 | `samples/payroll-zos/cobol/PAYCOB01.cbl:12` | ZOS-CRYPTO-007 |
 | LOW | review-required | cobol | System-SSL (GSK_ENVIRONMENT_OPEN) | PAYCOB01 | `samples/payroll-zos/cobol/PAYCOB01.cbl:13` | ZOS-CRYPTO-007 |

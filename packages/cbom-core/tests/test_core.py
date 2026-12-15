@@ -108,6 +108,26 @@ class _DummyHostScanner:
         return PluginScanResult(findings=tuple(findings))
 
 
+@pytest.mark.parametrize("version", ["1.2", "1.3"])
+def test_tls_version_is_not_quantum_readiness_evidence(version: str) -> None:
+    tls = CryptoFinding(
+        asset_type=AssetType.PROTOCOL, name="TLS", protocol_version=version
+    )
+    approved, pqc = evaluate_findings(
+        [
+            tls,
+            CryptoFinding(
+                asset_type=AssetType.ALGORITHM,
+                name="ML-KEM-768",
+                nist_quantum_security_level=3,
+            ),
+        ]
+    )
+    assert approved.risk is RiskLevel.LOW
+    assert approved.quantum_status == "review-required"
+    assert pqc.quantum_status == "quantum-safe"
+
+
 def test_rule_id_legacy_hlasm_alias_and_config_parsing() -> None:
     assert PolicyRuleId("HLASM-CRYPTO-001") is PolicyRuleId.WEAK_ALGORITHM
     assert PolicyRuleId("ZOS-CRYPTO-006") is PolicyRuleId.UNRESOLVED_SITE

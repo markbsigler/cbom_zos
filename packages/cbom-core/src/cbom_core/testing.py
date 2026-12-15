@@ -7,7 +7,6 @@ from collections.abc import Sequence
 from .cbom_builder import CycloneDXCBOMDict
 from .config import PolicyConfig
 from .policy import (
-    RISK_RANK,
     PolicyAssessment,
     RiskLevel,
     find_expired_suppressions,
@@ -21,12 +20,7 @@ def assert_no_findings_at_or_above(
     threshold: RiskLevel = RiskLevel.CRITICAL,
 ) -> None:
     """Assert that no active (non-suppressed) finding meets or exceeds *threshold*."""
-    min_rank = RISK_RANK[threshold]
-    violations = [
-        item
-        for item in assessments
-        if not item.suppressed and RISK_RANK[item.risk] >= min_rank
-    ]
+    violations = [item for item in assessments if item.violates(threshold)]
     if violations:
         summary = "\n".join(
             f"  - [{v.risk.value.upper()}] {v.rule_id.value} {v.finding.name} "

@@ -272,6 +272,13 @@ def scan_paths(  # noqa: PLR0913
     """Scan one or more files/directories across all active z/OS scanner plugins."""
     active_registry = registry if registry is not None else PluginRegistry.discover()
     allowed = tuple(scanners) if scanners else None
+    overrides = config.scan.overrides if config is not None else ()
+    requested = set(allowed or ())
+    requested.update(rule.scanner for rule in overrides if rule.scanner is not None)
+    unknown = requested.difference(active_registry.scanner_names)
+    if unknown:
+        msg = f"Unknown scanner(s): {', '.join(sorted(unknown))}. See --list-scanners."
+        raise ValueError(msg)
     extensions = active_registry.all_extensions(allowed)
     files = list(
         iter_candidate_files(
@@ -279,7 +286,7 @@ def scan_paths(  # noqa: PLR0913
             extensions=extensions,
             include_extensionless=include_extensionless,
             exclude_patterns=exclude_patterns,
-            overrides=config.scan.overrides if config is not None else (),
+            overrides=overrides,
         )
     )
     inc_tuple = tuple(include_paths)

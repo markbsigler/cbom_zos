@@ -50,7 +50,8 @@ test-fast: ## Run pytest without coverage for fast local iteration
 cov-html: ## Generate HTML coverage report in htmlcov/
 	uv run pytest --cov --cov-report=html $(PYTEST_ARGS)
 
-check: lint typecheck test ## Run lint, typecheck, and test suite with coverage gate
+check: lint typecheck test ## Run lint, typecheck, tests, coverage gate and README examples
+	uv run python -m doctest README.md
 
 sample: ## Run the PAYROLL-ZOS showcase and emit validated outputs to samples/outputs/
 	uv run cbom-zos samples/payroll-zos \
@@ -66,7 +67,7 @@ sample: ## Run the PAYROLL-ZOS showcase and emit validated outputs to samples/ou
 
 ci: check sample ## Run the full CI verification pipeline locally (check + sample)
 
-build: ## Build source distributions and wheels for all workspace packages
+build: generate ## Generate the parser and build all workspace sdists and wheels
 	uv build --all-packages
 
 docker: ## Build the multi-stage runtime Docker image

@@ -6,30 +6,31 @@ import argparse
 import json
 import logging
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Final, cast
 
 from .cbom_builder import CycloneDXCBOMDict, build_cyclonedx_cbom
-from .config import PolicyConfig, SuppressionRule, load_policy_config
+from .config import PolicyConfig, ScanSettings, load_policy_config
 from .orchestrator import ScanReport, scan_paths
 from .plugins import PluginRegistry
 from .policy import (
+    GateResult,
     PolicyAssessment,
     RiskLevel,
     evaluate_findings,
-    exceeds_threshold,
     find_expired_suppressions,
 )
 from .reporters import (
+    CBOMDiffDict,
     build_diff_markdown_report,
-    build_junit_xml_report,
     build_markdown_report,
     build_sarif_report,
     detect_cbom_regressions,
     diff_cyclonedx_cboms,
     merge_cyclonedx_cboms,
+    render_junit_xml,
 )
 from .validation import validate_cyclonedx_cbom
 
@@ -39,7 +40,12 @@ EXIT_CLI_ERROR: Final = 2
 EXIT_SCHEMA_ERROR: Final = 3
 EXIT_GOVERNANCE_FAILURE: Final = 4
 
-_VALID_EMIT_FORMATS: Final = frozenset({"cyclonedx", "sarif", "markdown", "junit"})
+_REPORT_FILES: Final = {
+    "cyclonedx": "cbom.json",
+    "sarif": "cbom.sarif.json",
+    "markdown": "cbom-report.md",
+    "junit": "cbom-junit.xml",
+}
 
 
 def _tool_version() -> str:
@@ -98,9 +104,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--output-format",
-        choices=("cyclonedx", "sarif", "markdown", "junit"),
-        default="cyclonedx",
-        help="Single-output format: cyclonedx (default), sarif, markdown, or junit",
+        choices=tuple(_REPORT_FILES),
+        help="Single output (default: CycloneDX, or JSON diff with a baseline)",
     )
     parser.add_argument(
         "--output-dir",
@@ -203,7 +208,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--fail-on-regression",
         action="store_true",
-        help="Exit with code 4 if --diff detects newly added risky assets",
+        help="Require --diff or [app].baseline_cbom and exit 4 on regressions",
     )
     parser.add_argument(
         "--fail-on-expired-suppressions",
@@ -249,11 +254,13 @@ def _write_output(rendered: str, output_path: Path | None) -> None:
         print(rendered)
 
 
-def _load_cbom_json(target: Path) -> CycloneDXCBOMDict:
+def _load_cbom_json(target: Path, *, baseline: bool = False) -> CycloneDXCBOMDict:
     parsed = json.loads(target.read_text(encoding="utf-8"))
     if not isinstance(parsed, dict):
         msg = f"Expected JSON object in {target}"
         raise TypeError(msg)
+    if baseline:
+        _check_baseline(parsed, target)
     return cast("CycloneDXCBOMDict", parsed)
 
 
@@ -279,7 +286,7 @@ def _resolve_targets(
             line = raw.strip()
             if line and not line.startswith("#"):
                 targets.append(Path(line))
-    if not targets and config is not None and config.scan.targets:
+    if not targets and args.file_list is None and config and config.scan.targets:
         base = config_dir if config_dir is not None else Path()
         for raw_t in config.scan.targets:
             p = Path(raw_t)
@@ -287,31 +294,74 @@ def _resolve_targets(
     return targets
 
 
-def _resolve_baseline_path(
-    args: argparse.Namespace, config: PolicyConfig | None, config_dir: Path | None
-) -> Path | None:
-    if args.diff_baseline is not None:
-        return cast("Path", args.diff_baseline)
-    if config is not None and config.app.baseline_cbom:
-        p = Path(config.app.baseline_cbom)
-        if p.is_absolute() or config_dir is None:
-            return p
-        return config_dir / p
-    return None
+def _output_paths(
+    args: argparse.Namespace, baseline: Path | None
+) -> dict[str, Path | None]:
+    formats = _parse_emit_formats(args.emit)
+    if args.output_dir is None:
+        fmt = args.output_format
+        if baseline is not None and fmt in (None, "markdown"):
+            fmt = "diff-markdown" if fmt == "markdown" else "diff-json"
+        return {fmt or "cyclonedx": args.output}
+
+    directory: Path = args.output_dir
+    paths: dict[str, Path | None] = {
+        fmt: directory / _REPORT_FILES[fmt] for fmt in formats
+    }
+    if baseline is not None:
+        paths["diff-json"] = directory / "cbom-diff.json"
+        paths["diff-markdown"] = directory / "cbom-diff.md"
+    return paths
 
 
-def _run_merge_mode(args: argparse.Namespace) -> int:
+def _protect_baseline(path: Path, outputs: Iterable[Path | None]) -> None:
+    resolved = path.resolve()
+    for output in outputs:
+        if output is not None and (
+            output.resolve() == resolved
+            or (path.exists() and output.exists() and output.samefile(path))
+        ):
+            msg = f"Output {output} would overwrite the baseline {path}"
+            raise ValueError(msg)
+
+
+def _check_baseline(baseline: dict[str, object], path: Path) -> None:
+    if baseline.get("bomFormat") != "CycloneDX" or baseline.get("specVersion") != "1.6":
+        msg = f"Expected a CycloneDX 1.6 baseline in {path}"
+        raise ValueError(msg)
+    components = baseline.get("components")
+    if not isinstance(components, list):
+        msg = f"Expected a components array in baseline {path}"
+        raise TypeError(msg)
+    for index, component in enumerate(components):
+        if not _valid_baseline_component(component):
+            msg = f"Invalid components[{index}] in baseline {path}"
+            raise ValueError(msg)
+
+
+def _valid_baseline_component(component: object) -> bool:
+    if not isinstance(component, dict) or not isinstance(component.get("name"), str):
+        return False
+    kind = component.get("type")
+    if kind != "cryptographic-asset":
+        return isinstance(kind, str)
+    props = component.get("cryptoProperties")
+    return isinstance(props, dict) and isinstance(props.get("assetType"), str)
+
+
+def _run_merge_mode(args: argparse.Namespace, configured: Path | None) -> int:
+    if args.diff_baseline is not None or args.fail_on_regression:
+        print("cbom-zos: error: --merge cannot compare baselines", file=sys.stderr)
+        return EXIT_CLI_ERROR
     if not args.targets:
         print(
             "cbom-zos: error: --merge requires input CBOM JSON files",
             file=sys.stderr,
         )
         return EXIT_CLI_ERROR
-    try:
-        loaded = [_load_cbom_json(target) for target in args.targets]
-    except (OSError, ValueError, TypeError) as exc:
-        print(f"cbom-zos: error: {exc}", file=sys.stderr)
-        return EXIT_CLI_ERROR
+    if configured is not None:
+        _protect_baseline(configured, [args.output])
+    loaded = [_load_cbom_json(target) for target in args.targets]
 
     merged = merge_cyclonedx_cboms(
         loaded,
@@ -328,33 +378,29 @@ def _run_merge_mode(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
-def _emit_multi_artifacts(  # noqa: PLR0913
-    out_dir: Path,
-    formats: Sequence[str],
+def _write_reports(  # noqa: PLR0913
+    outputs: dict[str, Path | None],
     *,
     cbom: CycloneDXCBOMDict,
     report: ScanReport,
     assessments: Sequence[PolicyAssessment],
     app_name: str,
     include_low: bool,
-    fail_on: RiskLevel,
-    expired: Sequence[SuppressionRule],
-    schema_errors: Sequence[str],
+    gate: GateResult,
+    diff: CBOMDiffDict | None,
     baseline_path: Path | None,
-) -> list[str]:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    tool_ver = _tool_version()
-    if "cyclonedx" in formats:
-        _write_output(json.dumps(cbom, indent=2), out_dir / "cbom.json")
-    if "sarif" in formats:
+) -> None:
+    if "cyclonedx" in outputs:
+        _write_output(json.dumps(cbom, indent=2), outputs["cyclonedx"])
+    if "sarif" in outputs:
         sarif = build_sarif_report(
             assessments,
             include_low=include_low,
             diagnostics=report.diagnostics,
-            tool_version=tool_ver,
+            tool_version=_tool_version(),
         )
-        _write_output(json.dumps(sarif, indent=2), out_dir / "cbom.sarif.json")
-    if "markdown" in formats:
+        _write_output(json.dumps(sarif, indent=2), outputs["sarif"])
+    if "markdown" in outputs:
         md = build_markdown_report(
             assessments,
             app_name=app_name,
@@ -362,96 +408,27 @@ def _emit_multi_artifacts(  # noqa: PLR0913
             parse_errors=report.parse_errors,
             diagnostics=report.diagnostics,
         )
-        _write_output(md, out_dir / "cbom-report.md")
-    if "junit" in formats:
-        junit_xml = build_junit_xml_report(
-            assessments,
-            app_name=app_name,
-            fail_on=fail_on,
-            expired_suppressions=expired,
-            schema_errors=schema_errors,
-        )
-        _write_output(junit_xml, out_dir / "cbom-junit.xml")
-
-    regressions: list[str] = []
-    if baseline_path is not None:
-        baseline = _load_cbom_json(baseline_path)
-        diff = diff_cyclonedx_cboms(baseline, cbom)
-        regressions = detect_cbom_regressions(diff)
-        _write_output(json.dumps(diff, indent=2), out_dir / "cbom-diff.json")
+        _write_output(md, outputs["markdown"])
+    if "junit" in outputs:
+        junit_xml = render_junit_xml(assessments, gate, app_name=app_name)
+        _write_output(junit_xml, outputs["junit"])
+    if diff is not None and "diff-json" in outputs:
+        _write_output(json.dumps(diff, indent=2), outputs["diff-json"])
+    if diff is not None and "diff-markdown" in outputs:
         _write_output(
             build_diff_markdown_report(
                 diff, baseline_label=str(baseline_path), current_label=app_name
             ),
-            out_dir / "cbom-diff.md",
+            outputs["diff-markdown"],
         )
-    return regressions
-
-
-def _render_single_output(  # noqa: PLR0913
-    args: argparse.Namespace,
-    *,
-    cbom: CycloneDXCBOMDict,
-    report: ScanReport,
-    assessments: Sequence[PolicyAssessment],
-    app_name: str,
-    fail_on: RiskLevel,
-    expired: Sequence[SuppressionRule],
-    schema_errors: Sequence[str],
-    baseline_path: Path | None,
-) -> tuple[str, list[str]]:
-    if baseline_path is not None:
-        baseline = _load_cbom_json(baseline_path)
-        diff = diff_cyclonedx_cboms(baseline, cbom)
-        regressions = detect_cbom_regressions(diff)
-        if args.output_format == "markdown":
-            return (
-                build_diff_markdown_report(
-                    diff, baseline_label=str(baseline_path), current_label=app_name
-                ),
-                regressions,
-            )
-        return json.dumps(diff, indent=2), regressions
-
-    if args.output_format == "sarif":
-        sarif = build_sarif_report(
-            assessments,
-            include_low=args.include_low,
-            diagnostics=report.diagnostics,
-            tool_version=_tool_version(),
-        )
-        return json.dumps(sarif, indent=2), []
-
-    if args.output_format == "markdown":
-        return (
-            build_markdown_report(
-                assessments,
-                app_name=app_name,
-                files_scanned=report.files_scanned,
-                parse_errors=report.parse_errors,
-                diagnostics=report.diagnostics,
-            ),
-            [],
-        )
-
-    if args.output_format == "junit":
-        return (
-            build_junit_xml_report(
-                assessments,
-                app_name=app_name,
-                fail_on=fail_on,
-                expired_suppressions=expired,
-                schema_errors=schema_errors,
-            ),
-            [],
-        )
-
-    return json.dumps(cbom, indent=2), []
 
 
 def _parse_emit_formats(raw_emit: str) -> list[str]:
     formats = [fmt.strip().lower() for fmt in raw_emit.split(",") if fmt.strip()]
-    invalid = [fmt for fmt in formats if fmt not in _VALID_EMIT_FORMATS]
+    if not formats:
+        msg = "--emit requires at least one format"
+        raise ValueError(msg)
+    invalid = [fmt for fmt in formats if fmt not in _REPORT_FILES]
     if invalid:
         msg = f"Unsupported --emit format(s): {', '.join(invalid)}"
         raise ValueError(msg)
@@ -468,89 +445,135 @@ def _resolve_fail_on(
     return config.fail_on if config is not None else None
 
 
-def _compute_exit_code(
-    args: argparse.Namespace,
-    assessments: Sequence[PolicyAssessment],
-    *,
-    effective_fail_on: RiskLevel | None,
-    expired: Sequence[SuppressionRule],
-    regressions: Sequence[str],
-) -> int:
-    if args.fail_on_expired_suppressions and expired:
-        for supp in expired:
-            print(
-                f"cbom-zos: expired suppression ({supp.expires}): {supp.reason}",
-                file=sys.stderr,
-            )
+def _compute_exit_code(gate: GateResult) -> int:
+    for supp in gate.expired_suppressions:
+        print(
+            f"cbom-zos: expired suppression ({supp.expires}): {supp.reason}",
+            file=sys.stderr,
+        )
+    for reg in gate.regressions:
+        print(f"cbom-zos: regression: {reg}", file=sys.stderr)
+    if gate.schema_errors:
+        return EXIT_SCHEMA_ERROR
+    if gate.expired_suppressions or gate.regressions:
         return EXIT_GOVERNANCE_FAILURE
-    if args.fail_on_regression and regressions:
-        for reg in regressions:
-            print(f"cbom-zos: regression: {reg}", file=sys.stderr)
-        return EXIT_GOVERNANCE_FAILURE
-    if effective_fail_on is not None and exceeds_threshold(
-        assessments, effective_fail_on
-    ):
+    if gate.violations:
         return EXIT_POLICY_FAILURE
     return EXIT_OK
 
 
-def _resolve_scan_inputs(
+def _resolve_scanners(raw: str | None, settings: ScanSettings) -> tuple[str, ...]:
+    if raw is None:
+        return settings.scanners
+    scanners = tuple(name.strip() for name in raw.split(","))
+    if not all(scanners):
+        msg = "--scanners requires nonempty scanner names"
+        raise ValueError(msg)
+    return scanners
+
+
+def _scan(
     args: argparse.Namespace, config: PolicyConfig | None, config_dir: Path | None
-) -> tuple[
-    list[Path],
-    str,
-    str,
-    list[Path],
-    list[str],
-    tuple[str, ...] | None,
-    int,
-    bool,
-]:
+) -> ScanReport:
     targets = _resolve_targets(args, config, config_dir)
-    encoding = args.encoding or (
-        config.scan.encoding if config and config.scan.encoding else "utf-8"
-    )
-    source_format = args.source_format or (
-        config.scan.source_format if config and config.scan.source_format else "auto"
-    )
+    if not targets:
+        msg = "No scan targets provided (pass paths, --file-list, or [scan].targets)"
+        raise ValueError(msg)
+    settings = config.scan if config else ScanSettings()
     include_paths: list[Path] = list(args.include_paths)
-    if config is not None and config.scan.include_paths:
-        base = config_dir if config_dir is not None else Path()
-        for raw_inc in config.scan.include_paths:
-            p = Path(raw_inc)
-            include_paths.append(p if p.is_absolute() else base / p)
-    excludes = [*(config.scan.exclude if config else ()), *args.excludes]
-    scanners: tuple[str, ...] | None = None
-    if args.scanners:
-        scanners = tuple(s.strip() for s in args.scanners.split(",") if s.strip())
-    elif config is not None and config.scan.scanners:
-        scanners = config.scan.scanners
-    jobs = (
-        args.jobs
-        if args.jobs is not None
-        else (config.scan.jobs if config and config.scan.jobs else 1)
-    )
-    include_extless = bool(
-        args.include_extensionless
-        or (config is not None and config.scan.include_extensionless)
-    )
-    return (
+    base = config_dir or Path()
+    include_paths.extend(base / path for path in settings.include_paths)
+    report = scan_paths(
         targets,
-        encoding,
-        source_format,
-        include_paths,
-        excludes,
-        scanners,
-        jobs,
-        include_extless,
+        encoding=args.encoding or settings.encoding or "utf-8",
+        source_format=args.source_format or settings.source_format or "auto",
+        include_paths=include_paths,
+        scanners=_resolve_scanners(args.scanners, settings),
+        include_extensionless=(
+            args.include_extensionless or settings.include_extensionless
+        ),
+        exclude_patterns=[*settings.exclude, *args.excludes],
+        jobs=args.jobs or settings.jobs or 1,
+        config=config,
     )
+    if not report.files_scanned:
+        msg = "No files scanned; check targets, scanners, extensions and exclusions"
+        raise ValueError(msg)
+    return report
+
+
+def _run_scan(
+    args: argparse.Namespace, config: PolicyConfig | None, configured: Path | None
+) -> int:
+    # A delta must not implicitly compare against or overwrite the full inventory.
+    baseline_path: Path | None = args.diff_baseline
+    if baseline_path is None and args.file_list is None:
+        baseline_path = configured
+    if args.fail_on_regression and baseline_path is None:
+        msg = "--fail-on-regression requires a baseline (use --diff for a file list)"
+        raise ValueError(msg)
+    outputs = _output_paths(args, baseline_path)
+    for path in {configured, baseline_path}:
+        if path is not None:
+            _protect_baseline(path, outputs.values())
+    baseline = _load_cbom_json(baseline_path, baseline=True) if baseline_path else None
+    report = _scan(args, config, args.config.parent if args.config else None)
+
+    app_name = args.app_name or (
+        config.app.name if config and config.app.name else "zOS-Application"
+    )
+    app_version = args.app_version or (
+        config.app.version if config and config.app.version else "1.0.0"
+    )
+    assessments = evaluate_findings(report.findings, config=config)
+
+    cbom = build_cyclonedx_cbom(
+        report.findings,
+        app_name=app_name,
+        app_version=app_version,
+        metadata_properties=report.to_metadata_properties(),
+        include_unit_hierarchy=args.unit_hierarchy,
+        deterministic=args.deterministic,
+        tool_version=_tool_version(),
+    )
+
+    try:
+        diff = diff_cyclonedx_cboms(baseline, cbom) if baseline is not None else None
+    except (KeyError, AttributeError) as exc:
+        msg = f"Invalid component data in baseline {baseline_path}: {exc}"
+        raise ValueError(msg) from exc
+    threshold = _resolve_fail_on(args, config)
+    gate = GateResult(
+        violations=frozenset(a for a in assessments if a.violates(threshold)),
+        expired_suppressions=(
+            find_expired_suppressions(config)
+            if args.fail_on_expired_suppressions
+            else ()
+        ),
+        regressions=(
+            detect_cbom_regressions(diff)
+            if args.fail_on_regression and diff is not None
+            else ()
+        ),
+        schema_errors=_validate_cbom(cbom)[0] if args.validate else (),
+    )
+    _write_reports(
+        outputs,
+        cbom=cbom,
+        report=report,
+        assessments=assessments,
+        app_name=app_name,
+        include_low=args.include_low,
+        gate=gate,
+        diff=diff,
+        baseline_path=baseline_path,
+    )
+    return _compute_exit_code(gate)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the unified cbom-zos CLI and return an exit status code."""
-    parser = build_parser()
-    args = parser.parse_args(argv)
-
+    args = build_parser().parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.WARNING,
         format="%(levelname)s: %(message)s",
@@ -564,116 +587,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"{name}\t{exts}")
         return EXIT_OK
 
-    if args.merge:
-        return _run_merge_mode(args)
-
     try:
-        if args.emit is not None:
-            _parse_emit_formats(args.emit)
-        config_dir = args.config.parent if args.config is not None else None
-        config: PolicyConfig | None = (
-            load_policy_config(args.config) if args.config is not None else None
+        config = load_policy_config(args.config) if args.config is not None else None
+        configured = (
+            args.config.parent / config.app.baseline_cbom
+            if config and config.app.baseline_cbom
+            else None
         )
-        (
-            targets,
-            encoding,
-            source_format,
-            include_paths,
-            excludes,
-            scanners,
-            jobs,
-            include_extless,
-        ) = _resolve_scan_inputs(args, config, config_dir)
-        if not targets:
-            print(
-                "cbom-zos: error: No scan targets provided "
-                "(pass paths, --file-list, or [scan].targets)",
-                file=sys.stderr,
-            )
-            return EXIT_CLI_ERROR
-        report = scan_paths(
-            targets,
-            encoding=encoding,
-            source_format=source_format,
-            include_paths=include_paths,
-            scanners=scanners,
-            include_extensionless=include_extless,
-            exclude_patterns=excludes,
-            jobs=jobs,
-            config=config,
-        )
+        if args.merge:
+            return _run_merge_mode(args, configured)
+        return _run_scan(args, config, configured)
     except (OSError, ValueError, TypeError) as exc:
         print(f"cbom-zos: error: {exc}", file=sys.stderr)
         return EXIT_CLI_ERROR
-
-    app_name = args.app_name or (
-        config.app.name if config and config.app.name else "zOS-Application"
-    )
-    app_version = args.app_version or (
-        config.app.version if config and config.app.version else "1.0.0"
-    )
-    baseline_path = _resolve_baseline_path(args, config, config_dir)
-    expired = find_expired_suppressions(config)
-    assessments = evaluate_findings(report.findings, config=config)
-
-    cbom = build_cyclonedx_cbom(
-        report.findings,
-        app_name=app_name,
-        app_version=app_version,
-        metadata_properties=report.to_metadata_properties(),
-        include_unit_hierarchy=args.unit_hierarchy,
-        deterministic=args.deterministic,
-        tool_version=_tool_version(),
-    )
-
-    schema_errors: list[str] = []
-    schema_rc = EXIT_OK
-    if args.validate:
-        schema_errors, schema_rc = _validate_cbom(cbom)
-
-    effective_fail_on = _resolve_fail_on(args, config)
-    fail_on_level = effective_fail_on or RiskLevel.CRITICAL
-
-    try:
-        if args.output_dir is not None:
-            formats = _parse_emit_formats(args.emit)
-            regressions = _emit_multi_artifacts(
-                args.output_dir,
-                formats,
-                cbom=cbom,
-                report=report,
-                assessments=assessments,
-                app_name=app_name,
-                include_low=args.include_low,
-                fail_on=fail_on_level,
-                expired=expired,
-                schema_errors=schema_errors,
-                baseline_path=baseline_path,
-            )
-        else:
-            rendered, regressions = _render_single_output(
-                args,
-                cbom=cbom,
-                report=report,
-                assessments=assessments,
-                app_name=app_name,
-                fail_on=fail_on_level,
-                expired=expired,
-                schema_errors=schema_errors,
-                baseline_path=baseline_path,
-            )
-            _write_output(rendered, args.output)
-    except (OSError, ValueError, TypeError) as exc:
-        print(f"cbom-zos: error: {exc}", file=sys.stderr)
-        return EXIT_CLI_ERROR
-
-    return schema_rc or _compute_exit_code(
-        args,
-        assessments,
-        effective_fail_on=effective_fail_on,
-        expired=expired,
-        regressions=regressions,
-    )
 
 
 __all__ = [

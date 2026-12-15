@@ -1,6 +1,6 @@
 # Third-Party Licenses
 
-`cbom-zos` itself is licensed under the [MIT License](./LICENSE).
+`cbom-zos` itself is licensed under the [MIT License](../../LICENSE).
 
 This repository bundles the following third-party schema files inside
 `packages/cbom-core/src/cbom_core/schemas/` for offline CycloneDX 1.6 CBOM

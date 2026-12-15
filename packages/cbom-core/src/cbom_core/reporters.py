@@ -17,7 +17,7 @@ from .cbom_builder import (
 )
 from .config import SuppressionRule
 from .models import ParseDiagnostic
-from .policy import PolicyAssessment, PolicyRuleId, RiskLevel
+from .policy import GateResult, PolicyAssessment, PolicyRuleId, RiskLevel
 
 _SARIF_SCHEMA: Final = "https://json.schemastore.org/sarif-2.1.0.json"
 _DETERMINISTIC_EPOCH: Final = datetime(1970, 1, 1, tzinfo=UTC)
@@ -340,18 +340,23 @@ def build_junit_xml_report(
     assessments: Sequence[PolicyAssessment],
     *,
     app_name: str = "zOS-Application",
-    fail_on: RiskLevel = RiskLevel.CRITICAL,
+    fail_on: RiskLevel | None = RiskLevel.CRITICAL,
     expired_suppressions: Sequence[SuppressionRule] = (),
     schema_errors: Sequence[str] = (),
 ) -> str:
     """Render a JUnit XML compliance test report for CI/CD test dashboards."""
-    rank_order = {
-        RiskLevel.LOW: 0,
-        RiskLevel.MEDIUM: 1,
-        RiskLevel.HIGH: 2,
-        RiskLevel.CRITICAL: 3,
-    }
-    min_rank = rank_order[fail_on]
+    gate = GateResult(
+        violations=frozenset(item for item in assessments if item.violates(fail_on)),
+        expired_suppressions=expired_suppressions,
+        schema_errors=schema_errors,
+    )
+    return render_junit_xml(assessments, gate, app_name=app_name)
+
+
+def render_junit_xml(
+    assessments: Sequence[PolicyAssessment], gate: GateResult, *, app_name: str
+) -> str:
+    """Render the same enabled failures used for the process exit code."""
     suite = ET.Element("testsuite", name=f"cbom-zos:{app_name}")
 
     total = 0
@@ -375,7 +380,7 @@ def build_junit_xml_report(
                 "skipped",
                 message=item.suppression_reason or "Suppressed by policy",
             )
-        elif rank_order[item.risk] >= min_rank:
+        elif item in gate.violations:
             failures += 1
             fail_el = ET.SubElement(
                 tc,
@@ -385,7 +390,18 @@ def build_junit_xml_report(
             )
             fail_el.text = f"{item.message}\nRecommendation: {item.recommendation}"
 
-    for supp in expired_suppressions:
+    for regression in gate.regressions:
+        total += 1
+        failures += 1
+        tc = ET.SubElement(
+            suite,
+            "testcase",
+            classname="cbom.governance.regression",
+            name=regression,
+        )
+        ET.SubElement(tc, "failure", type="Regression", message=regression)
+
+    for supp in gate.expired_suppressions:
         total += 1
         failures += 1
         tc = ET.SubElement(
@@ -401,7 +417,7 @@ def build_junit_xml_report(
             message=f"Suppression expired on {supp.expires}: {supp.reason}",
         )
 
-    if schema_errors:
+    if gate.schema_errors:
         total += 1
         failures += 1
         tc = ET.SubElement(
@@ -414,9 +430,9 @@ def build_junit_xml_report(
             tc,
             "failure",
             type="SchemaViolation",
-            message=f"{len(schema_errors)} schema violation(s)",
+            message=f"{len(gate.schema_errors)} schema violation(s)",
         )
-        fail_el.text = "\n".join(schema_errors)
+        fail_el.text = "\n".join(gate.schema_errors)
 
     suite.set("tests", str(total))
     suite.set("failures", str(failures))

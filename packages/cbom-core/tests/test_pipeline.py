@@ -10,6 +10,7 @@ from cbom_core.cli import (
     EXIT_GOVERNANCE_FAILURE,
     EXIT_OK,
     EXIT_POLICY_FAILURE,
+    EXIT_SCHEMA_ERROR,
     main,
 )
 from cbom_core.testing import assert_cbom_schema_valid
@@ -83,6 +84,165 @@ def test_cli_single_pass_multi_emit_deterministic_and_validate(
     suites = junit_root.findall("testsuite")
     assert len(suites) == 1
     assert suites[0].attrib["failures"] == "0"
+
+
+def test_baseline_preflight_preserves_files_and_rejects_aliases(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    src = tmp_path / "program.asm"
+    src.write_text(_SAFE_HLASM)
+    baseline = tmp_path / "cbom.json"
+    assert main([str(src), "-o", str(baseline)]) == EXIT_OK
+    approved = baseline.read_bytes()
+    src.write_text(_WEAK_HLASM)
+    config = tmp_path / "app.toml"
+    config.write_text('[app]\nbaseline_cbom = "cbom.json"\n')
+    args = [str(src), "--config", str(config), "--fail-on-regression"]
+    assert main([*args, "--output-dir", str(tmp_path)]) == EXIT_CLI_ERROR
+    assert "overwrite" in capsys.readouterr().err
+    assert not (tmp_path / "cbom-report.md").exists()
+    alias = tmp_path / "alias"
+    alias.symlink_to(baseline)
+    assert main([*args, "-o", str(alias)]) == EXIT_CLI_ERROR
+    directory = tmp_path / "reports"
+    directory.mkdir()
+    (directory / "cbom-diff.md").hardlink_to(baseline)
+    assert main([*args, "--output-dir", str(directory)]) == EXIT_CLI_ERROR
+    assert not (directory / "cbom.json").exists()
+    changes = tmp_path / "changed.txt"
+    changes.write_text(str(src))
+    delta = ["--config", str(config), "--file-list", str(changes)]
+    assert main([*delta, "-o", str(baseline)]) == EXIT_CLI_ERROR
+    assert main([*delta, "--fail-on-regression"]) == EXIT_CLI_ERROR
+    assert main([*delta, "--diff", str(baseline), "--fail-on-regression"]) == (
+        EXIT_GOVERNANCE_FAILURE
+    )
+    merge = ["--merge", str(baseline), "--config", str(config), "-o", str(alias)]
+    assert main(merge) == EXIT_CLI_ERROR
+    assert baseline.read_bytes() == approved
+
+
+def test_regression_gate_requires_a_readable_baseline_before_output(
+    tmp_path: Path,
+) -> None:
+    src = tmp_path / "program.asm"
+    src.write_text(_SAFE_HLASM)
+    out = tmp_path / "reports"
+    args = [str(src), "--fail-on-regression", "--output-dir", str(out)]
+    assert main(args) == EXIT_CLI_ERROR
+    baseline = tmp_path / "missing.json"
+    assert main([*args, "--diff", str(baseline)]) == EXIT_CLI_ERROR
+    baseline.write_text("{}")
+    assert main([*args, "--diff", str(baseline)]) == EXIT_CLI_ERROR
+    assert main(["--merge", str(baseline), "--fail-on-regression"]) == EXIT_CLI_ERROR
+    assert not out.exists()
+
+
+def test_malformed_baseline_components_are_input_errors_before_output(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    src = tmp_path / "program.asm"
+    src.write_text(_SAFE_HLASM)
+    baseline = tmp_path / "baseline.json"
+    assert main([str(src), "-o", str(baseline)]) == EXIT_OK
+    data = json.loads(baseline.read_text())
+    asset = data["components"][0]
+    out = tmp_path / "reports"
+    args = [str(src), "--diff", str(baseline), "--output-dir", str(out)]
+    malformed: tuple[object, ...] = (
+        {},
+        [{}],
+        [{**asset, "cryptoProperties": None}],
+        [{**asset, "evidence": None}],
+    )
+    for components in malformed:
+        baseline.write_text(json.dumps({**data, "components": components}))
+        assert main(args) == EXIT_CLI_ERROR
+        assert str(baseline) in capsys.readouterr().err
+        assert not out.exists()
+
+
+def test_scanner_selection_and_empty_scan_are_not_clean_scans(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    src = tmp_path / "empty.asm"
+    src.write_text("EMPTY    CSECT\n         END\n")
+    args = [str(tmp_path), "--fail-on", "critical"]
+    assert main([*args, "--scanners", "hlasm,cobool"]) == EXIT_CLI_ERROR
+    assert "cobool" in capsys.readouterr().err
+    assert main([*args, "--scanners", ""]) == EXIT_CLI_ERROR
+    assert main([*args, "--exclude", "*.asm"]) == EXIT_CLI_ERROR
+    assert "No files scanned" in capsys.readouterr().err
+    config = tmp_path / "app.toml"
+    config.write_text('[scan]\nscanners = ["oops"]\n')
+    assert main([*args, "--config", str(config)]) == EXIT_CLI_ERROR
+    config.write_text('[[scan.overrides]]\nglob = "*.asm"\nscanner = "oops"\n')
+    assert main([*args, "--config", str(config)]) == EXIT_CLI_ERROR
+    assert main([*args, "--scanners", "hlasm"]) == EXIT_OK
+    assert json.loads(capsys.readouterr().out)["components"] == []
+
+
+def test_full_app_gate_rechecks_copybook_callers_and_keeps_delta_separate(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "src"
+    source.mkdir()
+    member = tmp_path / "SHARED.cpy"
+    member.write_text("FUNC     EQU   20\n")
+    for name in ("ONE", "TWO"):
+        (source / f"{name}.asm").write_text(
+            f"{name}      CSECT\n         COPY  SHARED\n"
+            "         LHI   R0,FUNC\n         KMC   R2,R4\n         END\n"
+        )
+    baseline = tmp_path / "approved.json"
+    assert main([str(source), "-I", str(tmp_path), "-o", str(baseline)]) == EXIT_OK
+    config = tmp_path / "app.toml"
+    config.write_text(
+        '[app]\nbaseline_cbom = "approved.json"\n'
+        '[scan]\ntargets = ["src"]\ninclude_paths = ["."]\n'
+    )
+    args = ["--config", str(config)]
+    diff = tmp_path / "diff.json"
+    full = [*args, "--fail-on-regression", "-o", str(diff)]
+    assert main(full) == EXIT_OK
+    assert json.loads(diff.read_text())["hasChanges"] is False
+    member.write_text("FUNC     EQU   1\n")
+    assert main(full) == EXIT_GOVERNANCE_FAILURE
+    added = json.loads(diff.read_text())["added"]
+    assert [item["name"] for item in added] == ["DEA-CBC"]
+    sites = added[0]["evidence"]["occurrences"]
+    assert {Path(site["location"]).name for site in sites} == {"ONE.asm", "TWO.asm"}
+
+    changed = tmp_path / "files.txt"
+    changed.write_text(str(source / "ONE.asm"))
+    delta = [*args, "--file-list", str(changed), "--output-dir", str(tmp_path)]
+    assert main(delta) == EXIT_OK
+    assert not (tmp_path / "cbom-diff.json").exists()
+    changed.write_text("")
+    assert main(delta) == EXIT_CLI_ERROR
+
+
+def test_readme_configuration_excludes_archived_sources(tmp_path: Path) -> None:
+    readme = Path(__file__).resolve().parents[3] / "README.md"
+    example = readme.read_text(encoding="utf-8").split("```toml\n[app]\n", 1)[1]
+    config = tmp_path / "cbom-zos.toml"
+    config.write_text("[app]\n" + example.split("```", 1)[0])
+    src = tmp_path / "src" / "hlasm"
+    archive = src / "archive"
+    archive.mkdir(parents=True)
+    (tmp_path / "src" / "cobol").mkdir()
+    (tmp_path / "jcl").mkdir()
+    active = src / "payroll.asm"
+    active.write_text(_SAFE_HLASM)
+    (archive / "old.asm").write_text(_WEAK_HLASM)
+    baseline = tmp_path / "baseline" / "cbom.json"
+    assert main([str(active), "-o", str(baseline)]) == EXIT_OK
+    output = tmp_path / "diff.json"
+    args = ["--config", str(config), "--fail-on-regression", "-o", str(output)]
+    assert main(args) == EXIT_OK
+    assert not json.loads(output.read_text())["hasChanges"]
+    active.write_text(_WEAK_HLASM)
+    assert main(args) == EXIT_GOVERNANCE_FAILURE
 
 
 def test_cli_file_list_policy_gate_regression_and_expired_suppression(
@@ -181,6 +341,55 @@ expires = "2020-01-01"
     assert_cbom_schema_valid(json.loads(merged_path.read_text(encoding="utf-8")))
 
 
+@pytest.mark.parametrize(
+    ("flags", "exit_code", "failures"),
+    [
+        ([], EXIT_OK, []),
+        (["--fail-on", "critical"], EXIT_POLICY_FAILURE, ["ZOS-CRYPTO-001"]),
+        (["--fail-on-regression"], EXIT_GOVERNANCE_FAILURE, ["Regression"]),
+        (
+            ["--fail-on-expired-suppressions"],
+            EXIT_GOVERNANCE_FAILURE,
+            ["ExpiredSuppression"],
+        ),
+    ],
+)
+def test_junit_matches_enabled_gates_with_a_baseline(
+    tmp_path: Path, flags: list[str], exit_code: int, failures: list[str]
+) -> None:
+    src = tmp_path / "program.asm"
+    src.write_text(_SAFE_HLASM)
+    baseline = tmp_path / "baseline.json"
+    assert main([str(src), "-o", str(baseline)]) == EXIT_OK
+    src.write_text(_WEAK_HLASM)
+    config = tmp_path / "policy.toml"
+    config.write_text(
+        '[[suppressions]]\nreason = "Expired"\nasset = "DEA-CBC"\n'
+        'expires = "2020-01-01"\n'
+    )
+    output = tmp_path / "junit.xml"
+    args = [str(src), "--diff", str(baseline), "--config", str(config)]
+    rc = main([*args, *flags, "--output-format", "junit", "-o", str(output)])
+    assert rc == exit_code
+    suite = ET.parse(output).getroot()[0]  # noqa: S314
+    assert suite.get("failures") == str(len(failures))
+    assert [f.get("type") for f in suite.iter("failure")] == failures
+
+
+def test_schema_gate_reports_validation_errors_in_junit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    src = tmp_path / "program.asm"
+    src.write_text(_SAFE_HLASM)
+    monkeypatch.setattr(
+        "cbom_core.cli.validate_cyclonedx_cbom", lambda _: ["missing specVersion"]
+    )
+    args = [str(src), "--validate", "--output-dir", str(tmp_path)]
+    assert main(args) == EXIT_SCHEMA_ERROR
+    report = ET.parse(tmp_path / "cbom-junit.xml")  # noqa: S314
+    assert [f.get("type") for f in report.iter("failure")] == ["SchemaViolation"]
+
+
 def test_cli_pds_extensionless_sniffing_cbomignore_and_bad_emit(
     tmp_path: Path,
 ) -> None:
@@ -208,6 +417,7 @@ def test_cli_pds_extensionless_sniffing_cbomignore_and_bad_emit(
     assert "DEA-CBC" not in names
 
     assert main([str(tmp_path), "--emit", "bogus"]) == EXIT_CLI_ERROR
+    assert main([str(tmp_path), "--emit", ","]) == EXIT_CLI_ERROR
 
 
 def test_polyglot_payroll_showcase_all_nine_scanners_and_dedup(
@@ -246,10 +456,15 @@ def test_polyglot_payroll_showcase_all_nine_scanners_and_dedup(
             "--output-dir",
             str(tmp_path / "payroll-none"),
             "--emit",
-            "cyclonedx",
+            "cyclonedx,junit",
         ]
     )
     assert rc_override == EXIT_OK
+    junit = ET.parse(tmp_path / "payroll-none" / "cbom-junit.xml")  # noqa: S314
+    assert junit.getroot()[0].get("failures") == "0"
+    assert junit.find(".//failure") is None
+    gated = ET.parse(out_dir / "cbom-junit.xml")  # noqa: S314
+    assert gated.find(".//failure") is not None
 
     cbom = json.loads((out_dir / "cbom.json").read_text(encoding="utf-8"))
     assert_cbom_schema_valid(cbom)
@@ -327,8 +542,6 @@ def test_shared_copybook_findings_are_deduplicated_with_resolved_paths(
 def test_cli_merge_single_formats_diff_baseline_and_config_targets(
     tmp_path: Path,
 ) -> None:
-    from cbom_core.cli import EXIT_SCHEMA_ERROR  # noqa: PLC0415
-
     base_asm = tmp_path / "BASE.asm"
     base_asm.write_text(
         "BASE     CSECT\n         LHI   R0,20\n         KMC   R2,R4\n         END\n",
@@ -407,6 +620,14 @@ def test_cli_merge_single_formats_diff_baseline_and_config_targets(
         == EXIT_OK
     )
     assert "## Regressions Detected" in diff_md.read_text(encoding="utf-8")
+    for fmt, field, expected in (
+        ("sarif", "version", "2.1.0"),
+        ("cyclonedx", "bomFormat", "CycloneDX"),
+    ):
+        output = tmp_path / f"{fmt}.json"
+        args = [str(curr_asm), "--diff", str(base_cbom), "--output-format", fmt]
+        assert main([*args, "-o", str(output)]) == EXIT_OK
+        assert json.loads(output.read_text())[field] == expected
 
     # Config-driven scan.targets + app.baseline_cbom + --output-dir diff generation.
     cfg_path = tmp_path / "cbom-zos.toml"

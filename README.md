@@ -21,7 +21,6 @@ cbom-zos/
 ├── Makefile                         # Developer & CI targets (run `make help` to list)
 ├── Dockerfile                       # Multi-stage build (zero-Java runtime)
 ├── LICENSE                          # MIT License
-├── THIRD-PARTY-LICENSES.md          # Apache-2.0 notices for bundled CycloneDX/JSF/SPDX schemas
 ├── ci/                              # Reusable GitHub Actions, Jenkins, GitLab, Zowe/USS templates
 ├── src/cbom_zos/                    # Workspace root meta-package
 ├── samples/
@@ -30,6 +29,7 @@ cbom-zos/
 └── packages/
     ├── cbom-core/                   # Plugin SDK, CycloneDX 1.6 builder & validator, SARIF/MD/JUnit,
     │                                # Policy engine, baseline diff, suppressions, EBCDIC/PDS ingest
+    │   └── THIRD-PARTY-LICENSES.md  # Bundled schema notices shipped with cbom-core and cbom-zos
     ├── cbom-hlasm/                  # ANTLR4 HLASM grammar: CPACF, ICSF, System SSL, RACF, PQC, secrets
     ├── cbom-cobol/                  # Enterprise COBOL: ICSF/GSK/IRRSDL00 CALLs, FUNCTION RANDOM,
     │                                # embedded EXEC SQL / EXEC CICS / EXEC DLI delegation
@@ -93,12 +93,16 @@ make help
 # List all discovered language/subsystem plugins
 uv run cbom-zos --list-scanners
 
-# Run linter (ruff), strict type-checker (mypy --strict), and full pytest suite (>=95% coverage)
+# Run Ruff, strict mypy, pytest (>=95% coverage), and the README examples
 make check
 
 # Run the polyglot PAYROLL-ZOS showcase (emits validated outputs to samples/outputs/)
 make sample
 ```
+
+Use `make build` for releases. It generates the HLASM parser before building the
+workspace wheels and source distributions. CI installs the wheels in a fresh
+environment and checks that all nine scanners process the payroll sample.
 
 ### Container Usage (Zero-Java Runtime)
 
@@ -136,7 +140,7 @@ uv run cbom-zos /path/to/zos-app \
 
 Common additional CLI options (`uv run cbom-zos --help`):
 
-- **Single-report mode:** Use `--output-format {cyclonedx,sarif,markdown,junit}` and `-o <file>` (or stdout) instead of `--output-dir` + `--emit`.
+- **Single-report mode:** Use `--output-format {cyclonedx,sarif,markdown,junit}` and `-o <file>` (or stdout) instead of `--output-dir` + `--emit`. With a baseline, the default output is a JSON diff; `markdown` produces a Markdown diff. Explicit `cyclonedx`, `sarif`, and `junit` still emit the requested report.
 - **Copybooks & includes:** Pass `-I` / `--include-path` (alias `--copybook-path`) repeatedly to resolve COBOL `COPY`, PL/I `%INCLUDE`, and HLASM `COPY`/MACLIB members.
 - **Scanner & path filtering:** Pass `--scanners cobol,jcl,db2` to limit active plugins, `--exclude "<glob>"` (repeatable), or add a `.cbomignore` file to the target directory.
 - **Merging CBOMs:** Pass `--merge cbom-a.json cbom-b.json -o merged.json` to combine multiple subsystem or LPAR CBOMs into one unified CycloneDX 1.6 CBOM.
@@ -144,9 +148,9 @@ Common additional CLI options (`uv run cbom-zos --help`):
 ### Mainframe / PDS / EBCDIC Ingestion
 
 - **Extensionless PDS members:** Pass `--include-extensionless` to enable content-sniffing across extensionless PDS members downloaded via Zowe CLI, Endevor, or IBM DBB.
-- **EBCDIC files:** Pass an explicit Python EBCDIC codec such as `--encoding cp037`, `--encoding cp500`, `--encoding cp1047`, or `--encoding cp1140` (default is `utf-8`).
+- **EBCDIC files:** Pass an explicit Python EBCDIC codec such as `--encoding cp037`, `--encoding cp500`, or `--encoding cp1140` (default is `utf-8`). For other code pages, check codec availability or convert to UTF-8 before scanning.
 - **Source layout hints:** Pass `--format auto` (default), `fixed` (80-column card images), `free`, or `listing` (IBM `ASMA90` `SYSPRINT` assembler listings).
-- **Delta / PR scans:** Pass `--file-list changed.txt` (one path per line) to scan only modified source members.
+- **Delta / PR scans:** Pass `--file-list changed.txt` (one path per line) for advisory feedback. The list does not fall back to configured targets or automatically use the application's baseline. Use `--diff` only with a baseline covering the same files. Run the full application gate to include unchanged callers of modified copybooks.
 
 ### Retained Sample Outputs
 
@@ -156,6 +160,12 @@ Inspect the validated outputs generated from [samples/payroll-zos](./samples/pay
 - [samples/outputs/cbom.sarif.json](./samples/outputs/cbom.sarif.json) — SARIF 2.1.0 for GitHub Code Scanning / IDE diagnostics
 - [samples/outputs/cbom-report.md](./samples/outputs/cbom-report.md) — Markdown Executive Report
 - [samples/outputs/cbom-junit.xml](./samples/outputs/cbom-junit.xml) — JUnit XML for Jenkins / GitLab / Azure DevOps test trends
+
+The sample intentionally contains policy violations. `make sample` uses
+`--fail-on none` to record findings without failing the build. A TLS 1.2 or
+1.3 setting can meet the transport policy while still requiring review for
+post-quantum readiness; the protocol version alone is not evidence of a
+post-quantum key exchange.
 
 ---
 
@@ -169,27 +179,44 @@ Inspect the validated outputs generated from [samples/payroll-zos](./samples/pay
 | ---: | --- | --- |
 | `0` | `EXIT_OK` | Scan succeeded and all policy, schema, and governance gates passed |
 | `1` | `EXIT_POLICY_FAILURE` | Active finding met or exceeded `--fail-on` (or `[policy].fail_on`) risk threshold |
-| `2` | `EXIT_CLI_ERROR` | CLI usage error, missing target, or malformed config/JSON input |
+| `2` | `EXIT_CLI_ERROR` | Invalid input, unknown scanner, no files scanned, or a baseline/output conflict |
 | `3` | `EXIT_SCHEMA_ERROR` | CycloneDX 1.6 `--validate` schema failure (or missing `jsonschema` extra) |
 | `4` | `EXIT_GOVERNANCE_FAILURE` | Regression detected (`--fail-on-regression`) or expired suppression (`--fail-on-expired-suppressions`) |
 
+JUnit failures reflect the enabled gates, not every reported risk. `--fail-on none`
+disables only the risk threshold, not schema or governance checks. A source file
+with zero findings is a valid scan; zero files scanned is not.
+
 ### Baseline Regression Gating
 
-Avoid breaking legacy mainframe builds on pre-existing debt while blocking any **new** weak cryptography or **severity regressions**:
+Compare the same application scope on both revisions. Capture the approved
+baseline once on the base revision, then supply it as a read-only artifact to
+the PR or release job. Do not regenerate it from the revision being evaluated.
 
 ```bash
-# 1. Capture an approved baseline CBOM on main
-cbom-zos . --deterministic --output-dir baseline --emit cyclonedx
+# On the approved revision
+uv run cbom-zos samples/payroll-zos \
+  --config samples/payroll-zos/cbom-zos.toml \
+  --fail-on none --deterministic --validate --output-dir baseline --emit cyclonedx
 
-# 2. Gate PRs / releases against regressions only
-cbom-zos . \
-  --config cbom-zos.toml \
+# On the candidate revision, allow pre-existing findings but gate on regressions
+uv run cbom-zos samples/payroll-zos \
+  --config samples/payroll-zos/cbom-zos.toml \
+  --fail-on none --deterministic --validate \
   --diff baseline/cbom.json \
   --fail-on-regression \
   --fail-on-expired-suppressions \
   --output-dir cbom-out \
   --emit cyclonedx,sarif,markdown,junit
 ```
+
+`--fail-on-regression` requires `--diff` or `[app].baseline_cbom` for a full
+scan. Supply a CycloneDX 1.6 baseline with a `components` array (empty if
+there are no assets). Keep reports separate from it: the CLI checks all
+requested output paths, including the automatically generated `cbom-diff.json`
+and `cbom-diff.md`, before writing. A newly added risky asset, a lower classical
+security level, or an added weak cipher suite can trigger this gate. A location
+change alone does not.
 
 ### Policy & Scan Configuration (`cbom-zos.toml`)
 
@@ -202,7 +229,7 @@ baseline_cbom = "baseline/cbom.json"
 [scan]
 targets = ["src/cobol", "src/hlasm", "jcl"]
 include_paths = ["copybooks", "maclib"]
-excludes = ["**/archive/**"]
+exclude = ["**/archive/**"]
 encoding = "utf-8"
 
 [policy]
@@ -219,33 +246,38 @@ Expired suppressions trigger exit code `4` whenever `--fail-on-expired-suppressi
 
 ### Pytest Test-Automation Helpers
 
-Embed cryptographic compliance checks directly in your Python test suite using `cbom_core.testing`:
+Run these examples from the repository root with `uv run python -m doctest README.md`.
+The IMS database definition passes the critical threshold. The HLASM fixture
+intentionally fails it, so the second test expects an assertion.
 
-```python
-from pathlib import Path
-from cbom_core.cbom_builder import build_cyclonedx_cbom
-from cbom_core.config import load_policy_config
-from cbom_core.orchestrator import scan_application
-from cbom_core.testing import (
-    assert_cbom_schema_valid,
-    assert_no_expired_suppressions,
-    assert_no_policy_violations,
-)
+```pycon
+>>> from pathlib import Path
+>>> import pytest
+>>> from cbom_core import (
+...     RiskLevel, build_cyclonedx_cbom, evaluate_findings, load_policy_config, scan_paths,
+... )
+>>> from cbom_core.testing import (
+...     assert_cbom_schema_valid, assert_no_expired_suppressions, assert_no_findings_at_or_above,
+... )
+>>> sample = Path("samples/payroll-zos")
+>>> policy = load_policy_config(sample / "cbom-zos.toml")
+>>> assert_no_expired_suppressions(policy)
+>>> def check_source(path):
+...     report = scan_paths([path], config=policy)
+...     assert report.files_scanned > 0
+...     assert_cbom_schema_valid(build_cyclonedx_cbom(report.findings, deterministic=True))
+...     assessments = evaluate_findings(report.findings, config=policy)
+...     assert_no_findings_at_or_above(assessments, RiskLevel.CRITICAL)
+>>> check_source(sample / "ims/PAYEMPDB.dbd")
+>>> with pytest.raises(AssertionError, match="active crypto finding"):
+...     check_source(sample / "hlasm/PAYCRYPT.asm")
 
-def test_payroll_crypto_compliance() -> None:
-    policy = load_policy_config(Path("samples/payroll-zos/cbom-zos.toml"))
-    assert_no_expired_suppressions(policy)
-
-    result = scan_application([Path("samples/payroll-zos")], policy=policy)
-    cbom = build_cyclonedx_cbom(result.findings, deterministic=True)
-    assert_cbom_schema_valid(cbom)
-    assert_no_policy_violations(result.findings, fail_on="critical", policy=policy)
 ```
 
 ### Ready-to-Use CI Templates & Container
 
 - [`Dockerfile`](./Dockerfile) — Multi-stage image compiling ANTLR4 in the builder stage and shipping a slim Python runtime with **zero Java**.
-- [`ci/github-actions.yml`](./ci/github-actions.yml) — PR delta scanning, SARIF upload to GitHub Code Scanning, Markdown job summary, and artifact archival.
+- [`ci/github-actions.yml`](./ci/github-actions.yml) — Advisory PR preview plus a full-application gate on PRs and pushes, SARIF upload, Markdown summary, and artifact archival.
 - [`ci/Jenkinsfile`](./ci/Jenkinsfile) — Declarative Jenkins pipeline with JUnit XML test-trend publishing and exit-code gate.
 - [`ci/gitlab-ci.yml`](./ci/gitlab-ci.yml) — GitLab CI job with JUnit report integration.
 - [`ci/zos-uss-zowe.sh`](./ci/zos-uss-zowe.sh) — Zowe CLI PDS member extraction + extensionless/EBCDIC scan helper.
@@ -281,4 +313,4 @@ Created and maintained by **Mark B. Sigler** ([LinkedIn](https://www.linkedin.co
 
 ## License
 
-Licensed under the [MIT License](./LICENSE). Bundled CycloneDX 1.6, JSON Signature Format (JSF), and SPDX JSON schemas used for offline validation are licensed under the Apache License 2.0 — see [THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md).
+Licensed under the [MIT License](./LICENSE). Bundled CycloneDX 1.6, JSON Signature Format (JSF), and SPDX JSON schemas used for offline validation are licensed under the Apache License 2.0 — see [THIRD-PARTY-LICENSES.md](./packages/cbom-core/THIRD-PARTY-LICENSES.md).

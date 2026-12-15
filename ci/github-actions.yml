@@ -20,17 +20,31 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Compute changed files for PR delta scan
+      - name: Preview changed files (advisory only)
         if: github.event_name == 'pull_request'
+        continue-on-error: true
         run: |
-          git diff --name-only --diff-filter=ACMR \
-            "origin/${{ github.base_ref }}...HEAD" > changed-files.txt || true
+          git -c core.quotePath=false diff --name-only --diff-filter=ACMR \
+            "origin/$GITHUB_BASE_REF...HEAD" > "$RUNNER_TEMP/changed-files.txt"
+          if [ ! -s "$RUNNER_TEMP/changed-files.txt" ]; then
+            exit 0
+          fi
+          ARGS=(--file-list /changed-files.txt --fail-on none --output-format markdown)
+          if [ -f cbom-zos.toml ]; then
+            ARGS+=(--config cbom-zos.toml)
+          fi
+          echo '## Changed files only (advisory)' >> "$GITHUB_STEP_SUMMARY"
+          docker run --rm -v "$GITHUB_WORKSPACE:/work:ro" -w /work \
+            -v "$RUNNER_TEMP/changed-files.txt:/changed-files.txt:ro" \
+            ghcr.io/markbsigler/cbom-zos:latest \
+            "${ARGS[@]}" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Run cbom-zos polyglot scan
+      - name: Gate the full application, including callers of changed copybooks
         id: cbom
         continue-on-error: true
         run: |
           ARGS=(
+            .
             --app-name "${{ github.event.repository.name }}"
             --unit-hierarchy
             --deterministic
@@ -39,11 +53,6 @@ jobs:
             --emit cyclonedx,sarif,markdown,junit
             --fail-on-expired-suppressions
           )
-          if [ "${{ github.event_name }}" = "pull_request" ] && [ -s changed-files.txt ]; then
-            ARGS+=(--file-list changed-files.txt)
-          else
-            ARGS+=(.)
-          fi
           if [ -f cbom-zos.toml ]; then
             ARGS+=(--config cbom-zos.toml)
           fi

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 from enum import StrEnum
@@ -93,6 +93,23 @@ class PolicyAssessment:
     recommendation: str
     suppressed: bool = False
     suppression_reason: str | None = None
+
+    def violates(self, threshold: RiskLevel | None) -> bool:
+        return (
+            threshold is not None
+            and not self.suppressed
+            and RISK_RANK[self.risk] >= RISK_RANK[threshold]
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class GateResult:
+    """Failures from the enabled checks, shared by the CLI and JUnit."""
+
+    violations: frozenset[PolicyAssessment]
+    expired_suppressions: Sequence[SuppressionRule] = ()
+    regressions: Sequence[str] = ()
+    schema_errors: Sequence[str] = ()
 
 
 def _is_broken_algorithm(finding: CryptoFinding) -> bool:
@@ -267,7 +284,6 @@ def _evaluate_base(finding: CryptoFinding) -> PolicyAssessment:
     q_status = (
         "quantum-safe"
         if (finding.nist_quantum_security_level or 0) >= 1
-        or finding.protocol_version in {"1.2", "1.3"}
         else "review-required"
     )
     return PolicyAssessment(
@@ -304,10 +320,7 @@ def exceeds_threshold(
     assessments: Iterable[PolicyAssessment], threshold: RiskLevel
 ) -> bool:
     """Return True if any non-suppressed assessment has risk >= *threshold*."""
-    min_rank = RISK_RANK[threshold]
-    return any(
-        not item.suppressed and RISK_RANK[item.risk] >= min_rank for item in assessments
-    )
+    return any(item.violates(threshold) for item in assessments)
 
 
 def find_expired_suppressions(
