@@ -1,0 +1,15 @@
+1                                         High Level Assembler Option Summary
+                                                                                                    PAGE    1
+0  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                  HLASM R6.0  2026/12/11 11.00
+   ACTIVE USINGS: PAYLIST,R12
+000000                                 1 PAYLIST  CSECT
+                                       2          LHI   R0,20                     AES-256-CBC
+000000 A708 0014                       3          KMC   R2,R4                     ENCRYPT BUFFER
+000004 B92F 0024                       4+         CALL  CSNBSAE,(RC,RSN,EXLEN,EXDAT,RCNT,                       X
+                                       5+               SAERULE,KEYLBL),VL
+000028                                 6 SAERULE  DC    CL8'AES     ',CL8'CBC     ',CL8'PKCS-PAD'
+000040                                 7 KEYLBL   DC    CL64'PAYROLL.LISTING.AES256.KEY'
+                                       8          END   PAYLIST
+1                                    ORDINARY SYMBOL AND LITERAL CROSS REFERENCE                    PAGE    2
+0SYMBOL   LEN   VALUE   DEFN  REFERENCES
+ DES      00004 00000000   1  4  CSNBENC  IRRSDL00

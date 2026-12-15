@@ -1,0 +1,123 @@
+*---------------------------------------------------------------------* 00010000
+* PAYCRYPT - ENTERPRISE z/OS PAYROLL CRYPTOGRAPHY SHOWCASE MODULE     * 00020000
+* Demonstrates CPACF, ICSF (31/64-bit, PKCS#11, PQC), RACF/PKI,       * 00030000
+* System SSL cipher suites, AT-TLS, CFG dataflow, MF=(E,PLIST),       * 00040000
+* COPY members, custom site macros, and HLASM grammar constructs.     * 00050000
+*---------------------------------------------------------------------* 00060000
+.* Macro-style comment line ignored by normalizer                       00070000
+PAYCRYPT CSECT                                                          00080000
+PAYCRYPT AMODE 64                                                       00090000
+PAYCRYPT RMODE ANY                                                      00100000
+         PRINT NOGEN                                                    00110000
+         USING *,R12                                                    00120000
+         USING WORKAREA,R11                                             00130000
+         COPY  PAYDEFS             INCLUDE SHARED CONSTANTS (-I maclib) 00140000
+*--- Symbolic EQU constants: decimal, hex, char, arithmetic, L'attr --- 00150000
+AES128C  EQU   18                  CPACF AES-128-CBC FUNCTION CODE      00160000
+DEC_BIT  EQU   X'80'               CPACF DECRYPT MODIFIER BIT           00170000
+CH_A     EQU   C'A'                EBCDIC 'A' (0xC1 = 193)              00180000
+AES256C  EQU   CH_A-173            ARITHMETIC EQU -> 20 (AES-256-CBC)   00190000
+KEYLEN   EQU   L'AESKEY            ATTRIBUTE REF LENGTH (16 BYTES)      00200000
+*--- 1. CPACF symmetric, AEAD, hash, MAC, RNG, and CFG join ----------- 00210000
+         LA    R0,AES128C          SET CPACF AES-128-CBC ENCRYPT        00220000
+         LA    R1,PARMBLK          LOAD PARAMETER BLOCK ADDRESS         00230000
+         KMC   R2,R4               ENCRYPT PAYLOAD BUFFER               00240000
+         LA    R0,(AES128C+DEC_BIT) SET AES-128-CBC DECRYPT (BIT 0x80)  00250000
+         KMC   R2,R4               DECRYPT PAYLOAD BUFFER               00260000
+         LLILF R0,CPY_GCM          LOAD AES-256-GCM FROM COPYBOOK       00270000
+         OILL  R0,0                KEEP ENCRYPT MODE                    00280000
+         KMA   R2,R4,R6            AES-256-GCM AUTHENTICATED ENCRYPT    00290000
+         LHI   R0,3                SET CPACF SHA-512 FUNCTION CODE      00300000
+         KLMD  R6,R8               FINALIZE SHA-512 MESSAGE DIGEST      00310000
+         LHI   R0,CPY_SH3          LOAD SHA3-256 FROM COPYBOOK          00320000
+         KIMD  R6,R8               COMPUTE SHA3-256 INTERMEDIATE HASH   00330000
+         LA    R0,AES256C          LOAD CMAC-AES-256 FUNCTION CODE (20) 00340000
+CMACLP   KMAC  R2,R4               COMPUTE CMAC-AES-256                 00350000
+         JO    CMACLP              RETRY ON PARTIAL COMPLETION (CC=3)   00360000
+         LHI   R0,CPY_TRN          LOAD TRNG FROM COPYBOOK              00370000
+         PRNO  R2,R4               GENERATE TRUE RANDOM BYTES           00380000
+*--- CFG diamond branch meet: both paths agree on R0 = 20 (AES-256) --- 00390000
+         LTR   R5,R5               TEST BRANCH CONDITION                00400000
+         BZ    ALTCTR              TAKE ALTERNATE PATH                  00410000
+         LHI   R0,20               PATH A: AES-256-CTR                  00420000
+         J     JOINCTR             MERGE AT JOIN BLOCK                  00430000
+ALTCTR   LHI   R0,20               PATH B: AES-256-CTR                  00440000
+JOINCTR  KMCTR R2,R4,R6            CFG MEET RESOLVES AES-256-CTR        00450000
+*--- Insecure ECB mode & dynamic unresolved CPACF site ---------------- 00460000
+         LHI   R0,X'12'            AES-128-ECB (INSECURE MODE POLICY)   00470000
+         KM    R2,R4               ECB ENCRYPTION                       00480000
+         LR    R0,R9               DYNAMIC R0 FROM CALLER (UNRESOLVED)  00490000
+         KMO   R2,R4               UNRESOLVED CPACF-KMO-OFB             00500000
+*--- 2. ICSF CCA (direct + reentrant MF=(E,(1)) + key label), PKCS#11 - 00510000
+         CALL  CSNBHMAC,(RETCD,RSNCD,EXITLEN,EXITDATA,RULECNT,         X00520000
+               RULEARY,KEYID,TEXTLEN,TEXT,CHAINLEN,CHAINDAT,MACLEN,    X00530000
+               MACVAL),VL                                               00540000
+         LA    R2,SAERULE          LOAD AES-CBC PKCS-PAD RULE ARRAY     00550000
+         ST    R2,SAEPLIST+4       STORE RULE PTR INTO REENTRANT PLIST  00560000
+         LA    R3,PAYKEYLB         LOAD 64-BYTE CKDS KEY LABEL          00570000
+         ST    R3,SAEPLIST+8       STORE KEY LABEL PTR INTO PLIST       00580000
+         LA    R1,SAEPLIST         POINT R1 TO PARAMETER LIST           00590000
+         CALL  CSNBSAE,(RETCD,RSNCD),VL,MF=(E,(1))                      00600000
+         CALL  CSFPSKD,(RETCD,RSNCD,CKM_AES_CBC_PAD),VL                 00610000
+*--- 3. RACF Keyring & PKI Services ----------------------------------- 00620000
+         CALL  IRRSDL00,(WORKA,ALET,SAF_RC,ALET,RACF_RC,ALET,RACF_RSN, X00630000
+               FUNC,OPTION,RINGNAME),VL                                 00640000
+         LINK  EP=IRRSPX00         INVOKE RACF PKI SERVICES             00650000
+*--- 4. Custom site crypto macro (configured via cbom-hlasm.toml) ----- 00660000
+         CORPENCR KEY=PAYKEYLB,MODE=GCM                                 00670000
+         MVC   WORKBUF+4(L'AESKEY,R3),AESKEY                            00680000
+         LCLC  &ALG                MACRO SYMBOLIC PARAMETER EXAMPLE     00690000
+         DROP  R11,R12                                                  00700000
+         LTORG                                                          00710000
+*--- Static data, key labels, and hardcoded crypto material ----------- 00720000
+CONSTS   LOCTR                                                          00730000
+         CNOP  0,4                                                      00740000
+SAERULE  DC    CL8'AES     ',CL8'CBC     ',CL8'PKCS-PAD'                00750000
+PAYKEYLB DC    CL64'PAYROLL.MASTER.AES256.KEY'                          00760000
+AESKEY   DC    XL16'00112233445566778899AABBCCDDEEFF'                   00770000
+CBC_IV   DC    (2)XL8'A1B2C3D4E5F60718'  DUP-EXPR 128-BIT IV            00780000
+DYNSTR   DC    CL(KEYLEN)' '       LEN-EXPR CHARACTER BUFFER            00790000
+OFFTAB   DC    S(SAERULE),Y(ENDLBL-PAYCRYPT)                            00800000
+         ORG   *-2                                                      00810000
+ENDLBL   DS    0H                                                       00820000
+*---------------------------------------------------------------------* 00830000
+* PAYPQC - ASYMMETRIC ECC & NIST POST-QUANTUM CRYPTOGRAPHY (RSECT)    * 00840000
+*---------------------------------------------------------------------* 00850000
+PAYPQC   RSECT                                                          00860000
+         LHI   R0,2                ECDSA-P384 SIGN (QUANTUM-VULNERABLE) 00870000
+         KDSA  R2,R4               COMPUTE ECDSA-P384 SIGNATURE         00880000
+         LHI   R0,32               PROTECTED X25519 KEY (PCKMO)         00890000
+         PCKMO                     PERFORM CRYPTO KEY MGMT OPERATION    00900000
+         LA    R1,PQCPARMS         LOAD STATIC DC A(...) PLIST          00910000
+         L     R15,=V(CSNDDSG)     LOAD ICSF DIGITAL SIGN VIA V-CON     00920000
+         CALL  (15),(RETCD,RSNCD),VL,MF=(E,(1))                         00930000
+         CALL  CSNFPKG,(RETCD,RSNCD,CPY_KEM,KEMKEY),VL                  00940000
+         CALL  CSNDEDH,(RETCD,RSNCD,ECCRULE),VL                         00950000
+PQCPARMS DC    A(RETCD,RSNCD,PQCRULE)                                   00960000
+PQCRULE  DC    CL10'ML-DSA-65 '    NIST PQC ML-DSA-65 RULE              00970000
+ECCRULE  DC    CL8'PRIME   ',CL8'P-384   '                              00980000
+*---------------------------------------------------------------------* 00990000
+* PAYTLS - SYSTEM SSL (GSK*) CIPHER SUITES & z/OS AT-TLS              * 01000000
+*---------------------------------------------------------------------* 01010000
+PAYTLS   CSECT                                                          01020000
+         CALL  GSK_ENVIRONMENT_OPEN,(ENVHDL),VL                         01030000
+         CALL  GSK_ATTRIBUTE_SET_ENUM,(ENVHDL,GSK_PROTOCOL_TLSV1_3,    X01040000
+               GSK_PROTOCOL_TLSV1_3_ON),VL                              01050000
+         CALL  GSK_ATTRIBUTE_SET_ENUM,(ENVHDL,GSK_PROTOCOL_TLSV1_0,    X01060000
+               GSK_PROTOCOL_TLSV1_0_ON),VL                              01070000
+         CALL  GSK_ATTRIBUTE_SET_BUFFER,(ENVHDL,                       X01080000
+               GSK_V3_CIPHER_SPECS_EXPANDED,CIPHLIST),VL                01090000
+         CALL  BPX1IOC,(SOCKFD,SIOCTTLSCTL,ARGLEN,TTLSAREA),VL          01100000
+CIPHLIST DC    CL16'13011302C02FC030' TLS 1.3 + ECDHE-AEAD SUITES       01110000
+*---------------------------------------------------------------------* 01120000
+* PAYLEG - LEGACY BATCH MODULE (SUPPRESSED VIA cbom-hlasm.toml)       * 01130000
+*---------------------------------------------------------------------* 01140000
+PAYLEG   CSECT                                                          01150000
+         LHI   R0,1                LEGACY SINGLE-DES (DEA-CBC)          01160000
+         KMC   R2,R4               DECRYPT LEGACY ARCHIVE RECORD        01170000
+WORKAREA DSECT                                                          01180000
+SAEPLIST DS    4F                                                       01190000
+WORKBUF  DS    CL64                                                     01200000
+RETCD    DS    F                                                        01210000
+RSNCD    DS    F                                                        01220000
+         END   PAYCRYPT                                                 01230000

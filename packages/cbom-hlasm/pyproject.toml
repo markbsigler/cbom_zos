@@ -1,0 +1,113 @@
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "cbom-hlasm"
+version = "0.1.0"
+description = "ANTLR4-based static scanner generating CycloneDX 1.6 CBOMs from IBM HLASM source code"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security :: Cryptography",
+    "Typing :: Typed",
+]
+dependencies = [
+    # Must match ANTLR4_TOOLS_ANTLR_VERSION used to generate grammar/HLASMCrypto.g4
+    "antlr4-python3-runtime==4.13.2",
+]
+
+[project.optional-dependencies]
+validate = [
+    "jsonschema>=4.23",
+]
+
+[project.scripts]
+cbom-hlasm = "cbom_hlasm.cli:main"
+
+[dependency-groups]
+dev = [
+    "antlr4-tools>=0.2.1",
+    "jsonschema>=4.23",
+    "mypy>=1.15",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.15",
+    "types-jsonschema>=4.23",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+extend-exclude = ["src/cbom_hlasm/generated"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "UP",
+    "B",
+    "SIM",
+    "C4",
+    "PIE",
+    "PT",
+    "RUF",
+    "PTH",
+    "ANN",
+    "C90",
+    "PL",
+    "S",
+    "DTZ",
+    "RET",
+    "ARG",
+    "TRY",
+    "N",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004"]
+"src/cbom_hlasm/listener.py" = ["N802"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+exclude = ["^src/cbom_hlasm/generated/"]
+
+[[tool.mypy.overrides]]
+module = ["antlr4.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["cbom_hlasm.generated.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = ["cbom_hlasm.listener", "cbom_hlasm.scanner"]
+disallow_subclassing_any = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+
+[tool.coverage.run]
+source = ["cbom_hlasm"]
+omit = ["src/cbom_hlasm/generated/*"]
+
+[tool.coverage.report]
+show_missing = true
+

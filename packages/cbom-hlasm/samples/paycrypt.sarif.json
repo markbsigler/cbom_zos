@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "cbom-hlasm",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/CycloneDX/specification",
+          "rules": [
+            {
+              "id": "HLASM-CRYPTO-001",
+              "name": "WeakOrDeprecatedAlgorithm",
+              "shortDescription": {
+                "text": "Weak or deprecated cryptographic algorithm"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "HLASM-CRYPTO-002",
+              "name": "InsecureCipherMode",
+              "shortDescription": {
+                "text": "Insecure block cipher mode (ECB)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "HLASM-CRYPTO-003",
+              "name": "HardcodedCryptographicMaterial",
+              "shortDescription": {
+                "text": "Hardcoded cryptographic key or IV in HLASM DC statement"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "HLASM-CRYPTO-004",
+              "name": "DeprecatedTLSProtocol",
+              "shortDescription": {
+                "text": "Deprecated SSL/TLS protocol version"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "HLASM-CRYPTO-005",
+              "name": "QuantumVulnerableAsymmetric",
+              "shortDescription": {
+                "text": "Quantum-vulnerable asymmetric cryptography (Shor-susceptible)"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "HLASM-CRYPTO-006",
+              "name": "UnresolvedCryptoCallSite",
+              "shortDescription": {
+                "text": "Unresolved CPACF R0 function code or ICSF RULEARY"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "HLASM-CRYPTO-007",
+              "name": "CryptographicAssetInventory",
+              "shortDescription": {
+                "text": "Informational cryptographic asset inventory entry"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "HLASM-CRYPTO-003",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded crypto material 'CPY_SALT' detected in DC. Move key/IV material out of source code into ICSF CKDS/PKDS or RACF keyrings."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/maclib/PAYDEFS.cpy"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "CPY_SALT",
+            "risk": "critical",
+            "quantumStatus": "review-required",
+            "csect": ""
+          }
+        },
+        {
+          "ruleId": "HLASM-CRYPTO-002",
+          "level": "error",
+          "message": {
+            "text": "Block cipher 'AES-128' uses insecure ECB mode. Replace ECB with authenticated encryption (AES-256-GCM)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/paycrypt.hlasm"
+                },
+                "region": {
+                  "startLine": 48
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "AES-128",
+            "risk": "critical",
+            "quantumStatus": "review-required",
+            "csect": "PAYCRYPT"
+          }
+        },
+        {
+          "ruleId": "HLASM-CRYPTO-003",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded crypto material 'AESKEY' detected in DC. Move key/IV material out of source code into ICSF CKDS/PKDS or RACF keyrings."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/paycrypt.hlasm"
+                },
+                "region": {
+                  "startLine": 77
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "AESKEY",
+            "risk": "critical",
+            "quantumStatus": "review-required",
+            "csect": "PAYCRYPT"
+          }
+        },
+        {
+          "ruleId": "HLASM-CRYPTO-003",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded crypto material 'CBC_IV' detected in DC. Move key/IV material out of source code into ICSF CKDS/PKDS or RACF keyrings."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/paycrypt.hlasm"
+                },
+                "region": {
+                  "startLine": 78
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "CBC_IV",
+            "risk": "critical",
+            "quantumStatus": "review-required",
+            "csect": "PAYCRYPT"
+          }
+        },
+        {
+          "ruleId": "HLASM-CRYPTO-005",
+          "level": "warning",
+          "message": {
+            "text": "Quantum-vulnerable asymmetric algorithm 'ECDSA-P384' (NIST quantum security level 0). Plan migration to NIST PQC algorithms (ML-KEM / ML-DSA) via ICSF."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/paycrypt.hlasm"
+                },
+                "region": {
+                  "startLine": 88
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "ECDSA-P384",
+            "risk": "high",
+            "quantumStatus": "quantum-vulnerable",
+            "csect": "PAYPQC"
+          }
+        },
+        {
+          "ruleId": "HLASM-CRYPTO-005",
+          "level": "warning",
+          "message": {
+            "text": "Quantum-vulnerable asymmetric algorithm 'PCKMO-ECC-P256-KeyWrap' (NIST quantum security level 0). Plan migration to NIST PQC algorithms (ML-KEM / ML-DSA) via ICSF."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/paycrypt.hlasm"
+                },
+                "region": {
+                  "startLine": 90
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "PCKMO-ECC-P256-KeyWrap",
+            "risk": "high",
+            "quantumStatus": "quantum-vulnerable",
+            "csect": "PAYPQC"
+          }
+        },
+        {
+          "ruleId": "HLASM-CRYPTO-005",
+          "level": "warning",
+          "message": {
+            "text": "Quantum-vulnerable asymmetric algorithm 'ICSF-ECC-Diffie-Hellman' (NIST quantum security level 0). Plan migration to NIST PQC algorithms (ML-KEM / ML-DSA) via ICSF."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/paycrypt.hlasm"
+                },
+                "region": {
+                  "startLine": 95
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "ICSF-ECC-Diffie-Hellman",
+            "risk": "high",
+            "quantumStatus": "quantum-vulnerable",
+            "csect": "PAYPQC"
+          }
+        },
+        {
+          "ruleId": "HLASM-CRYPTO-004",
+          "level": "error",
+          "message": {
+            "text": "Deprecated SSL/TLS protocol version '1.0' referenced by System-SSL TLS 1.0 (GSK_PROTOCOL_TLSV1_0). Upgrade System SSL configuration to TLS 1.3 (or TLS 1.2)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/paycrypt.hlasm"
+                },
+                "region": {
+                  "startLine": 106,
+                  "endLine": 107
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "System-SSL TLS 1.0 (GSK_PROTOCOL_TLSV1_0)",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYTLS"
+          }
+        },
+        {
+          "ruleId": "HLASM-CRYPTO-001",
+          "level": "error",
+          "message": {
+            "text": "Deprecated or weak cryptographic algorithm 'DEA-CBC'. Migrate to AES-256-GCM/CBC, SHA-256/SHA-512, or SHA-3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/paycrypt.hlasm"
+                },
+                "region": {
+                  "startLine": 117
+                }
+              }
+            }
+          ],
+          "properties": {
+            "assetName": "DEA-CBC",
+            "risk": "critical",
+            "quantumStatus": "broken",
+            "csect": "PAYLEG",
+            "suppressed": "true"
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "justification": "Legacy DEA-CBC decryption in PAYLEG scheduled for decommission (CHG-4021)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

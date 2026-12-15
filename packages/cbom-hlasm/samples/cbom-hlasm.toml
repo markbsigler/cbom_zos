@@ -1,0 +1,27 @@
+# Sample cbom-hlasm policy, custom macro, and suppression configuration.
+# Use with:
+#   cbom-hlasm samples/paycrypt.hlasm -I samples/maclib --config samples/cbom-hlasm.toml
+
+[policy.overrides]
+# Downgrade dynamic/unresolved CPACF call sites after manual architecture review
+"HLASM-CRYPTO-006" = "low"
+
+[[custom_macros]]
+opcode = "CORPENCR"
+name = "CORP-AES-256-GCM"
+asset_type = "algorithm"
+primitive = "ae"
+mode = "gcm"
+parameter_set_id = "256"
+oid = "2.16.840.1.101.3.4.1.46"
+classical_security_level = 256
+nist_quantum_security_level = 1
+crypto_functions = ["encrypt", "decrypt"]
+execution_environment = "hardware"
+
+[[suppressions]]
+reason = "Legacy DEA-CBC decryption in PAYLEG scheduled for decommission (CHG-4021)"
+asset = "DEA-CBC"
+csect = "PAYLEG"
+rule_id = "HLASM-CRYPTO-001"
+expires = "2027-12-31"

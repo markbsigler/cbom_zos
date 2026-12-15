@@ -1,0 +1,1426 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:ba2be7bf-e4cf-4057-ba2d-c72e72186e99",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-11T16:41:38.691068+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "cbom-hlasm",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "app-bec08085-a796-4e15-9c51-3972f84d7487",
+      "type": "application",
+      "name": "PAYROLL-CRYPTO",
+      "version": "2.4.0"
+    },
+    "properties": [
+      {
+        "name": "cbom:hlasm:files-scanned",
+        "value": "1"
+      },
+      {
+        "name": "cbom:hlasm:findings-total",
+        "value": "36"
+      },
+      {
+        "name": "cbom:hlasm:unresolved-sites",
+        "value": "2"
+      },
+      {
+        "name": "cbom:hlasm:parse-errors",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "bom-ref": "csect-PAYCRYPT",
+      "type": "library",
+      "name": "PAYCRYPT",
+      "properties": [
+        {
+          "name": "cbom:hlasm:component-kind",
+          "value": "csect"
+        }
+      ]
+    },
+    {
+      "bom-ref": "csect-PAYPQC",
+      "type": "library",
+      "name": "PAYPQC",
+      "properties": [
+        {
+          "name": "cbom:hlasm:component-kind",
+          "value": "csect"
+        }
+      ]
+    },
+    {
+      "bom-ref": "csect-PAYTLS",
+      "type": "library",
+      "name": "PAYTLS",
+      "properties": [
+        {
+          "name": "cbom:hlasm:component-kind",
+          "value": "csect"
+        }
+      ]
+    },
+    {
+      "bom-ref": "csect-PAYLEG",
+      "type": "library",
+      "name": "PAYLEG",
+      "properties": [
+        {
+          "name": "cbom:hlasm:component-kind",
+          "value": "csect"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-ec7e1429-a1a2-4625-a1db-075c69e0289f",
+      "type": "cryptographic-asset",
+      "name": "CPY_SALT",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "salt",
+          "size": 128,
+          "securedBy": {
+            "mechanism": "None"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/maclib/PAYDEFS.cpy",
+            "line": 9,
+            "symbol": "CPY_SALT, DC",
+            "additionalContext": "CPY_SALT DC    XL16'FEDCBA98765432100123456789ABCDEF'  SHARED SALT"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:hardcoded",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-df64ffdd-3876-49d7-ab88-3460534d3d4a",
+      "type": "cryptographic-asset",
+      "name": "AES-128-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "parameterSetIdentifier": "128",
+          "executionEnvironment": "hardware",
+          "mode": "cbc",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        },
+        "oid": "2.16.840.1.101.3.4.1.2"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 24,
+            "symbol": "KMC, R0=18",
+            "additionalContext": "CSECT=PAYCRYPT | KMC   R2,R4               ENCRYPT PAYLOAD BUFFER"
+          },
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 26,
+            "symbol": "KMC, R0=146",
+            "additionalContext": "CSECT=PAYCRYPT | KMC   R2,R4               DECRYPT PAYLOAD BUFFER"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KMC"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-0ddfd989-3b03-4225-b1be-db480362a88b",
+      "type": "cryptographic-asset",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt",
+            "tag"
+          ],
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "hardware",
+          "mode": "gcm",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.1.46"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 29,
+            "symbol": "KMA, R0=20",
+            "additionalContext": "CSECT=PAYCRYPT | KMA   R2,R4,R6            AES-256-GCM AUTHENTICATED ENCRYPT"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KMA"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-ab6f06ef-10e4-46f8-9b92-e6fa3a5f64cd",
+      "type": "cryptographic-asset",
+      "name": "SHA-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "parameterSetIdentifier": "512",
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.2.3"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 31,
+            "symbol": "KLMD, R0=3",
+            "additionalContext": "CSECT=PAYCRYPT | KLMD  R6,R8               FINALIZE SHA-512 MESSAGE DIGEST"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KLMD"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-c95c19ee-46a3-427b-b465-f3b985269262",
+      "type": "cryptographic-asset",
+      "name": "SHA3-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 2
+        },
+        "oid": "2.16.840.1.101.3.4.2.8"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 33,
+            "symbol": "KIMD, R0=33",
+            "additionalContext": "CSECT=PAYCRYPT | KIMD  R6,R8               COMPUTE SHA3-256 INTERMEDIATE HASH"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KIMD"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-8c9477c3-9ead-49ca-8db8-4a154e5ac602",
+      "type": "cryptographic-asset",
+      "name": "CMAC-AES-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "tag",
+            "verify"
+          ],
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 35,
+            "symbol": "KMAC, R0=20",
+            "additionalContext": "CSECT=PAYCRYPT | CMACLP   KMAC  R2,R4               COMPUTE CMAC-AES-256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KMAC"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-107c67de-8efd-4c79-bc48-95ecce1498d7",
+      "type": "cryptographic-asset",
+      "name": "CPACF-TRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "generate"
+          ],
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 38,
+            "symbol": "PRNO, R0=114",
+            "additionalContext": "CSECT=PAYCRYPT | PRNO  R2,R4               GENERATE TRUE RANDOM BYTES"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "PRNO"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-22e9e5c7-7aad-4e72-aff4-9620d3b84588",
+      "type": "cryptographic-asset",
+      "name": "AES-256-CTR",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt"
+          ],
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "hardware",
+          "mode": "ctr",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 45,
+            "symbol": "KMCTR, R0=20",
+            "additionalContext": "CSECT=PAYCRYPT | JOINCTR  KMCTR R2,R4,R6            CFG MEET RESOLVES AES-256-CTR"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KMCTR"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-dc18bc4e-8e24-4b9d-8ccf-e8544b94ab68",
+      "type": "cryptographic-asset",
+      "name": "AES-128",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt"
+          ],
+          "parameterSetIdentifier": "128",
+          "executionEnvironment": "hardware",
+          "mode": "ecb",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        },
+        "oid": "2.16.840.1.101.3.4.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 48,
+            "symbol": "KM, R0=18",
+            "additionalContext": "CSECT=PAYCRYPT | KM    R2,R4               ECB ENCRYPTION"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KM"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-867fcd44-2623-4031-91d0-b9c861c75dec",
+      "type": "cryptographic-asset",
+      "name": "CPACF-KMO-BlockCipher",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "executionEnvironment": "hardware",
+          "mode": "ofb"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 50,
+            "symbol": "KMO",
+            "additionalContext": "CSECT=PAYCRYPT | KMO   R2,R4               UNRESOLVED CPACF-KMO-OFB"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KMO"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-00a69402-0558-430d-b221-7d75fbb62717",
+      "type": "cryptographic-asset",
+      "name": "ICSF-HMAC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "tag",
+            "verify"
+          ],
+          "executionEnvironment": "hardware"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 52,
+            "symbol": "CALL, CSNBHMAC",
+            "additionalContext": "CSECT=PAYCRYPT | lines=52-54 | CALL  CSNBHMAC,(RETCD,RSNCD,EXITLEN,EXITDATA,RULECNT,RULEARY,KEYID,TEXTLEN,TEXT,CHAINLEN,CHAINDAT,MACLEN,MACVAL),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:icsf-service",
+          "value": "CSNBHMAC"
+        },
+        {
+          "name": "cbom:hlasm:icsf-api",
+          "value": "cca"
+        },
+        {
+          "name": "cbom:hlasm:addressing-mode",
+          "value": "31-bit"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-5f060280-7c20-4bf7-b7ae-909103732bd8",
+      "type": "cryptographic-asset",
+      "name": "AES-CBC (CSNBSAE)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt"
+          ],
+          "executionEnvironment": "hardware",
+          "mode": "cbc",
+          "padding": "pkcs7",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 60,
+            "symbol": "CALL, CSNBSAE",
+            "additionalContext": "CSECT=PAYCRYPT | CALL  CSNBSAE,(RETCD,RSNCD),VL,MF=(E,(1))"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:icsf-service",
+          "value": "CSNBSAE"
+        },
+        {
+          "name": "cbom:hlasm:icsf-api",
+          "value": "cca"
+        },
+        {
+          "name": "cbom:hlasm:addressing-mode",
+          "value": "31-bit"
+        },
+        {
+          "name": "cbom:hlasm:rule-array",
+          "value": "PAYROLL,MASTER,AES256,KEY,AES,CBC,PKCS-PAD"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-f4181054-9630-4061-bcb5-d8145308bad3",
+      "type": "cryptographic-asset",
+      "name": "ICSF-Key-Label (PAYROLL.MASTER.AES256.KEY)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "id": "PAYROLL.MASTER.AES256.KEY",
+          "state": "active",
+          "securedBy": {
+            "mechanism": "HSM"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 60,
+            "symbol": "CALL, CSNBSAE, PAYKEYLB",
+            "additionalContext": "CSECT=PAYCRYPT | CALL  CSNBSAE,(RETCD,RSNCD),VL,MF=(E,(1))"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:icsf-service",
+          "value": "CSNBSAE"
+        },
+        {
+          "name": "cbom:hlasm:key-store",
+          "value": "CKDS"
+        },
+        {
+          "name": "cbom:hlasm:key-label-symbol",
+          "value": "PAYKEYLB"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-50e5690a-9865-46b8-b74d-b9449a8174d1",
+      "type": "cryptographic-asset",
+      "name": "AES-CBC (CSFPSKD)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "decrypt"
+          ],
+          "executionEnvironment": "hardware",
+          "mode": "cbc",
+          "padding": "pkcs7",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 61,
+            "symbol": "CALL, CSFPSKD",
+            "additionalContext": "CSECT=PAYCRYPT | CALL  CSFPSKD,(RETCD,RSNCD,CKM_AES_CBC_PAD),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:icsf-service",
+          "value": "CSFPSKD"
+        },
+        {
+          "name": "cbom:hlasm:icsf-api",
+          "value": "pkcs11"
+        },
+        {
+          "name": "cbom:hlasm:addressing-mode",
+          "value": "31-bit"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-2dd49532-f322-483f-94cc-4708bc6f3b56",
+      "type": "cryptographic-asset",
+      "name": "RACF-R_datalib (IRRSDL00)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 63,
+            "symbol": "CALL, IRRSDL00",
+            "additionalContext": "CSECT=PAYCRYPT | lines=63-64 | CALL  IRRSDL00,(WORKA,ALET,SAF_RC,ALET,RACF_RC,ALET,RACF_RSN,FUNC,OPTION,RINGNAME),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:racf-service",
+          "value": "IRRSDL00"
+        },
+        {
+          "name": "cbom:hlasm:material-kind",
+          "value": "key-ring"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-44dc29b5-669a-4dc4-a398-b440d53f5ac6",
+      "type": "cryptographic-asset",
+      "name": "RACF-R_PKIServ (IRRSPX00)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 65,
+            "symbol": "LINK, IRRSPX00",
+            "additionalContext": "CSECT=PAYCRYPT | LINK  EP=IRRSPX00         INVOKE RACF PKI SERVICES"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:racf-service",
+          "value": "IRRSPX00"
+        },
+        {
+          "name": "cbom:hlasm:material-kind",
+          "value": "pki-service"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-66c67011-3a4b-4993-ad43-520f58e82ccc",
+      "type": "cryptographic-asset",
+      "name": "CORP-AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "parameterSetIdentifier": "256",
+          "executionEnvironment": "hardware",
+          "mode": "gcm",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 1
+        },
+        "oid": "2.16.840.1.101.3.4.1.46"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 67,
+            "symbol": "CORPENCR",
+            "additionalContext": "CSECT=PAYCRYPT | CORPENCR KEY=PAYKEYLB,MODE=GCM"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:custom-macro",
+          "value": "CORPENCR"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-4ec7103c-0240-43c7-8fe3-f3700367ff0e",
+      "type": "cryptographic-asset",
+      "name": "AESKEY",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "size": 128,
+          "securedBy": {
+            "mechanism": "None"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 77,
+            "symbol": "AESKEY, DC",
+            "additionalContext": "CSECT=PAYCRYPT | AESKEY   DC    XL16'00112233445566778899AABBCCDDEEFF'"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:hardcoded",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-319e6d89-ca90-4546-a8e9-12dc0280b144",
+      "type": "cryptographic-asset",
+      "name": "CBC_IV",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "initialization-vector",
+          "size": 128,
+          "securedBy": {
+            "mechanism": "None"
+          }
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 78,
+            "symbol": "CBC_IV, DC",
+            "additionalContext": "CSECT=PAYCRYPT | CBC_IV   DC    (2)XL8'A1B2C3D4E5F60718'  DUP-EXPR 128-BIT IV"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:hardcoded",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-745a0997-c9b2-41c5-b8ee-0f67899d872b",
+      "type": "cryptographic-asset",
+      "name": "ECDSA-P384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "verify"
+          ],
+          "parameterSetIdentifier": "384",
+          "curve": "secp384r1",
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.10045.4.3.3"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 88,
+            "symbol": "KDSA, R0=2",
+            "additionalContext": "CSECT=PAYPQC | KDSA  R2,R4               COMPUTE ECDSA-P384 SIGNATURE"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KDSA"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-457c713e-f2e0-47f6-875c-1ca211ba6629",
+      "type": "cryptographic-asset",
+      "name": "PCKMO-ECC-P256-KeyWrap",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "parameterSetIdentifier": "256",
+          "curve": "secp256r1",
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 90,
+            "symbol": "PCKMO, R0=32",
+            "additionalContext": "CSECT=PAYPQC | PCKMO                     PERFORM CRYPTO KEY MGMT OPERATION"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "PCKMO"
+        },
+        {
+          "name": "cbom:hlasm:key-protection",
+          "value": "protected"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-a2ce27c9-9fb7-4248-9437-678aa41a6f91",
+      "type": "cryptographic-asset",
+      "name": "ML-DSA-65 (CSNDDSG)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "sign"
+          ],
+          "parameterSetIdentifier": "65",
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        },
+        "oid": "2.16.840.1.101.3.4.3.18"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 93,
+            "symbol": "CALL, CSNDDSG",
+            "additionalContext": "CSECT=PAYPQC | CALL  (15),(RETCD,RSNCD),VL,MF=(E,(1))"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:icsf-service",
+          "value": "CSNDDSG"
+        },
+        {
+          "name": "cbom:hlasm:icsf-api",
+          "value": "cca-pka"
+        },
+        {
+          "name": "cbom:hlasm:addressing-mode",
+          "value": "31-bit"
+        },
+        {
+          "name": "cbom:hlasm:rule-array",
+          "value": "ML-DSA-65"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-201bf750-f3d8-4664-b940-d35d38000ea9",
+      "type": "cryptographic-asset",
+      "name": "ML-KEM-768 (CSNFPKG)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "parameterSetIdentifier": "768",
+          "executionEnvironment": "hardware",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3
+        },
+        "oid": "2.16.840.1.101.3.4.4.2"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 94,
+            "symbol": "CALL, CSNFPKG",
+            "additionalContext": "CSECT=PAYPQC | CALL  CSNFPKG,(RETCD,RSNCD,CPY_KEM,KEMKEY),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:icsf-service",
+          "value": "CSNFPKG"
+        },
+        {
+          "name": "cbom:hlasm:icsf-api",
+          "value": "cca-pka"
+        },
+        {
+          "name": "cbom:hlasm:addressing-mode",
+          "value": "64-bit"
+        },
+        {
+          "name": "cbom:hlasm:rule-array",
+          "value": "ML-KEM-768,ML-KEM"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-4158049d-267e-4d36-b873-c9f237e7050a",
+      "type": "cryptographic-asset",
+      "name": "ICSF-ECC-Diffie-Hellman",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "keyderive"
+          ],
+          "executionEnvironment": "hardware",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 95,
+            "symbol": "CALL, CSNDEDH",
+            "additionalContext": "CSECT=PAYPQC | CALL  CSNDEDH,(RETCD,RSNCD,ECCRULE),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:icsf-service",
+          "value": "CSNDEDH"
+        },
+        {
+          "name": "cbom:hlasm:icsf-api",
+          "value": "cca-pka"
+        },
+        {
+          "name": "cbom:hlasm:addressing-mode",
+          "value": "31-bit"
+        },
+        {
+          "name": "cbom:hlasm:rule-array",
+          "value": "PRIME,P-384"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-2cb2b597-6cc1-4916-b97f-58217682c28e",
+      "type": "cryptographic-asset",
+      "name": "System-SSL (GSK_ENVIRONMENT_OPEN)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 103,
+            "symbol": "CALL, GSK_ENVIRONMENT_OPEN",
+            "additionalContext": "CSECT=PAYTLS | CALL  GSK_ENVIRONMENT_OPEN,(ENVHDL),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:gsk-symbol",
+          "value": "GSK_ENVIRONMENT_OPEN"
+        },
+        {
+          "name": "cbom:hlasm:gsk-category",
+          "value": "tls-session"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-4ea617a1-25b4-49dd-b7d7-7e888cec38f9",
+      "type": "cryptographic-asset",
+      "name": "System-SSL (GSK_ATTRIBUTE_SET_ENUM)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 104,
+            "symbol": "CALL, GSK_ATTRIBUTE_SET_ENUM",
+            "additionalContext": "CSECT=PAYTLS | lines=104-105 | CALL  GSK_ATTRIBUTE_SET_ENUM,(ENVHDL,GSK_PROTOCOL_TLSV1_3,GSK_PROTOCOL_TLSV1_3_ON),VL"
+          },
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 106,
+            "symbol": "CALL, GSK_ATTRIBUTE_SET_ENUM",
+            "additionalContext": "CSECT=PAYTLS | lines=106-107 | CALL  GSK_ATTRIBUTE_SET_ENUM,(ENVHDL,GSK_PROTOCOL_TLSV1_0,GSK_PROTOCOL_TLSV1_0_ON),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:gsk-symbol",
+          "value": "GSK_ATTRIBUTE_SET_ENUM"
+        },
+        {
+          "name": "cbom:hlasm:gsk-category",
+          "value": "tls-session"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-bb00ed88-275a-4cc2-a87b-8177072ab127",
+      "type": "cryptographic-asset",
+      "name": "System-SSL TLS 1.3 (GSK_PROTOCOL_TLSV1_3)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 104,
+            "symbol": "CALL, GSK_PROTOCOL_TLSV1_3",
+            "additionalContext": "CSECT=PAYTLS | lines=104-105 | CALL  GSK_ATTRIBUTE_SET_ENUM,(ENVHDL,GSK_PROTOCOL_TLSV1_3,GSK_PROTOCOL_TLSV1_3_ON),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:gsk-symbol",
+          "value": "GSK_PROTOCOL_TLSV1_3"
+        },
+        {
+          "name": "cbom:hlasm:gsk-category",
+          "value": "tls-version"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-4cb89b1b-8d4a-4b5d-98e9-602691105ca0",
+      "type": "cryptographic-asset",
+      "name": "System-SSL (GSK_PROTOCOL_TLSV1_3_ON)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 104,
+            "symbol": "CALL, GSK_PROTOCOL_TLSV1_3_ON",
+            "additionalContext": "CSECT=PAYTLS | lines=104-105 | CALL  GSK_ATTRIBUTE_SET_ENUM,(ENVHDL,GSK_PROTOCOL_TLSV1_3,GSK_PROTOCOL_TLSV1_3_ON),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:gsk-symbol",
+          "value": "GSK_PROTOCOL_TLSV1_3_ON"
+        },
+        {
+          "name": "cbom:hlasm:gsk-category",
+          "value": "tls-session"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-3822c601-c990-4623-ab02-832cbada1f7c",
+      "type": "cryptographic-asset",
+      "name": "System-SSL TLS 1.0 (GSK_PROTOCOL_TLSV1_0)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.0"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 106,
+            "symbol": "CALL, GSK_PROTOCOL_TLSV1_0",
+            "additionalContext": "CSECT=PAYTLS | lines=106-107 | CALL  GSK_ATTRIBUTE_SET_ENUM,(ENVHDL,GSK_PROTOCOL_TLSV1_0,GSK_PROTOCOL_TLSV1_0_ON),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:gsk-symbol",
+          "value": "GSK_PROTOCOL_TLSV1_0"
+        },
+        {
+          "name": "cbom:hlasm:gsk-category",
+          "value": "tls-version"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-58b4b253-8f6a-4599-83bd-1fd27c57eb25",
+      "type": "cryptographic-asset",
+      "name": "System-SSL (GSK_PROTOCOL_TLSV1_0_ON)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 106,
+            "symbol": "CALL, GSK_PROTOCOL_TLSV1_0_ON",
+            "additionalContext": "CSECT=PAYTLS | lines=106-107 | CALL  GSK_ATTRIBUTE_SET_ENUM,(ENVHDL,GSK_PROTOCOL_TLSV1_0,GSK_PROTOCOL_TLSV1_0_ON),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:gsk-symbol",
+          "value": "GSK_PROTOCOL_TLSV1_0_ON"
+        },
+        {
+          "name": "cbom:hlasm:gsk-category",
+          "value": "tls-session"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-c00849fc-1a7e-4c32-874d-da7bb99cb2a1",
+      "type": "cryptographic-asset",
+      "name": "System-SSL (GSK_ATTRIBUTE_SET_BUFFER)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 108,
+            "symbol": "CALL, GSK_ATTRIBUTE_SET_BUFFER",
+            "additionalContext": "CSECT=PAYTLS | lines=108-109 | CALL  GSK_ATTRIBUTE_SET_BUFFER,(ENVHDL,GSK_V3_CIPHER_SPECS_EXPANDED,CIPHLIST),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:gsk-symbol",
+          "value": "GSK_ATTRIBUTE_SET_BUFFER"
+        },
+        {
+          "name": "cbom:hlasm:gsk-category",
+          "value": "tls-session"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-f4ca2c94-616b-4629-9abc-c6adde68d336",
+      "type": "cryptographic-asset",
+      "name": "System-SSL (GSK_V3_CIPHER_SPECS_EXPANDED)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_128_GCM_SHA256",
+              "identifiers": [
+                "0x13",
+                "0x01"
+              ]
+            },
+            {
+              "name": "TLS_AES_256_GCM_SHA384",
+              "identifiers": [
+                "0x13",
+                "0x02"
+              ]
+            },
+            {
+              "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+              "identifiers": [
+                "0xC0",
+                "0x2F"
+              ]
+            },
+            {
+              "name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+              "identifiers": [
+                "0xC0",
+                "0x30"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 108,
+            "symbol": "CALL, GSK_V3_CIPHER_SPECS_EXPANDED",
+            "additionalContext": "CSECT=PAYTLS | lines=108-109 | CALL  GSK_ATTRIBUTE_SET_BUFFER,(ENVHDL,GSK_V3_CIPHER_SPECS_EXPANDED,CIPHLIST),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:gsk-symbol",
+          "value": "GSK_V3_CIPHER_SPECS_EXPANDED"
+        },
+        {
+          "name": "cbom:hlasm:gsk-category",
+          "value": "tls-session"
+        },
+        {
+          "name": "cbom:hlasm:cipher-suites",
+          "value": "TLS_AES_128_GCM_SHA256,TLS_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-b5a67dd0-df1e-47e5-a0b2-6add3a42e175",
+      "type": "cryptographic-asset",
+      "name": "zOS-AT-TLS (SIOCTTLSCTL)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 110,
+            "symbol": "CALL, SIOCTTLSCTL",
+            "additionalContext": "CSECT=PAYTLS | CALL  BPX1IOC,(SOCKFD,SIOCTTLSCTL,ARGLEN,TTLSAREA),VL"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:attls-symbol",
+          "value": "SIOCTTLSCTL"
+        },
+        {
+          "name": "cbom:hlasm:protocol-layer",
+          "value": "at-tls"
+        }
+      ]
+    },
+    {
+      "bom-ref": "crypto-372866be-2a8c-4862-a3a7-43a858c94698",
+      "type": "cryptographic-asset",
+      "name": "DEA-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "implementationPlatform": "s390x",
+          "cryptoFunctions": [
+            "encrypt"
+          ],
+          "parameterSetIdentifier": "56",
+          "executionEnvironment": "hardware",
+          "mode": "cbc",
+          "classicalSecurityLevel": 56,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.3.14.3.2.7"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "samples/paycrypt.hlasm",
+            "line": 117,
+            "symbol": "KMC, R0=1",
+            "additionalContext": "CSECT=PAYLEG | KMC   R2,R4               DECRYPT LEGACY ARCHIVE RECORD"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:hlasm:cpacf-opcode",
+          "value": "KMC"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app-bec08085-a796-4e15-9c51-3972f84d7487",
+      "dependsOn": [
+        "csect-PAYCRYPT",
+        "csect-PAYPQC",
+        "csect-PAYTLS",
+        "csect-PAYLEG",
+        "crypto-ec7e1429-a1a2-4625-a1db-075c69e0289f"
+      ]
+    },
+    {
+      "ref": "csect-PAYCRYPT",
+      "dependsOn": [
+        "crypto-df64ffdd-3876-49d7-ab88-3460534d3d4a",
+        "crypto-0ddfd989-3b03-4225-b1be-db480362a88b",
+        "crypto-ab6f06ef-10e4-46f8-9b92-e6fa3a5f64cd",
+        "crypto-c95c19ee-46a3-427b-b465-f3b985269262",
+        "crypto-8c9477c3-9ead-49ca-8db8-4a154e5ac602",
+        "crypto-107c67de-8efd-4c79-bc48-95ecce1498d7",
+        "crypto-22e9e5c7-7aad-4e72-aff4-9620d3b84588",
+        "crypto-dc18bc4e-8e24-4b9d-8ccf-e8544b94ab68",
+        "crypto-867fcd44-2623-4031-91d0-b9c861c75dec",
+        "crypto-00a69402-0558-430d-b221-7d75fbb62717",
+        "crypto-5f060280-7c20-4bf7-b7ae-909103732bd8",
+        "crypto-f4181054-9630-4061-bcb5-d8145308bad3",
+        "crypto-50e5690a-9865-46b8-b74d-b9449a8174d1",
+        "crypto-2dd49532-f322-483f-94cc-4708bc6f3b56",
+        "crypto-44dc29b5-669a-4dc4-a398-b440d53f5ac6",
+        "crypto-66c67011-3a4b-4993-ad43-520f58e82ccc",
+        "crypto-4ec7103c-0240-43c7-8fe3-f3700367ff0e",
+        "crypto-319e6d89-ca90-4546-a8e9-12dc0280b144"
+      ]
+    },
+    {
+      "ref": "csect-PAYPQC",
+      "dependsOn": [
+        "crypto-745a0997-c9b2-41c5-b8ee-0f67899d872b",
+        "crypto-457c713e-f2e0-47f6-875c-1ca211ba6629",
+        "crypto-a2ce27c9-9fb7-4248-9437-678aa41a6f91",
+        "crypto-201bf750-f3d8-4664-b940-d35d38000ea9",
+        "crypto-4158049d-267e-4d36-b873-c9f237e7050a"
+      ]
+    },
+    {
+      "ref": "csect-PAYTLS",
+      "dependsOn": [
+        "crypto-2cb2b597-6cc1-4916-b97f-58217682c28e",
+        "crypto-4ea617a1-25b4-49dd-b7d7-7e888cec38f9",
+        "crypto-bb00ed88-275a-4cc2-a87b-8177072ab127",
+        "crypto-4cb89b1b-8d4a-4b5d-98e9-602691105ca0",
+        "crypto-3822c601-c990-4623-ab02-832cbada1f7c",
+        "crypto-58b4b253-8f6a-4599-83bd-1fd27c57eb25",
+        "crypto-c00849fc-1a7e-4c32-874d-da7bb99cb2a1",
+        "crypto-f4ca2c94-616b-4629-9abc-c6adde68d336",
+        "crypto-b5a67dd0-df1e-47e5-a0b2-6add3a42e175"
+      ]
+    },
+    {
+      "ref": "csect-PAYLEG",
+      "dependsOn": [
+        "crypto-372866be-2a8c-4862-a3a7-43a858c94698"
+      ]
+    }
+  ]
+}
