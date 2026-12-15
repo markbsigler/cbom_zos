@@ -1,0 +1,40 @@
+pyproject.toml
+  s_7dcdc14ff790cf::t_905bc0a5d6e99d 11-14,43-46
+  s_7dcdc14ff790cf::t_2ffe0cc89d0546 47
+Makefile
+  s_7dcdc14ff790cf::t_7141644a145277 1-5,7-12,14-16,18,21-28,30,32,36,41,44-51,53,55,67-75,77,79-81
+packages/cbom-db2/pyproject.toml
+  s_7dcdc14ff790cf::t_bd6796edff64f5 2-3,9
+packages/cbom-ims/pyproject.toml
+  s_7dcdc14ff790cf::t_5890c2b5745c4f 2-3,9
+Dockerfile
+  s_7dcdc14ff790cf::t_fffd8b00132726 17
+packages/cbom-jcl/pyproject.toml
+  s_7dcdc14ff790cf::t_baa31f5564e030 2-3,9
+packages/cbom-cics/pyproject.toml
+  s_7dcdc14ff790cf::t_168c92ab5d417a 2-3,9
+THIRD-PARTY-LICENSES.md
+  s_7dcdc14ff790cf::t_2a5cb9f47b66bc 1-197
+README.md
+  s_7dcdc14ff790cf::t_ffeed0694a4d53 3-7,21,23-24,26,79,84-86,90-92,96,103-119,127-128,132,137-143,147-148,151-159,168-174,194,199-206,212,218-243,253-256,284
+packages/cbom-core/src/cbom_core/cli.py
+  s_7dcdc14ff790cf::t_71d66be0451b73 158
+packages/cbom-core/tests/test_core.py
+  s_7dcdc14ff790cf::t_a4e1858f084034 281-286,288-289
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "64ab09ff79a7f451589d9e66f6dc9020c3912668",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
