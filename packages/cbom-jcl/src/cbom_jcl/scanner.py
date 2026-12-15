@@ -17,6 +17,7 @@ from cbom_core.models import (
     EmbeddedBlock,
     ExecutionEnvironment,
     MaterialType,
+    ParseDiagnostic,
 )
 from cbom_core.plugins import PluginRegistry, PluginScanResult, ScanContext
 from cbom_core.zos_catalog_helpers import build_key_label_finding
@@ -315,6 +316,7 @@ def _scan_inline_blocks(  # noqa: PLR0913
     unit_type: str,
     ctx: ScanContext | None,
     registry: PluginRegistry | None,
+    diagnostics: list[ParseDiagnostic],
 ) -> list[CryptoFinding]:
     """Scan inline JCL DD * blocks (CSFKGUP, IDCAMS, RACDCERT, AT-TLS)."""
     findings: list[CryptoFinding] = []
@@ -362,7 +364,9 @@ def _scan_inline_blocks(  # noqa: PLR0913
                 unit_name=unit_name,
                 unit_type=unit_type,
             )
-            findings.extend(registry.scan_embedded(eb, ctx).findings)
+            sub = registry.scan_embedded(eb, ctx)
+            findings.extend(sub.findings)
+            diagnostics.extend(sub.diagnostics)
 
         if _ATTLS_SNIFF_RE.search(block.body):
             findings.extend(
@@ -602,14 +606,13 @@ def _scan_jcl_cards(
     return findings, inline_blocks
 
 
-def scan_jcl_source(
+def _scan_jcl_detailed(
     text: str,
     *,
-    file_path: str = "<memory>",
-    ctx: ScanContext | None = None,
-    registry: PluginRegistry | None = None,
-) -> list[CryptoFinding]:
-    """Scan IBM z/OS JCL / PROC source text and return cryptographic findings."""
+    file_path: str,
+    ctx: ScanContext | None,
+    registry: PluginRegistry | None,
+) -> PluginScanResult:
     lines = text.splitlines()
     unit_name, unit_type = _extract_jcl_unit(lines, file_path)
     findings, inline_blocks = _scan_jcl_cards(
@@ -618,6 +621,7 @@ def scan_jcl_source(
         unit_name=unit_name,
         unit_type=unit_type,
     )
+    diagnostics: list[ParseDiagnostic] = []
     findings.extend(
         _scan_inline_blocks(
             inline_blocks,
@@ -626,9 +630,25 @@ def scan_jcl_source(
             unit_type=unit_type,
             ctx=ctx,
             registry=registry,
+            diagnostics=diagnostics,
         )
     )
-    return findings
+    return PluginScanResult(findings=tuple(findings), diagnostics=tuple(diagnostics))
+
+
+def scan_jcl_source(
+    text: str,
+    *,
+    file_path: str = "<memory>",
+    ctx: ScanContext | None = None,
+    registry: PluginRegistry | None = None,
+) -> list[CryptoFinding]:
+    """Scan IBM z/OS JCL / PROC source text and return cryptographic findings."""
+    return list(
+        _scan_jcl_detailed(
+            text, file_path=file_path, ctx=ctx, registry=registry
+        ).findings
+    )
 
 
 class JclScannerPlugin:
@@ -649,13 +669,12 @@ class JclScannerPlugin:
         return 0.0
 
     def scan_file(self, ctx: ScanContext) -> PluginScanResult:
-        findings = scan_jcl_source(
+        return _scan_jcl_detailed(
             ctx.text,
             file_path=str(ctx.file_path),
             ctx=ctx,
             registry=ctx.registry,
         )
-        return PluginScanResult(findings=tuple(findings))
 
 
 class AttlsScannerPlugin:

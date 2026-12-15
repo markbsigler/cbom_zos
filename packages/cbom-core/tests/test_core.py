@@ -698,3 +698,30 @@ def test_orchestrator_parallel_jobs_exclude_and_missing_target(
     par = scan_paths([f1, f2], jobs=2)
     assert par.files_scanned == 2
     assert len(par.findings) == 2
+
+
+@pytest.mark.parametrize(
+    ("text", "masked"),
+    [
+        ("A 'x y' B", "A '   ' B"),
+        ('A "x;y" B', 'A "   " B'),
+        ("A 'it''s' B", "A '  '' ' B"),
+        ("A 'open\nB 'x'", "A '    \nB ' '"),
+        ("no literals", "no literals"),
+    ],
+)
+def test_mask_literals_preserves_length_and_newlines(text: str, masked: str) -> None:
+    from cbom_core.textmask import mask_literals  # noqa: PLC0415
+
+    result = mask_literals(text)
+    assert result == masked
+    assert len(result) == len(text)
+
+
+def test_strip_comments_ignores_comment_markers_inside_literals() -> None:
+    from cbom_core.textmask import strip_comments  # noqa: PLC0415
+
+    block = "A '/* x */' /* gone\nstill */ B"
+    assert strip_comments(block, block=True) == "A '/* x */' \n B"
+    sql = "SELECT '--', 1 -- trailing\nNEXT"
+    assert strip_comments(sql, line_marker="--") == "SELECT '--', 1 \nNEXT"

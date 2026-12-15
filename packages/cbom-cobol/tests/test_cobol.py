@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import pytest
 from cbom_cobol import CobolScannerPlugin, scan_cobol_source
 from cbom_core import CipherMode, PolicyRuleId, evaluate_findings
 from cbom_core.models import (
@@ -186,7 +185,6 @@ def test_cobol_real_function_random_and_embedded_sql_lines(tmp_path: Path) -> No
     assert {f.unit_name for f in md5} == {"QUOTED"}
 
 
-@pytest.mark.xfail(strict=True, reason="END-EXEC inside a literal truncates the block")
 def test_cobol_exec_block_survives_end_exec_inside_literal(tmp_path: Path) -> None:
     res = _scan_with_db2(_COBOL_LITERALS, tmp_path)
     assert [f.line_numbers for f in res.findings if f.name == "MD5 (Db2 HASH)"] == [
@@ -194,7 +192,6 @@ def test_cobol_exec_block_survives_end_exec_inside_literal(tmp_path: Path) -> No
     ]
 
 
-@pytest.mark.xfail(strict=True, reason="string literals are not masked")
 def test_cobol_function_random_in_display_literal_is_not_flagged(
     tmp_path: Path,
 ) -> None:
@@ -224,7 +221,6 @@ class _DiagSqlScanner:
         )
 
 
-@pytest.mark.xfail(strict=True, reason="embedded diagnostics are dropped")
 def test_cobol_propagates_embedded_scanner_diagnostics(tmp_path: Path) -> None:
     reg = PluginRegistry()
     reg.register_embedded(_DiagSqlScanner())

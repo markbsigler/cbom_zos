@@ -1706,14 +1706,7 @@ MALFORM  CSECT
     ("bad", "diag_line"),
     [
         pytest.param("         LHI   R0,(1+2", 2, id="unlabeled"),
-        pytest.param(
-            "LBL      CALL (UNCLOSED",
-            2,
-            id="labeled",
-            marks=pytest.mark.xfail(
-                strict=True, reason="labeled malformed statement gives no diagnostic"
-            ),
-        ),
+        pytest.param("LBL      CALL (UNCLOSED", 2, id="labeled"),
     ],
 )
 def test_malformed_statement_reports_diagnostic_and_recovers(

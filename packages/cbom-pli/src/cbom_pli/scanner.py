@@ -13,8 +13,10 @@ from cbom_core.models import (
     CryptoPrimitive,
     EmbeddedBlock,
     ExecutionEnvironment,
+    ParseDiagnostic,
 )
 from cbom_core.plugins import PluginRegistry, PluginScanResult, ScanContext
+from cbom_core.textmask import mask_literals, strip_comments
 from cbom_core.textpos import newlines_before
 from cbom_core.zos_catalog_helpers import (
     HARDCODED_MATERIAL_NAME_RE,
@@ -29,7 +31,6 @@ _PLI_SNIFF_RE: Final[re.Pattern[str]] = re.compile(
     r"FIXED\s+BIN|CHAR\s*\(\d+\))\b",
     re.IGNORECASE,
 )
-_COMMENT_RE: Final[re.Pattern[str]] = re.compile(r"/\*.*?\*/", re.DOTALL)
 _PROC_RE: Final[re.Pattern[str]] = re.compile(
     r"^\s*([A-Z@#$][A-Z0-9@#$]*)\s*:\s*PROC(?:EDURE)?\b",
     re.IGNORECASE | re.MULTILINE,
@@ -118,7 +119,7 @@ _BUILTIN_SPECS: Final[dict[str, _BuiltinEntry]] = {
 
 
 def _strip_comments_preserve_lines(text: str) -> str:
-    return _COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+    return strip_comments(text, block=True)
 
 
 def _load_include_text(
@@ -242,17 +243,17 @@ def _extract_call_tokens(
     return tokens, cipher_spec
 
 
-def scan_pli_source(  # noqa: PLR0913
+def _scan_pli_detailed(  # noqa: PLR0913
     text: str,
     *,
-    file_path: str = "<memory>",
-    include_paths: Sequence[Path] = (),
-    encoding: str = "utf-8",
-    ctx: ScanContext | None = None,
-    registry: PluginRegistry | None = None,
-) -> list[CryptoFinding]:
-    """Scan Enterprise PL/I source text and return cryptographic findings."""
+    file_path: str,
+    include_paths: Sequence[Path],
+    encoding: str,
+    ctx: ScanContext | None,
+    registry: PluginRegistry | None,
+) -> PluginScanResult:
     cleaned = _strip_comments_preserve_lines(text)
+    masked = mask_literals(cleaned)
     proc_match = _PROC_RE.search(cleaned)
     unit_name = (
         proc_match.group(1).upper() if proc_match else Path(file_path).stem.upper()
@@ -313,7 +314,7 @@ def scan_pli_source(  # noqa: PLR0913
         if gsk_racf is not None:
             findings.append(gsk_racf)
 
-    for bi_match in _BUILTIN_RE.finditer(cleaned):
+    for bi_match in _BUILTIN_RE.finditer(masked):
         fn = bi_match.group(1).upper()
         name, prim, pset, csec, qsec, oid = _BUILTIN_SPECS[fn]
         line_no = newlines_before(cleaned, bi_match.start()) + 1
@@ -343,14 +344,15 @@ def scan_pli_source(  # noqa: PLR0913
             )
         )
 
+    diagnostics: list[ParseDiagnostic] = []
     if registry is not None and ctx is not None:
-        for exec_match in _EXEC_BLOCK_RE.finditer(cleaned):
+        for exec_match in _EXEC_BLOCK_RE.finditer(masked):
             kind = f"exec-{exec_match.group(1).lower()}"
             start_line = newlines_before(cleaned, exec_match.start()) + 1
             end_line = newlines_before(cleaned, exec_match.end()) + 1
             block = EmbeddedBlock(
                 block_kind=kind,
-                text=exec_match.group(2),
+                text=cleaned[exec_match.start(2) : exec_match.end(2)],
                 file_path=file_path,
                 start_line=start_line,
                 end_line=end_line,
@@ -358,9 +360,33 @@ def scan_pli_source(  # noqa: PLR0913
                 unit_type="pli-procedure",
                 host_language="pli",
             )
-            findings.extend(registry.scan_embedded(block, ctx).findings)
+            sub = registry.scan_embedded(block, ctx)
+            findings.extend(sub.findings)
+            diagnostics.extend(sub.diagnostics)
 
-    return findings
+    return PluginScanResult(findings=tuple(findings), diagnostics=tuple(diagnostics))
+
+
+def scan_pli_source(  # noqa: PLR0913
+    text: str,
+    *,
+    file_path: str = "<memory>",
+    include_paths: Sequence[Path] = (),
+    encoding: str = "utf-8",
+    ctx: ScanContext | None = None,
+    registry: PluginRegistry | None = None,
+) -> list[CryptoFinding]:
+    """Scan Enterprise PL/I source text and return cryptographic findings."""
+    return list(
+        _scan_pli_detailed(
+            text,
+            file_path=file_path,
+            include_paths=include_paths,
+            encoding=encoding,
+            ctx=ctx,
+            registry=registry,
+        ).findings
+    )
 
 
 class PliScannerPlugin:
@@ -382,7 +408,7 @@ class PliScannerPlugin:
         return 0.0
 
     def scan_file(self, ctx: ScanContext) -> PluginScanResult:
-        findings = scan_pli_source(
+        return _scan_pli_detailed(
             ctx.text,
             file_path=str(ctx.file_path),
             include_paths=ctx.include_paths,
@@ -390,7 +416,6 @@ class PliScannerPlugin:
             ctx=ctx,
             registry=ctx.registry,
         )
-        return PluginScanResult(findings=tuple(findings))
 
 
 __all__ = ["PliScannerPlugin", "scan_pli_source"]

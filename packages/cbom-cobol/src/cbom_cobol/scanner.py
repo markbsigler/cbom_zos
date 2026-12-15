@@ -13,8 +13,10 @@ from cbom_core.models import (
     CryptoPrimitive,
     EmbeddedBlock,
     ExecutionEnvironment,
+    ParseDiagnostic,
 )
 from cbom_core.plugins import PluginRegistry, PluginScanResult, ScanContext
+from cbom_core.textmask import mask_literals
 from cbom_core.textpos import newlines_before
 from cbom_core.zos_catalog_helpers import (
     HARDCODED_MATERIAL_NAME_RE,
@@ -251,22 +253,25 @@ def _scan_calls(
 
 def _scan_embedded_blocks(  # noqa: PLR0913
     joined: str,
+    masked: str,
     *,
     file_path: str,
     unit_name: str | None,
     ctx: ScanContext | None,
     registry: PluginRegistry | None,
     findings: list[CryptoFinding],
+    diagnostics: list[ParseDiagnostic],
 ) -> None:
+    """Delegate EXEC blocks to embedded scanners, ignoring literal terminators."""
     if registry is None or ctx is None:
         return
-    for match in _EXEC_BLOCK_RE.finditer(joined):
+    for match in _EXEC_BLOCK_RE.finditer(masked):
         kind = f"exec-{match.group(1).lower()}"
         start_line = newlines_before(joined, match.start()) + 1
         end_line = newlines_before(joined, match.end()) + 1
         block = EmbeddedBlock(
             block_kind=kind,
-            text=match.group(2),
+            text=joined[match.start(2) : match.end(2)],
             file_path=file_path,
             start_line=start_line,
             end_line=end_line,
@@ -276,19 +281,19 @@ def _scan_embedded_blocks(  # noqa: PLR0913
         )
         sub = registry.scan_embedded(block, ctx)
         findings.extend(sub.findings)
+        diagnostics.extend(sub.diagnostics)
 
 
-def scan_cobol_source(  # noqa: PLR0913
+def _scan_cobol_detailed(  # noqa: PLR0913
     text: str,
     *,
-    file_path: str = "<memory>",
-    include_paths: Sequence[Path] = (),
-    encoding: str = "utf-8",
-    source_format: str | None = None,
-    ctx: ScanContext | None = None,
-    registry: PluginRegistry | None = None,
-) -> list[CryptoFinding]:
-    """Scan Enterprise COBOL source text and return cryptographic findings."""
+    file_path: str,
+    include_paths: Sequence[Path],
+    encoding: str,
+    source_format: str | None,
+    ctx: ScanContext | None,
+    registry: PluginRegistry | None,
+) -> PluginScanResult:
     effective_format = (
         source_format
         if source_format is not None
@@ -299,6 +304,7 @@ def scan_cobol_source(  # noqa: PLR0913
         for ln in text.splitlines()
     ]
     joined = "\n".join(cleaned_lines)
+    masked = mask_literals(joined)
 
     prog_match = _PROGRAM_ID_RE.search(joined)
     unit_name = (
@@ -339,7 +345,7 @@ def scan_cobol_source(  # noqa: PLR0913
         findings=findings,
     )
 
-    for rand_match in _FUNC_RANDOM_RE.finditer(joined):
+    for rand_match in _FUNC_RANDOM_RE.finditer(masked):
         line_no = newlines_before(joined, rand_match.start()) + 1
         findings.append(
             CryptoFinding(
@@ -360,15 +366,42 @@ def scan_cobol_source(  # noqa: PLR0913
             )
         )
 
+    diagnostics: list[ParseDiagnostic] = []
     _scan_embedded_blocks(
         joined,
+        masked,
         file_path=file_path,
         unit_name=unit_name,
         ctx=ctx,
         registry=registry,
         findings=findings,
+        diagnostics=diagnostics,
     )
-    return findings
+    return PluginScanResult(findings=tuple(findings), diagnostics=tuple(diagnostics))
+
+
+def scan_cobol_source(  # noqa: PLR0913
+    text: str,
+    *,
+    file_path: str = "<memory>",
+    include_paths: Sequence[Path] = (),
+    encoding: str = "utf-8",
+    source_format: str | None = None,
+    ctx: ScanContext | None = None,
+    registry: PluginRegistry | None = None,
+) -> list[CryptoFinding]:
+    """Scan Enterprise COBOL source text and return cryptographic findings."""
+    return list(
+        _scan_cobol_detailed(
+            text,
+            file_path=file_path,
+            include_paths=include_paths,
+            encoding=encoding,
+            source_format=source_format,
+            ctx=ctx,
+            registry=registry,
+        ).findings
+    )
 
 
 class CobolScannerPlugin:
@@ -394,7 +427,7 @@ class CobolScannerPlugin:
         return 0.0
 
     def scan_file(self, ctx: ScanContext) -> PluginScanResult:
-        findings = scan_cobol_source(
+        return _scan_cobol_detailed(
             ctx.text,
             file_path=str(ctx.file_path),
             include_paths=ctx.include_paths,
@@ -403,7 +436,6 @@ class CobolScannerPlugin:
             ctx=ctx,
             registry=ctx.registry,
         )
-        return PluginScanResult(findings=tuple(findings))
 
 
 __all__ = ["CobolScannerPlugin", "scan_cobol_source"]

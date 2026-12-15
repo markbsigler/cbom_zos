@@ -185,7 +185,6 @@ class _DiagRacdcertScanner:
         )
 
 
-@pytest.mark.xfail(strict=True, reason="embedded diagnostics are dropped")
 def test_jcl_propagates_embedded_scanner_diagnostics(tmp_path: Path) -> None:
     src = (
         "//J1 JOB\n//S1 EXEC PGM=IKJEFT01\n//SYSTSIN DD *\n  RACDCERT ID(X) LIST\n/*\n"

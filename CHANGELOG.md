@@ -37,3 +37,14 @@ explicitly.
 ### Performance
 - Removed quadratic occurrence merging in the CBOM builder and per-match line
   counting in scanners (20k-finding scans: ~3.8s to ~0.3s).
+
+### Fixed
+- COBOL and PL/I embedded `EXEC` blocks are no longer truncated by an
+  `END-EXEC` or `;` inside a quoted literal, and `FUNCTION RANDOM` / PL/I
+  built-in names inside string literals are no longer reported.
+- PL/I comment stripping no longer treats `/*` inside a string literal as a
+  comment.
+- Diagnostics from embedded scanners (COBOL, PL/I, JCL hosts) now reach reports
+  and `parse_errors` instead of being discarded.
+- A malformed *labeled* HLASM statement now produces a parse diagnostic instead
+  of being silently accepted.

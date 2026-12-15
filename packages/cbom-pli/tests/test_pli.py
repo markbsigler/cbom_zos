@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import pytest
 from cbom_core import PolicyRuleId, evaluate_findings
 from cbom_core.models import EmbeddedBlock, ParseDiagnostic
 from cbom_core.plugins import PluginRegistry, PluginScanResult, ScanContext
@@ -103,7 +102,6 @@ def test_pli_real_builtin_and_embedded_sql_lines(tmp_path: Path) -> None:
     assert {f.unit_name for f in res.findings} == {"Q"}
 
 
-@pytest.mark.xfail(strict=True, reason="';' inside a literal truncates the block")
 def test_pli_exec_block_survives_semicolon_inside_literal(tmp_path: Path) -> None:
     res = _scan_with_db2(_PLI_LITERALS, tmp_path)
     assert [f.line_numbers for f in res.findings if f.name == "SHA-1 (Db2 HASH)"] == [
@@ -111,7 +109,6 @@ def test_pli_exec_block_survives_semicolon_inside_literal(tmp_path: Path) -> Non
     ]
 
 
-@pytest.mark.xfail(strict=True, reason="string literals are not masked")
 def test_pli_builtin_in_string_literal_is_not_flagged(tmp_path: Path) -> None:
     res = _scan_with_db2(_PLI_LITERALS, tmp_path)
     assert "MD5" not in {f.name for f in res.findings}
@@ -138,7 +135,6 @@ class _DiagSqlScanner:
         )
 
 
-@pytest.mark.xfail(strict=True, reason="embedded diagnostics are dropped")
 def test_pli_propagates_embedded_scanner_diagnostics(tmp_path: Path) -> None:
     reg = PluginRegistry()
     reg.register_embedded(_DiagSqlScanner())

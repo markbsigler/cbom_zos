@@ -7,7 +7,7 @@ program
 statement
     : label WS+ operation (WS+ operandList remark? | WS+)? NEWLINE
     | WS+ operation (WS+ operandList remark? | WS+)? NEWLINE
-    | label (WS+ (~NEWLINE)*)? NEWLINE
+    | label WS* NEWLINE
     | WS? NEWLINE
     ;
 
