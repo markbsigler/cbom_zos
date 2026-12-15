@@ -1,0 +1,23 @@
+packages/cbom-core/tests/test_core.py
+  s_7dcdc14ff790cf::t_d0d7a7d052192c 392-426
+packages/cbom-core/src/cbom_core/cbom_builder.py
+  s_7dcdc14ff790cf::t_9728e62441d45b 244-251
+packages/cbom-core/src/cbom_core/models.py
+  s_7dcdc14ff790cf::t_6166ec45e613cb 128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "aca5beccfb9b100c6aa712a847b5b094bf93174a",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
