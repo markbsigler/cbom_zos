@@ -6,6 +6,8 @@ SHELL := /usr/bin/env bash
 ANTLR4_VERSION := 4.13.2
 HLASM_GRAMMAR := packages/cbom-hlasm/grammar/HLASMCrypto.g4
 HLASM_GEN_DIR := packages/cbom-hlasm/src/cbom_hlasm/generated
+ANTLR_JAR ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/cbom-zos/antlr4-$(ANTLR4_VERSION)-complete.jar
+ANTLR_URL := https://repo1.maven.org/maven2/org/antlr/antlr4/$(ANTLR4_VERSION)/antlr4-$(ANTLR4_VERSION)-complete.jar
 PYTEST_ARGS ?=
 DOCKER_IMAGE ?= cbom-zos:local
 
@@ -18,9 +20,14 @@ help: ## Show available make targets
 sync: ## Install all workspace packages and dev dependencies via uv
 	uv sync --all-packages
 
-generate: ## Compile the ANTLR4 HLASM grammar (requires Java 17+)
+$(ANTLR_JAR):
+	mkdir -p "$(dir $@)"
+	curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o "$@.tmp" "$(ANTLR_URL)"
+	mv "$@.tmp" "$@"
+
+generate: $(ANTLR_JAR) ## Compile the ANTLR4 HLASM grammar (requires Java 17+)
 	@test -f "$(HLASM_GRAMMAR)" || { echo "Error: grammar not found at $(HLASM_GRAMMAR)" >&2; exit 1; }
-	ANTLR4_TOOLS_ANTLR_VERSION=$(ANTLR4_VERSION) uv run antlr4 \
+	java -jar "$(ANTLR_JAR)" \
 		-Dlanguage=Python3 -no-visitor \
 		-o "$(HLASM_GEN_DIR)" \
 		"$(HLASM_GRAMMAR)"

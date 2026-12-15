@@ -23,6 +23,8 @@ explicitly.
   pre-commit configuration.
 
 ### Changed
+- `make generate` runs the ANTLR jar directly, downloaded once with retries into
+  the user cache, instead of through `antlr4-tools`.
 - Container image runs as non-root uid `10001`; CI templates pin a versioned
   image instead of `:latest` and pass `--user`.
 - CI tests Python 3.11 through 3.14; workflow actions are pinned by SHA.
