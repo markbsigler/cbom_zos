@@ -556,6 +556,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_merge_mode(args)
 
     try:
+        if args.emit is not None:
+            _parse_emit_formats(args.emit)
         config_dir = args.config.parent if args.config is not None else None
         config: PolicyConfig | None = (
             load_policy_config(args.config) if args.config is not None else None
