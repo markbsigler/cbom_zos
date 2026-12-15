@@ -10,9 +10,11 @@ ANTLR_JAR ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/cbom-zos/antlr4-$(ANTLR4_VER
 ANTLR_PATH := org/antlr/antlr4/$(ANTLR4_VERSION)/antlr4-$(ANTLR4_VERSION)-complete.jar
 ANTLR_URLS := https://repo1.maven.org/maven2/$(ANTLR_PATH) https://maven-central.storage-download.googleapis.com/maven2/$(ANTLR_PATH)
 PYTEST_ARGS ?=
-DOCKER_IMAGE ?= cbom-zos:local
+# Podman is preferred; fall back to Docker when Podman is not installed.
+CONTAINER_ENGINE ?= $(if $(shell command -v podman 2>/dev/null),podman,docker)
+CONTAINER_IMAGE ?= cbom-zos:local
 
-.PHONY: help sync generate setup lint format typecheck test test-fast cov-html check audit sample ci build docker clean clean-generated
+.PHONY: help sync generate setup lint format typecheck test test-fast cov-html check audit sample ci build container docker clean clean-generated
 
 help: ## Show available make targets
 	@awk 'BEGIN {FS = ":.*## "; printf "Usage: make <target>\n\nTargets:\n"} \
@@ -84,8 +86,10 @@ ci: check sample ## Run the full CI verification pipeline locally (check + sampl
 build: generate ## Generate the parser and build all workspace sdists and wheels
 	uv build --all-packages
 
-docker: ## Build the multi-stage runtime Docker image
-	docker build -t "$(DOCKER_IMAGE)" .
+container: ## Build the multi-stage runtime image (Podman preferred; override CONTAINER_ENGINE)
+	$(CONTAINER_ENGINE) build -t "$(CONTAINER_IMAGE)" .
+
+docker: container ## Alias for "make container"
 
 clean: ## Remove build, test, lint, and cache artifacts across root and packages
 	rm -rf build dist *.egg-info .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov coverage.xml

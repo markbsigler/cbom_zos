@@ -126,12 +126,13 @@ builds the distributions and image without publishing anything. The CI templates
 
 ```bash
 # Build the multi-stage image (compiles ANTLR4 in builder stage only)
-make docker
+make container   # uses Podman when installed, otherwise Docker
 
 # Scan a mounted z/OS application directory. The image runs as a non-root
-# user (uid 10001), so pass your own uid/gid to write into the bind mount.
+# user (uid 10001), so pass your own uid/gid to write into the bind mount
+# (`--userns=keep-id` is Podman's rootless equivalent; with Docker, drop it).
 mkdir -p cbom-out
-docker run --rm --user "$(id -u):$(id -g)" -v "$(pwd)/samples/payroll-zos:/work:ro" -v "$(pwd)/cbom-out:/out" \
+podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" -v "$(pwd)/samples/payroll-zos:/work:ro" -v "$(pwd)/cbom-out:/out" \
   cbom-zos:local /work \
     --config /work/cbom-zos.toml \
     --fail-on none \
