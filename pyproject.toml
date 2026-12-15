@@ -160,7 +160,13 @@ source = [
     "cbom_cics",
     "cbom_ims",
 ]
-omit = ["*/generated/*"]
+omit = ["*/generated/*", "*/__main__.py"]
 
 [tool.coverage.report]
 show_missing = true
+fail_under = 95
+exclude_also = [
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "except PackageNotFoundError:",
+]

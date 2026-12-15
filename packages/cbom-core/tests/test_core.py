@@ -424,3 +424,250 @@ def test_plaintext_protocol_emits_protocol_type_other_and_validates() -> None:
     }
     assert by_name["FTP (Plaintext JCL Step)"] == "other"
     assert by_name["TLS 1.3"] == "tls"
+
+
+def test_policy_config_validation_errors_and_suppression_selectors() -> None:
+    from datetime import date  # noqa: PLC0415
+
+    from cbom_core.config import (  # noqa: PLC0415
+        SuppressionRule,
+        loads_policy_config,
+    )
+
+    invalid_cases: list[tuple[str, type[Exception]]] = [
+        ('custom_macros = "bad"\n', TypeError),
+        ("custom_macros = [123]\n", TypeError),
+        ('[[custom_macros]]\nopcode = ""\nname = "X"\n', ValueError),
+        ('[[custom_macros]]\nopcode = "OP"\nname = "X"\nmode = 123\n', TypeError),
+        (
+            '[[custom_macros]]\nopcode = "OP"\nname = "X"\n'
+            "classical_security_level = true\n",
+            TypeError,
+        ),
+        (
+            '[[custom_macros]]\nopcode = "OP"\nname = "X"\ncrypto_functions = "enc"\n',
+            TypeError,
+        ),
+        ('plugins = "bad"\n', TypeError),
+        ('[plugins]\nhlasm = "bad"\n', TypeError),
+        ('[plugins.hlasm]\ncustom_macros = "bad"\n', TypeError),
+        ('suppressions = "bad"\n', TypeError),
+        ("suppressions = [42]\n", TypeError),
+        ('[[suppressions]]\nreason = "r"\nasset = "A"\nexpires = 2026\n', ValueError),
+        ('policy = "bad"\n', TypeError),
+        ('[policy]\nfail_on = "low"\n', ValueError),
+        ('[policy]\noverrides = "bad"\n', TypeError),
+        ("[policy.overrides]\nCBOM-ZOS-001 = 5\n", TypeError),
+        ('app = "bad"\n', TypeError),
+        ('scan = "bad"\n', TypeError),
+        ('[scan]\ninclude_extensionless = "yes"\n', TypeError),
+        ('[scan]\noverrides = "bad"\n', TypeError),
+        ("[scan]\noverrides = [1]\n", TypeError),
+    ]
+    for toml_text, exc_type in invalid_cases:
+        with pytest.raises(exc_type):
+            loads_policy_config(toml_text)
+
+    # Non-algorithm custom macro defaults primitive to None; TOML date parses.
+    parsed = loads_policy_config(
+        """
+[plugins.hlasm]
+[[plugins.hlasm.custom_macros]]
+opcode = "MYKEY"
+name = "Custom-Key"
+asset_type = "related-crypto-material"
+material_type = "secret-key"
+
+[policy]
+fail_on = "none"
+
+[[suppressions]]
+reason = "Waived for legacy COBOL"
+language = "cobol"
+file = "PAY*.cbl"
+unit = "PAYCOB01"
+asset = "DES*"
+expires = 2026-12-31
+"""
+    )
+    assert parsed.fail_on is None
+    assert parsed.custom_macros[0].primitive is None
+    supp = parsed.suppressions[0]
+    assert isinstance(supp, SuppressionRule)
+
+    matching = CryptoFinding(
+        asset_type=AssetType.ALGORITHM,
+        name="DES-CBC",
+        language="cobol",
+        unit_name="PAYCOB01",
+        file_path="src/PAY01.cbl",
+    )
+    assert supp.matches(matching, PolicyRuleId.WEAK_ALGORITHM, today=date(2026, 6, 1))
+    assert not supp.matches(
+        matching, PolicyRuleId.WEAK_ALGORITHM, today=date(2027, 1, 1)
+    )
+    wrong_lang = CryptoFinding(
+        asset_type=AssetType.ALGORITHM,
+        name="DES-CBC",
+        language="pli",
+        unit_name="PAYCOB01",
+        file_path="src/PAY01.cbl",
+    )
+    assert not supp.matches(
+        wrong_lang, PolicyRuleId.WEAK_ALGORITHM, today=date(2026, 6, 1)
+    )
+
+
+def test_reporters_governance_junit_diff_markdown_helpers_and_testing_utils() -> None:
+    from datetime import date  # noqa: PLC0415
+
+    from cbom_core.config import PolicyConfig, SuppressionRule  # noqa: PLC0415
+    from cbom_core.models import MaterialType  # noqa: PLC0415
+    from cbom_core.reporters import (  # noqa: PLC0415
+        build_diff_markdown_report,
+        merge_cyclonedx_cboms,
+    )
+    from cbom_core.testing import (  # noqa: PLC0415
+        assert_cbom_schema_valid,
+        assert_no_expired_suppressions,
+    )
+    from cbom_core.zos_catalog_helpers import (  # noqa: PLC0415
+        build_hardcoded_material_finding,
+        build_icsf_finding,
+    )
+
+    empty_merged = merge_cyclonedx_cboms([], deterministic=True)
+    assert empty_merged["components"] == []
+
+    expired = SuppressionRule(
+        reason="Old waiver", asset="DES*", expires=date(2020, 1, 1)
+    )
+    junit = build_junit_xml_report(
+        [],
+        app_name="APP",
+        expired_suppressions=[expired],
+        schema_errors=["missing specVersion"],
+    )
+    assert "ExpiredSuppression" in junit
+    assert "SchemaViolation" in junit
+    assert 'failures="2"' in junit
+
+    with pytest.raises(AssertionError, match="expired CBOM suppression"):
+        assert_no_expired_suppressions(PolicyConfig(suppressions=(expired,)))
+
+    bad_cbom = build_cyclonedx_cbom([], deterministic=True)
+    bad_cbom["bomFormat"] = "NotCycloneDX"
+    with pytest.raises(AssertionError, match="schema validation failed"):
+        assert_cbom_schema_valid(bad_cbom)
+
+    # Exercise risky component branches (ECB, low classical security, PKE QSL=0)
+    # and diff markdown report sections.
+    aes_cbc = CryptoFinding(
+        asset_type=AssetType.ALGORITHM,
+        name="AES-256",
+        primitive=CryptoPrimitive.BLOCK_CIPHER,
+        mode=CipherMode.CBC,
+        classical_security_level=256,
+        nist_quantum_security_level=1,
+        file_path="a.cbl",
+        line_numbers=(1,),
+        language="cobol",
+    )
+    aes_downgraded = CryptoFinding(
+        asset_type=AssetType.ALGORITHM,
+        name="AES-256",
+        primitive=CryptoPrimitive.BLOCK_CIPHER,
+        mode=CipherMode.CBC,
+        classical_security_level=128,
+        nist_quantum_security_level=1,
+        file_path="a.cbl",
+        line_numbers=(1,),
+        language="cobol",
+    )
+    ecb_finding = CryptoFinding(
+        asset_type=AssetType.ALGORITHM,
+        name="AES-128-ECB",
+        primitive=CryptoPrimitive.BLOCK_CIPHER,
+        mode=CipherMode.ECB,
+        classical_security_level=128,
+        nist_quantum_security_level=1,
+        file_path="b.cbl",
+        line_numbers=(2,),
+        language="cobol",
+    )
+    rsa_finding = CryptoFinding(
+        asset_type=AssetType.ALGORITHM,
+        name="RSA-2048",
+        primitive=CryptoPrimitive.PKE,
+        classical_security_level=112,
+        nist_quantum_security_level=0,
+        file_path="c.cbl",
+        line_numbers=(3,),
+        language="cobol",
+    )
+    weak_csl = CryptoFinding(
+        asset_type=AssetType.ALGORITHM,
+        name="CUSTOM-CIPHER",
+        primitive=CryptoPrimitive.BLOCK_CIPHER,
+        classical_security_level=64,
+        nist_quantum_security_level=0,
+        file_path="d.cbl",
+        line_numbers=(4,),
+        language="cobol",
+    )
+    diff = diff_cyclonedx_cboms(
+        build_cyclonedx_cbom([aes_cbc], deterministic=True),
+        build_cyclonedx_cbom(
+            [aes_downgraded, ecb_finding, rsa_finding, weak_csl], deterministic=True
+        ),
+    )
+    regs = detect_cbom_regressions(diff)
+    assert len(regs) == 4
+    diff_md = build_diff_markdown_report(diff)
+    assert "## Regressions Detected" in diff_md
+    assert "Security level downgraded" in diff_md
+
+    # Exercise catalog helper material type heuristics and unknown ICSF service.
+    assert (
+        build_icsf_finding(
+            "UNKNOWN_SVC", file_path="a.cbl", line_no=1, language="cobol"
+        )
+        is None
+    )
+    for var, expected_type in (
+        ("WS-IV-BYTES", MaterialType.INITIALIZATION_VECTOR),
+        ("WS-NONCE-VAL", MaterialType.NONCE),
+        ("WS-SALT-VAL", MaterialType.SALT),
+        ("WS-PASSWORD", MaterialType.PASSWORD),
+        ("WS-PRIV-KEY", MaterialType.PRIVATE_KEY),
+    ):
+        mat = build_hardcoded_material_finding(
+            var, size_bits=128, file_path="a.cbl", line_no=1, language="cobol"
+        )
+        assert mat.material_type is expected_type
+
+
+def test_orchestrator_parallel_jobs_exclude_and_missing_target(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(FileNotFoundError):
+        scan_paths([tmp_path / "does-not-exist.cbl"])
+
+    f1 = tmp_path / "A.cbl"
+    f2 = tmp_path / "B.cbl"
+    for f in (f1, f2):
+        f.write_text(
+            "       IDENTIFICATION DIVISION.\n"
+            f"       PROGRAM-ID. {f.stem}.\n"
+            "       PROCEDURE DIVISION.\n"
+            "           CALL 'CSNBSYE' USING R1.\n",
+            encoding="utf-8",
+        )
+    # Exclude f2 explicitly as a file target.
+    single = scan_paths([f1, f2], exclude_patterns=("B.cbl",))
+    assert single.files_scanned == 1
+
+    # Parallel scan with jobs=2 uses worker path.
+    par = scan_paths([f1, f2], jobs=2)
+    assert par.files_scanned == 2
+    assert len(par.findings) == 2

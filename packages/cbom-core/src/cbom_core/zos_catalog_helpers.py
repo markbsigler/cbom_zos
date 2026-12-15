@@ -274,7 +274,7 @@ def build_hardcoded_material_finding(  # noqa: PLR0913
 ) -> CryptoFinding:
     """Build a CryptoFinding for hardcoded key/IV/password material in source."""
     upper = var_name.upper()
-    if "IV" in upper or "INITVEC" in upper:
+    if "INITVEC" in upper or re.search(r"(?:^|[^A-Z])IV(?:[^A-Z]|$)", upper):
         mat_type = MaterialType.INITIALIZATION_VECTOR
     elif "NONCE" in upper:
         mat_type = MaterialType.NONCE

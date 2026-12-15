@@ -322,3 +322,124 @@ def test_shared_copybook_findings_are_deduplicated_with_resolved_paths(
     cpy_keys = [f for f in report.findings if f.name == "CPY-AES-KEY"]
     assert len(cpy_keys) == 1
     assert Path(cpy_keys[0].file_path).resolve() == cpy.resolve()
+
+
+def test_cli_merge_single_formats_diff_baseline_and_config_targets(
+    tmp_path: Path,
+) -> None:
+    from cbom_core.cli import EXIT_SCHEMA_ERROR  # noqa: PLC0415
+
+    base_asm = tmp_path / "BASE.asm"
+    base_asm.write_text(
+        "BASE     CSECT\n         LHI   R0,20\n         KMC   R2,R4\n         END\n",
+        encoding="utf-8",
+    )
+    curr_asm = tmp_path / "CURR.asm"
+    curr_asm.write_text(
+        "CURR     CSECT\n"
+        "         LHI   R0,20\n"
+        "         KMC   R2,R4\n"
+        "         LHI   R0,1\n"
+        "         KMC   R2,R4\n"
+        "         END\n",
+        encoding="utf-8",
+    )
+
+    base_cbom = tmp_path / "base.cbom.json"
+    curr_cbom = tmp_path / "curr.cbom.json"
+    assert main([str(base_asm), "--deterministic", "-o", str(base_cbom)]) == EXIT_OK
+    assert main([str(curr_asm), "--deterministic", "-o", str(curr_cbom)]) == EXIT_OK
+
+    # --merge valid, --validate, missing target error, and non-object JSON error.
+    merged_out = tmp_path / "merged.cbom.json"
+    assert (
+        main(
+            [
+                "--merge",
+                str(base_cbom),
+                str(curr_cbom),
+                "--validate",
+                "--deterministic",
+                "-o",
+                str(merged_out),
+            ]
+        )
+        == EXIT_OK
+    )
+    assert_cbom_schema_valid(json.loads(merged_out.read_text(encoding="utf-8")))
+    assert main(["--merge"]) == EXIT_CLI_ERROR
+    bad_json = tmp_path / "not-obj.json"
+    bad_json.write_text("[]", encoding="utf-8")
+    assert main(["--merge", str(bad_json)]) == EXIT_CLI_ERROR
+
+    # Single-output formats: sarif, markdown, junit.
+    for fmt, suffix in (
+        ("sarif", "sarif.json"),
+        ("markdown", "report.md"),
+        ("junit", "junit.xml"),
+    ):
+        out_file = tmp_path / suffix
+        assert (
+            main([str(curr_asm), "--output-format", fmt, "-o", str(out_file)])
+            == EXIT_OK
+        )
+        assert out_file.read_text(encoding="utf-8").strip()
+
+    # Single-output --diff-baseline in json and markdown, plus --output-dir diff emit.
+    diff_json = tmp_path / "diff.json"
+    diff_md = tmp_path / "diff.md"
+    assert (
+        main([str(curr_asm), "--diff", str(base_cbom), "-o", str(diff_json)]) == EXIT_OK
+    )
+    assert json.loads(diff_json.read_text(encoding="utf-8"))["hasChanges"] is True
+    assert (
+        main(
+            [
+                str(curr_asm),
+                "--diff",
+                str(base_cbom),
+                "--output-format",
+                "markdown",
+                "-o",
+                str(diff_md),
+            ]
+        )
+        == EXIT_OK
+    )
+    assert "## Regressions Detected" in diff_md.read_text(encoding="utf-8")
+
+    # Config-driven scan.targets + app.baseline_cbom + --output-dir diff generation.
+    cfg_path = tmp_path / "cbom-zos.toml"
+    cfg_path.write_text(
+        '[app]\nname = "CFGAPP"\nbaseline_cbom = "base.cbom.json"\n'
+        '[scan]\ntargets = ["CURR.asm"]\ninclude_paths = ["."]\n'
+        'scanners = ["hlasm"]\njobs = 1\n',
+        encoding="utf-8",
+    )
+    diff_dir = tmp_path / "diff-out"
+    assert (
+        main(
+            [
+                "--config",
+                str(cfg_path),
+                "--output-dir",
+                str(diff_dir),
+                "--emit",
+                "cyclonedx",
+            ]
+        )
+        == EXIT_OK
+    )
+    assert (diff_dir / "cbom-diff.json").is_file()
+    assert (diff_dir / "cbom-diff.md").is_file()
+
+    # Schema violation on malformed merged CBOM returns EXIT_SCHEMA_ERROR.
+    bad_cbom = tmp_path / "bad.cbom.json"
+    bad_cbom.write_text('{"bomFormat": "Broken", "components": []}', encoding="utf-8")
+    assert main(["--merge", str(bad_cbom), "--validate"]) == EXIT_OK
+    from cbom_core.cli import _validate_cbom  # noqa: PLC0415
+
+    _, rc = _validate_cbom(
+        json.loads(bad_cbom.read_text(encoding="utf-8")),
+    )
+    assert rc == EXIT_SCHEMA_ERROR

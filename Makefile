@@ -23,6 +23,7 @@ lint:
 	uv run ruff format --check src packages
 
 format:
+	uv run ruff format src packages
 	uv run ruff check --fix src packages
 	uv run ruff format src packages
 

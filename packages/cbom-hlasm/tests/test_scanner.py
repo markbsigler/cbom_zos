@@ -1613,3 +1613,76 @@ def test_phase8_cbom_diff_and_cli_config_and_diff_flags(tmp_path: Path) -> None:
         )
         == 0
     )
+
+
+def test_hlasm_expr_evaluator_edge_cases_and_legacy_cli_errors(
+    tmp_path: Path,
+) -> None:
+    from cbom_hlasm._expr import eval_hlasm_expr  # noqa: PLC0415
+
+    syms = {"BASE": 16, "MASK": 3}
+    assert eval_hlasm_expr("(BASE | 4) & 20", syms) == 20
+    assert eval_hlasm_expr("+BASE - -MASK * 2", syms) == 22
+    assert eval_hlasm_expr("X'10' + B'0010'", syms) == 18
+    assert eval_hlasm_expr("", syms) is None
+    assert eval_hlasm_expr("   ", syms) is None
+    assert eval_hlasm_expr("1 + @", syms) is None
+    assert eval_hlasm_expr("(1 + 2", syms) is None
+    assert eval_hlasm_expr("1 +", syms) is None
+    assert eval_hlasm_expr("1 2", syms) is None
+    assert eval_hlasm_expr("UNKNOWN + 1", syms) is None
+    assert eval_hlasm_expr("1 | UNKNOWN", syms) is None
+    assert eval_hlasm_expr("1 & UNKNOWN", syms) is None
+    assert eval_hlasm_expr("1 * UNKNOWN", syms) is None
+    assert eval_hlasm_expr("-UNKNOWN", syms) is None
+
+    # Legacy cbom-hlasm CLI --merge and --diff error paths.
+    bad_json = tmp_path / "list.json"
+    bad_json.write_text("[]", encoding="utf-8")
+    assert main(["--merge", str(bad_json)]) == 2
+
+    asm = tmp_path / "M.asm"
+    asm.write_text("M CSECT\n LHI R0,20\n KMC R2,R4\n END\n", encoding="utf-8")
+    assert main([str(asm), "--diff", str(bad_json)]) == 2
+
+
+def test_hlasm_cfg_bitmask_ops_and_branch_forms() -> None:
+    from cbom_hlasm._cfg import RegState, meet_states  # noqa: PLC0415
+
+    assert meet_states([]) == RegState()
+    merged = meet_states(
+        [
+            RegState(
+                ints={"R0": 20},
+                syms={"R15": "CSNBKGN"},
+                plist_syms={"PL": frozenset({"A", "B"})},
+            ),
+            RegState(
+                ints={"R0": 20},
+                syms={"R15": "CSNBKGN"},
+                plist_syms={"PL": frozenset({"B", "C"})},
+            ),
+        ]
+    )
+    assert merged.ints == {"R0": 20}
+    assert merged.syms == {"R15": "CSNBKGN"}
+    assert merged.plist_syms == {"PL": frozenset({"B"})}
+
+    src = """\
+CFGTEST  CSECT
+         LLILL R0,X'12'
+         OIHF  R0,X'0'
+         NIHF  R0,X'0'
+         NILH  R0,X'0'
+         NILF  R0,X'00FF'
+         NILL  R0,X'00FF'
+         BC    15,DOENC
+         LHI   R0,1
+DOENC    DS    0H
+         KMC   R2,R4
+         BXLE  R6,R8,DOENC
+         BR    R14
+         END
+"""
+    findings = scan_hlasm_source(src, file_path="cfgtest.asm")
+    assert any(f.name == "AES-128-CBC" for f in findings)

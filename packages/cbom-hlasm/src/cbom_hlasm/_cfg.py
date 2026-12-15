@@ -523,11 +523,30 @@ def _block_entry_state(
     b_idx: int,
     preds: Mapping[int, list[int]],
     block_out: Sequence[RegState | None],
-) -> RegState:
+    *,
+    is_labeled: bool,
+) -> RegState | None:
     pred_outs = [s for p in preds[b_idx] if (s := block_out[p]) is not None]
     if b_idx == 0:
         return meet_states([RegState(), *pred_outs]) if pred_outs else RegState()
-    return meet_states(pred_outs) if pred_outs else RegState()
+    if pred_outs:
+        return meet_states(pred_outs)
+    if any(p != b_idx for p in preds[b_idx]):
+        return None
+    return RegState() if is_labeled else None
+
+
+def _transfer_block(
+    in_state: RegState,
+    stmts: Sequence[StmtLike],
+    start: int,
+    end: int,
+    static: StaticSymbols,
+) -> RegState:
+    cur = in_state
+    for idx in range(start, end):
+        cur = transfer_statement(cur, stmts[idx], static)
+    return cur
 
 
 def compute_csect_entry_states(
@@ -547,14 +566,16 @@ def compute_csect_entry_states(
     for _ in range(_MAX_CFG_ITERATIONS):
         changed = False
         for b_idx, (start, end) in enumerate(blocks):
-            in_state = _block_entry_state(b_idx, preds, block_out)
+            in_state = _block_entry_state(
+                b_idx, preds, block_out, is_labeled=bool(stmts[start].label)
+            )
+            if in_state is None:
+                continue
             if block_in[b_idx] != in_state or block_out[b_idx] is None:
                 block_in[b_idx] = in_state
-                cur = in_state
-                for idx in range(start, end):
-                    cur = transfer_statement(cur, stmts[idx], static)
-                if block_out[b_idx] != cur:
-                    block_out[b_idx] = cur
+                out_state = _transfer_block(in_state, stmts, start, end, static)
+                if block_out[b_idx] != out_state:
+                    block_out[b_idx] = out_state
                     changed = True
         if not changed:
             break
