@@ -118,7 +118,7 @@ def _strip_comments_preserve_lines(text: str) -> str:
 
 def _load_include_text(
     member: str, include_paths: Sequence[Path], encoding: str
-) -> str | None:
+) -> tuple[Path, str] | None:
     for base in include_paths:
         if not base.is_dir():
             continue
@@ -133,7 +133,7 @@ def _load_include_text(
         ):
             cand = base / name
             if cand.is_file():
-                return cand.read_text(encoding=encoding, errors="replace")
+                return cand, cand.read_text(encoding=encoding, errors="replace")
     return None
 
 
@@ -225,13 +225,14 @@ def scan_pli_source(  # noqa: PLR0913
     findings: list[CryptoFinding] = []
     inc_values: dict[str, str] = {}
     for inc_match in _INCLUDE_RE.finditer(cleaned):
-        inc_text = _load_include_text(inc_match.group(1), include_paths, encoding)
-        if inc_text is not None:
+        loaded = _load_include_text(inc_match.group(1), include_paths, encoding)
+        if loaded is not None:
+            inc_path, inc_text = loaded
             inc_clean = _strip_comments_preserve_lines(inc_text)
             inc_values.update(
                 _collect_dcls(
                     inc_clean,
-                    file_path=f"{inc_match.group(1)}.inc",
+                    file_path=str(inc_path),
                     unit_name=unit_name,
                     findings=findings,
                 )

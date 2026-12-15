@@ -84,7 +84,7 @@ def _strip_cobol_line(raw_line: str) -> str:
 
 def _load_copybook_text(
     member: str, include_paths: Sequence[Path], encoding: str
-) -> str | None:
+) -> tuple[Path, str] | None:
     stem = member.upper()
     for base in include_paths:
         if not base.is_dir():
@@ -101,7 +101,7 @@ def _load_copybook_text(
         ):
             cand = base / candidate_name
             if cand.is_file():
-                return cand.read_text(encoding=encoding, errors="replace")
+                return cand, cand.read_text(encoding=encoding, errors="replace")
     return None
 
 
@@ -301,12 +301,13 @@ def scan_cobol_source(  # noqa: PLR0913
     findings: list[CryptoFinding] = []
     copy_values: dict[str, str] = {}
     for copy_match in _COPY_RE.finditer(joined):
-        cb_text = _load_copybook_text(copy_match.group(1), include_paths, encoding)
-        if cb_text is not None:
+        loaded = _load_copybook_text(copy_match.group(1), include_paths, encoding)
+        if loaded is not None:
+            cb_path, cb_text = loaded
             cb_lines = [_strip_cobol_line(ln) for ln in cb_text.splitlines()]
             cb_vals, _ = _collect_data_values(
                 cb_lines,
-                file_path=f"{copy_match.group(1)}.cpy",
+                file_path=str(cb_path),
                 unit_name=unit_name,
                 findings=findings,
             )

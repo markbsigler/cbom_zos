@@ -312,6 +312,8 @@ def scan_paths(  # noqa: PLR0913
 
     all_findings: list[CryptoFinding] = []
     all_diagnostics: list[ParseDiagnostic] = []
+    seen_findings: set[tuple[object, ...]] = set()
+    seen_diags: set[tuple[object, ...]] = set()
     scanner_counts: dict[str, int] = {}
     files_scanned = 0
 
@@ -322,8 +324,33 @@ def scan_paths(  # noqa: PLR0913
         scanner_counts[scanner_name] = (
             scanner_counts.get(scanner_name, 0) + 1 + res.extra_files_scanned
         )
-        all_findings.extend(res.findings)
-        all_diagnostics.extend(res.diagnostics)
+        for finding in res.findings:
+            norm_path = (
+                str(Path(finding.file_path).resolve())
+                if finding.file_path and finding.file_path != "<memory>"
+                else finding.file_path
+            )
+            sig = (
+                norm_path,
+                finding.line_numbers,
+                finding.name,
+                finding.symbols,
+                finding.language,
+                finding.asset_type,
+            )
+            if sig not in seen_findings:
+                seen_findings.add(sig)
+                all_findings.append(finding)
+        for diag in res.diagnostics:
+            norm_dpath = (
+                str(Path(diag.file_path).resolve())
+                if diag.file_path and diag.file_path != "<memory>"
+                else diag.file_path
+            )
+            dsig = (norm_dpath, diag.line, diag.column, diag.message)
+            if dsig not in seen_diags:
+                seen_diags.add(dsig)
+                all_diagnostics.append(diag)
 
     unresolved_count = sum(1 for f in all_findings if f.unresolved)
     return ScanReport(

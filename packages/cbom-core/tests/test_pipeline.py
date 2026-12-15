@@ -281,3 +281,44 @@ def test_polyglot_payroll_showcase_all_nine_scanners_and_dedup(
     assert report.count("3DES-CBC (Db2 ENCRYPT_TDES) | PAYCOB01") == 1
     # 4-char TLS 1.3 cipher spec (1301C02F) must not false-positive as CRITICAL.
     assert "| LOW | review-required | cics | TLS (CICS TCPIPSERVICE PAYHTTPS)" in report
+
+
+def test_shared_copybook_findings_are_deduplicated_with_resolved_paths(
+    tmp_path: Path,
+) -> None:
+    from cbom_core.orchestrator import scan_paths  # noqa: PLC0415
+
+    # HLASM shared copybook copied by two modules AND inside the scanned tree.
+    (tmp_path / "SHARED.cpy").write_text(
+        "         LHI   R0,1\n         KMC   R2,R4\n", encoding="utf-8"
+    )
+    (tmp_path / "MOD1.asm").write_text(
+        "MOD1     CSECT\n         COPY  SHARED\n         END\n", encoding="utf-8"
+    )
+    (tmp_path / "MOD2.asm").write_text(
+        "MOD2     CSECT\n         COPY  SHARED\n         END\n", encoding="utf-8"
+    )
+
+    # COBOL shared copybook copied by two programs.
+    cpy = tmp_path / "MYCPY.cpy"
+    cpy.write_text(
+        "       01  CPY-AES-KEY PIC X(16) VALUE '0011223344556677'.\n",
+        encoding="utf-8",
+    )
+    for prog in ("A", "B"):
+        (tmp_path / f"{prog}.cbl").write_text(
+            f"       IDENTIFICATION DIVISION.\n"
+            f"       PROGRAM-ID. {prog}.\n"
+            f"       DATA DIVISION.\n"
+            f"       WORKING-STORAGE SECTION.\n"
+            f"       COPY MYCPY.\n",
+            encoding="utf-8",
+        )
+
+    report = scan_paths([tmp_path], include_paths=[tmp_path])
+    dea_findings = [f for f in report.findings if f.name == "DEA-CBC"]
+    assert len(dea_findings) == 1
+
+    cpy_keys = [f for f in report.findings if f.name == "CPY-AES-KEY"]
+    assert len(cpy_keys) == 1
+    assert Path(cpy_keys[0].file_path).resolve() == cpy.resolve()
