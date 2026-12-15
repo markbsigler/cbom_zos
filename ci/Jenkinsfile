@@ -2,7 +2,7 @@
 pipeline {
   agent {
     docker {
-      image 'ghcr.io/markbsigler/cbom-zos:latest'
+      image 'ghcr.io/markbsigler/cbom-zos:0.1.0'
       args '--entrypoint=""'
     }
   }

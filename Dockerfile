@@ -30,7 +30,12 @@ RUN ANTLR4_TOOLS_ANTLR_VERSION=${ANTLR4_VERSION} uvx --from antlr4-tools antlr4 
 FROM python:3.13-slim AS runtime
 
 LABEL org.opencontainers.image.title="cbom-zos" \
-      org.opencontainers.image.description="IBM z/OS Multi-Language CycloneDX 1.6 CBOM Scanner"
+      org.opencontainers.image.description="IBM z/OS Multi-Language CycloneDX 1.6 CBOM Scanner" \
+      org.opencontainers.image.source="https://github.com/markbsigler/cbom_zos" \
+      org.opencontainers.image.licenses="MIT"
+
+RUN useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin cbom \
+    && mkdir /work && chown cbom:cbom /work
 
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
@@ -40,6 +45,9 @@ COPY --from=builder /app/packages /app/packages
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
+
+USER cbom
+WORKDIR /work
 
 ENTRYPOINT ["cbom-zos"]
 CMD ["--help"]

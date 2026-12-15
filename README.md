@@ -104,14 +104,27 @@ Use `make build` for releases. It generates the HLASM parser before building the
 workspace wheels and source distributions. CI installs the wheels in a fresh
 environment and checks that all nine scanners process the payroll sample.
 
+### Releasing
+
+Bump `version` in the root and package `pyproject.toml` files, then push a
+matching tag such as `v0.1.0`. [`release.yml`](./.github/workflows/release.yml)
+verifies the tag, builds with `make build`, publishes to PyPI through trusted
+publishing (configure a `pypi` environment and a trusted publisher for each
+distribution), creates a GitHub release, and pushes
+`ghcr.io/markbsigler/cbom-zos:<version>` with SBOM and build-provenance
+attestations. The CI templates in `ci/` pin that versioned image; update the tag
+(or pin the `@sha256` digest) when you adopt a new release.
+
 ### Container Usage (Zero-Java Runtime)
 
 ```bash
 # Build the multi-stage image (compiles ANTLR4 in builder stage only)
 make docker
 
-# Scan a mounted z/OS application directory
-docker run --rm -v "$(pwd)/samples/payroll-zos:/work:ro" -v "$(pwd)/cbom-out:/out" \
+# Scan a mounted z/OS application directory. The image runs as a non-root
+# user (uid 10001), so pass your own uid/gid to write into the bind mount.
+mkdir -p cbom-out
+docker run --rm --user "$(id -u):$(id -g)" -v "$(pwd)/samples/payroll-zos:/work:ro" -v "$(pwd)/cbom-out:/out" \
   cbom-zos:local /work \
     --config /work/cbom-zos.toml \
     --fail-on none \

@@ -1,5 +1,7 @@
 # Reusable GitHub Actions workflow template for z/OS application repositories.
 # Copy into .github/workflows/cbom-zos.yml in your mainframe application repo.
+# The image tag is pinned to a released version; pin by @sha256 digest for
+# immutable builds and bump it deliberately (e.g. through Dependabot).
 
 name: z/OS CBOM Security Gate
 
@@ -34,9 +36,9 @@ jobs:
             ARGS+=(--config cbom-zos.toml)
           fi
           echo '## Changed files only (advisory)' >> "$GITHUB_STEP_SUMMARY"
-          docker run --rm -v "$GITHUB_WORKSPACE:/work:ro" -w /work \
+          docker run --rm --user "$(id -u):$(id -g)" -v "$GITHUB_WORKSPACE:/work:ro" -w /work \
             -v "$RUNNER_TEMP/changed-files.txt:/changed-files.txt:ro" \
-            ghcr.io/markbsigler/cbom-zos:latest \
+            ghcr.io/markbsigler/cbom-zos:0.1.0 \
             "${ARGS[@]}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Gate the full application, including callers of changed copybooks
@@ -61,10 +63,10 @@ jobs:
           else
             ARGS+=(--fail-on critical)
           fi
-          docker run --rm \
+          docker run --rm --user "$(id -u):$(id -g)" \
             -v "${{ github.workspace }}:/work" \
             -w /work \
-            ghcr.io/markbsigler/cbom-zos:latest \
+            ghcr.io/markbsigler/cbom-zos:0.1.0 \
             "${ARGS[@]}"
 
       - name: Upload SARIF to GitHub Code Scanning

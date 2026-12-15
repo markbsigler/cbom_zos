@@ -4,7 +4,7 @@
 cbom-zos-scan:
   stage: test
   image:
-    name: ghcr.io/markbsigler/cbom-zos:latest
+    name: ghcr.io/markbsigler/cbom-zos:0.1.0
     entrypoint: [""]
   script:
     - |
