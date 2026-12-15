@@ -1,0 +1,35 @@
+.github/dependabot.yml
+  s_7dcdc14ff790cf::t_e71399d960d430 1-20
+.github/workflows/ci.yml
+  s_7dcdc14ff790cf::t_e7ecdfa443c10c 11-14,16-44,46,49,52,58-60,96-97,103,111
+.github/workflows/codeql.yml
+  s_7dcdc14ff790cf::t_e13bd9244e133e 1-29
+.github/workflows/release.yml
+  s_7dcdc14ff790cf::t_441dbefb603b55 14,24,29,34,46,52,60,82,84,86,100,109
+.pre-commit-config.yaml
+  s_7dcdc14ff790cf::t_67556981c0de35 1-29
+Makefile
+  s_7dcdc14ff790cf::t_7e5ad0dbe65f6f 12,56-59
+README.md
+  s_7dcdc14ff790cf::t_aa544b33da720a 99-104
+packages/cbom-hlasm/pyproject.toml
+  s_7dcdc14ff790cf::t_a15789940a11ed 20
+pyproject.toml
+  s_7dcdc14ff790cf::t_d6100d700a736c 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "196c4c13748c7e23118c23d5bf2d73e7feb11d50",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
