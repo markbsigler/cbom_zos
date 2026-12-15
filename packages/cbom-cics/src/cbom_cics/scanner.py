@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from typing import Final
+from xml.parsers import expat
 
 from cbom_core.knowledge_base import parse_gsk_cipher_specs
 from cbom_core.models import (
@@ -13,6 +14,7 @@ from cbom_core.models import (
     CryptoPrimitive,
     EmbeddedBlock,
     MaterialType,
+    ParseDiagnostic,
 )
 from cbom_core.plugins import PluginScanResult, ScanContext
 from cbom_core.textpos import newlines_before
@@ -40,6 +42,8 @@ _SIT_KV_RE: Final[re.Pattern[str]] = re.compile(
 _XML_CIPHER_RE: Final[re.Pattern[str]] = re.compile(
     r"<cipher>\s*([0-9A-Fa-f]{4})\s*</cipher>", re.IGNORECASE
 )
+_CIPHERS_ROOT_RE: Final[re.Pattern[str]] = re.compile(r"<ciphers\b", re.IGNORECASE)
+_CIPHER_HEX_RE: Final[re.Pattern[str]] = re.compile(r"[0-9A-Fa-f]{4}")
 _EXEC_WEB_OPEN_RE: Final[re.Pattern[str]] = re.compile(
     r"\bWEB\s+OPEN\b(.*)", re.IGNORECASE | re.DOTALL
 )
@@ -156,12 +160,87 @@ def _scan_csd_defines(
     return findings
 
 
+class _DoctypeRejectedError(Exception):
+    """Raised to stop parsing XML that declares a DOCTYPE (entity expansion)."""
+
+
+class _CipherCollector:
+    """Expat handlers that collect ``(hex, line)`` for ``<cipher>`` elements."""
+
+    def __init__(self) -> None:
+        self.found: list[tuple[str, int]] = []
+        self._buffer: list[str] | None = None
+        self._line = 0
+        self.parser = expat.ParserCreate()
+        self.parser.StartDoctypeDeclHandler = self._reject_doctype
+        self.parser.StartElementHandler = self._start
+        self.parser.CharacterDataHandler = self._data
+        self.parser.EndElementHandler = self._end
+
+    @staticmethod
+    def _is_cipher(name: str) -> bool:
+        return name.rsplit(":", 1)[-1].lower() == "cipher"
+
+    @staticmethod
+    def _reject_doctype(*_args: object) -> None:
+        raise _DoctypeRejectedError
+
+    def _start(self, name: str, _attrs: dict[str, str]) -> None:
+        if self._is_cipher(name):
+            self._buffer, self._line = [], self.parser.CurrentLineNumber
+
+    def _data(self, chunk: str) -> None:
+        if self._buffer is not None:
+            self._buffer.append(chunk)
+
+    def _end(self, name: str) -> None:
+        if self._buffer is None or not self._is_cipher(name):
+            return
+        value = "".join(self._buffer).strip()
+        if _CIPHER_HEX_RE.fullmatch(value):
+            self.found.append((value.upper(), self._line))
+        self._buffer = None
+
+
+def _xml_cipher_values(
+    text: str, file_path: str
+) -> tuple[list[tuple[str, int]], ParseDiagnostic | None]:
+    """Return ``(hex, line)`` for each ``<cipher>`` element and any XML problem.
+
+    Uses a real XML parser so namespaces, CDATA, entities and attributes are
+    handled. If the document is not well-formed, the regex fallback keeps the
+    findings that are recoverable and the problem is reported as a diagnostic.
+    """
+    collector = _CipherCollector()
+    parser = collector.parser
+    try:
+        parser.Parse(text, True)
+    except _DoctypeRejectedError:
+        problem = "DOCTYPE declarations are not supported in ciphers XML"
+    except expat.ExpatError as exc:
+        problem = f"Malformed ciphers XML: {expat.ErrorString(exc.code)}"
+    else:
+        return collector.found, None
+    recovered = [
+        (m.group(1).upper(), newlines_before(text, m.start()) + 1)
+        for m in _XML_CIPHER_RE.finditer(text)
+    ]
+    diagnostic = ParseDiagnostic(
+        file_path=file_path,
+        line=parser.ErrorLineNumber,
+        column=parser.ErrorColumnNumber,
+        message=problem,
+    )
+    return recovered, diagnostic
+
+
 def _scan_sit_and_ciphers_xml(
     text: str,
     *,
     file_path: str,
     unit_name: str,
     unit_type: str,
+    diagnostics: list[ParseDiagnostic],
 ) -> list[CryptoFinding]:
     """Scan CICS SIT parameters and ciphers.xml cipher suite files."""
     findings: list[CryptoFinding] = []
@@ -232,10 +311,14 @@ def _scan_sit_and_ciphers_xml(
                 )
             )
 
-    xml_hex = [m.group(1).upper() for m in _XML_CIPHER_RE.finditer(text)]
-    if xml_hex:
-        first_m = _XML_CIPHER_RE.search(text)
-        line_no = newlines_before(text, first_m.start()) + 1 if first_m else 1
+    ciphers: list[tuple[str, int]] = []
+    if _CIPHERS_ROOT_RE.search(text):
+        ciphers, problem = _xml_cipher_values(text, file_path)
+        if problem:
+            diagnostics.append(problem)
+    if ciphers:
+        xml_hex = [value for value, _ in ciphers]
+        line_no = ciphers[0][1]
         suites = parse_gsk_cipher_specs("".join(xml_hex), expanded=True)
         findings.append(
             CryptoFinding(
@@ -272,12 +355,10 @@ def _strip_cics_comments(text: str) -> str:
     )
 
 
-def scan_cics_source(
-    text: str,
-    *,
-    file_path: str = "<memory>",
-) -> list[CryptoFinding]:
-    """Scan standalone CICS CSD, SIT, or ciphers.xml configuration."""
+def _scan_cics_detailed(
+    text: str, *, file_path: str
+) -> tuple[list[CryptoFinding], list[ParseDiagnostic]]:
+    diagnostics: list[ParseDiagnostic] = []
     cleaned = _strip_cics_comments(text)
     unit_name = Path(file_path).stem.upper()
     unit_type = "cics-config"
@@ -286,10 +367,23 @@ def scan_cics_source(
     )
     findings.extend(
         _scan_sit_and_ciphers_xml(
-            cleaned, file_path=file_path, unit_name=unit_name, unit_type=unit_type
+            cleaned,
+            file_path=file_path,
+            unit_name=unit_name,
+            unit_type=unit_type,
+            diagnostics=diagnostics,
         )
     )
-    return findings
+    return findings, diagnostics
+
+
+def scan_cics_source(
+    text: str,
+    *,
+    file_path: str = "<memory>",
+) -> list[CryptoFinding]:
+    """Scan standalone CICS CSD, SIT, or ciphers.xml configuration."""
+    return _scan_cics_detailed(text, file_path=file_path)[0]
 
 
 def scan_cics_exec(
@@ -423,8 +517,12 @@ class CicsScannerPlugin:
         return 0.0
 
     def scan_file(self, ctx: ScanContext) -> PluginScanResult:
-        findings = scan_cics_source(ctx.text, file_path=str(ctx.file_path))
-        return PluginScanResult(findings=tuple(findings))
+        findings, diagnostics = _scan_cics_detailed(
+            ctx.text, file_path=str(ctx.file_path)
+        )
+        return PluginScanResult(
+            findings=tuple(findings), diagnostics=tuple(diagnostics)
+        )
 
     def scan_block(
         self,

@@ -56,3 +56,4 @@ explicitly.
   containing action or parameter block (through `...Ref` statements) instead of
   always the first rule in the file; findings in blocks shared by several rules
   carry a `cbom:zos:attls:rules` property.
+- CICS `ciphers.xml` is parsed with a real (expat) XML parser, so namespaces, CDATA and non-hex values are handled; DOCTYPE declarations are rejected and malformed XML is reported as a diagnostic with regex recovery of the suites found.

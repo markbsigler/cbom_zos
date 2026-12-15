@@ -53,3 +53,13 @@ arg    : (call | NAME | NUMBER | STRING | QIDENT | LP args? RP | OTHER)+ ;
 Revisit this decision if a scanner needs grammar-level structure that masking
 and balanced scanning cannot express (for example, resolving data flow through
 COBOL `CALL ... USING` parameters).
+
+## Other formats
+
+- **AT-TLS (Pagent)**: a small block/reference resolver in Python attributes
+  findings to the `TTLSRule` that reaches them; the format is brace-delimited
+  configuration, not a language, so a grammar adds no value.
+- **CICS `ciphers.xml`**: parsed with the stdlib expat parser (DOCTYPE
+  rejected), not ANTLR; XML already has a standard parser.
+- **COBOL `CALL ... USING` and PL/I declarations** remain Python scanners until
+  a concrete false-positive/negative case justifies a grammar.

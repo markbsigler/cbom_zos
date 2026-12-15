@@ -111,3 +111,39 @@ def test_cics_ignores_star_and_xml_comments() -> None:
     assert len(xml_findings) == 1
     assert [s.name for s in xml_findings[0].cipher_suites] == ["TLS_AES_256_GCM_SHA384"]
     assert xml_findings[0].line_numbers == (6,)
+
+
+def test_cics_ciphers_xml_parsed_structurally() -> None:
+    from cbom_cics.scanner import scan_cics_source  # noqa: PLC0415
+
+    xml_src = (
+        '<?xml version="1.0"?>\n'
+        '<ciphers xmlns:c="urn:x">\n'
+        '  <c:cipher id="a">1302</c:cipher>\n'
+        "  <cipher><![CDATA[ 1301 ]]></cipher>\n"
+        "  <cipher>NOTHEX</cipher>\n"
+        "</ciphers>\n"
+    )
+    findings = scan_cics_source(xml_src, file_path="ciphers.xml")
+    assert len(findings) == 1
+    assert [s.name for s in findings[0].cipher_suites] == [
+        "TLS_AES_256_GCM_SHA384",
+        "TLS_AES_128_GCM_SHA256",
+    ]
+    assert findings[0].line_numbers == (3,)
+
+
+def test_cics_ciphers_xml_malformed_and_doctype_diagnostics() -> None:
+    from cbom_cics.scanner import CicsScannerPlugin  # noqa: PLC0415
+
+    plugin = CicsScannerPlugin()
+    broken = "<ciphers>\n  <cipher>1302</cipher>\n  <cipher>000A\n</ciphers>\n"
+    res = plugin.scan_file(ScanContext(file_path=Path("ciphers.xml"), text=broken))
+    assert len(res.diagnostics) == 1
+    assert "Malformed" in res.diagnostics[0].message
+    assert len(res.findings[0].cipher_suites) == 1  # regex recovery keeps 1302
+
+    evil = '<!DOCTYPE c [<!ENTITY x "1302">]>\n<ciphers><cipher>&x;</cipher></ciphers>'
+    res = plugin.scan_file(ScanContext(file_path=Path("ciphers.xml"), text=evil))
+    assert "DOCTYPE" in res.diagnostics[0].message
+    assert not res.findings
