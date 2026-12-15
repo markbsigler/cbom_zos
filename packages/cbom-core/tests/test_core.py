@@ -365,3 +365,27 @@ def test_cbom_merge_cipher_suites_padding_diff_and_weak_cipher_regressions() -> 
     empty = build_cyclonedx_cbom([], deterministic=True)
     assert detect_cbom_regressions(diff_cyclonedx_cboms(empty, cbom_weak))
     assert detect_cbom_regressions(diff_cyclonedx_cboms(cbom_strong, merged))
+
+
+def test_scan_overrides_admit_custom_extensions_in_directory_scan(
+    tmp_path: Path,
+) -> None:
+    from cbom_core.config import (  # noqa: PLC0415
+        PolicyConfig,
+        ScanOverrideRule,
+        ScanSettings,
+    )
+
+    cfg_file = tmp_path / "pagent.cfg"
+    cfg_file.write_text("IDENTIFICATION DIVISION.\n", encoding="utf-8")
+
+    reg = PluginRegistry()
+    reg.register(_DummyHostScanner())
+    cfg = PolicyConfig(
+        scan=ScanSettings(
+            overrides=(ScanOverrideRule(glob="*.cfg", scanner="dummy-host"),)
+        )
+    )
+    report = scan_paths([tmp_path], registry=reg, config=cfg)
+    assert report.files_scanned == 1
+    assert len(report.findings) == 1

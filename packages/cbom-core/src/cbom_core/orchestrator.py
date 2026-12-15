@@ -83,6 +83,7 @@ def _walk_directory_candidates(
     extensions: frozenset[str],
     include_extensionless: bool,
     exclude_patterns: Sequence[str],
+    overrides: Sequence[ScanOverrideRule] = (),
 ) -> Iterator[Path]:
     local_excludes = (*exclude_patterns, *_load_ignore_patterns(root))
     for dirpath, dirnames, filenames in os.walk(root):
@@ -98,8 +99,9 @@ def _walk_directory_candidates(
             entry = Path(dirpath) / fname
             if _is_excluded(entry, local_excludes):
                 continue
+            ov = _match_override(entry, overrides)
             suffix = entry.suffix.lower()
-            matched = (
+            matched = (ov is not None and ov.scanner is not None) or (
                 (suffix in extensions)
                 if suffix
                 else (include_extensionless and _is_probably_text(entry))
@@ -114,6 +116,7 @@ def iter_candidate_files(
     extensions: frozenset[str],
     include_extensionless: bool = False,
     exclude_patterns: Sequence[str] = (),
+    overrides: Sequence[ScanOverrideRule] = (),
 ) -> Iterator[Path]:
     """Yield candidate z/OS source files from file/directory targets."""
     seen: set[Path] = set()
@@ -129,6 +132,7 @@ def iter_candidate_files(
                 extensions=extensions,
                 include_extensionless=include_extensionless,
                 exclude_patterns=exclude_patterns,
+                overrides=overrides,
             )
         )
         for entry in entries:
@@ -275,6 +279,7 @@ def scan_paths(  # noqa: PLR0913
             extensions=extensions,
             include_extensionless=include_extensionless,
             exclude_patterns=exclude_patterns,
+            overrides=config.scan.overrides if config is not None else (),
         )
     )
     inc_tuple = tuple(include_paths)
