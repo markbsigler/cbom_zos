@@ -1,0 +1,31 @@
+.github/workflows/ci.yml
+  s_7dcdc14ff790cf::t_763dfe7c8cfbbb 8-10,71-89
+.github/workflows/release.yml
+  s_7dcdc14ff790cf::t_53b54a896a1a16 1-113
+Dockerfile
+  s_7dcdc14ff790cf::t_0efdc4cfbe1c5c 33-38,49-51
+README.md
+  s_7dcdc14ff790cf::t_055624fe6c7702 107-117,124-127
+ci/Jenkinsfile
+  s_7dcdc14ff790cf::t_fbac2ff30f1edd 5
+ci/github-actions.yml
+  s_7dcdc14ff790cf::t_159289da55be4d 3-4,39,41,66,69
+ci/gitlab-ci.yml
+  s_7dcdc14ff790cf::t_552d0f86bda308 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b58dd8b959143ae91b7dfa39daaff009712aad5e",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
