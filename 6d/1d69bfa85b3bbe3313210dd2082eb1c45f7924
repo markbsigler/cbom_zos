@@ -1,0 +1,91 @@
+packages/cbom-core/src/cbom_core/plugins.py
+  s_7dcdc14ff790cf::t_53b167e74d245d 1-63,65-182
+  s_7dcdc14ff790cf::t_c4c7e6540afe13 64
+packages/cbom-core/src/cbom_core/reporters.py
+  s_7dcdc14ff790cf::t_adb419af882773 1,240
+  s_7dcdc14ff790cf::t_68bde6e13da7f7 2-239,241-781
+.gitignore
+  s_7dcdc14ff790cf::t_86f63e02592088 1-19
+packages/cbom-core/src/cbom_core/zos_catalog_helpers.py
+  s_7dcdc14ff790cf::t_414554ecb83247 212-215
+  s_7dcdc14ff790cf::t_a816f728de4f78 1-9,13,16-17,20-22,24-34,39,41,43-48,56-74,76-88,94,106-121,124,130-133,135-153,155,158,162-166,168,170-175,178-194,200,207-211,216-314
+  s_7dcdc14ff790cf::t_02b45ca411591c 35-36
+  s_7dcdc14ff790cf::t_f389668244df19 10-12,14-15,18-19,23,37-38,40,42,49-55,75,89-93,95-105,122-123,125-129,134,154,156-157,159-161,167,169,176-177,195-199,201-206
+packages/cbom-core/tests/test_core.py
+  s_7dcdc14ff790cf::t_1a0de47965b570 219-283,285
+  s_7dcdc14ff790cf::t_76497926ca399e 193
+  s_7dcdc14ff790cf::t_0f68e4310f3668 1-44,46-189,202-218
+  s_7dcdc14ff790cf::t_7e1c3393e5096e 190-192
+  s_7dcdc14ff790cf::t_5ecbcfc52659c7 194-201
+  s_7dcdc14ff790cf::t_7b2b49346e64d5 284
+  s_7dcdc14ff790cf::t_c6cc5591d43956 45
+packages/cbom-core/src/cbom_core/testing.py
+  s_7dcdc14ff790cf::t_bf9c3e4c43a666 1-82
+packages/cbom-core/src/cbom_core/validation.py
+  s_7dcdc14ff790cf::t_5bad8ca36f60d3 1-81
+packages/cbom-core/src/cbom_core/__init__.py
+  s_7dcdc14ff790cf::t_0b06f51bf732b0 2-125
+  s_7dcdc14ff790cf::t_673f6a3dd1a07d 1
+packages/cbom-core/pyproject.toml
+  s_7dcdc14ff790cf::t_b377d6546f9798 1-19
+packages/cbom-core/src/cbom_core/policy.py
+  s_7dcdc14ff790cf::t_d2fa1ae5839311 108-110,154-174,177-180
+  s_7dcdc14ff790cf::t_595509063d374a 1-107,111-153,175-176,181-333
+packages/cbom-core/src/cbom_core/__main__.py
+  s_7dcdc14ff790cf::t_dba36d99c32c39 1-6
+Makefile
+  s_7dcdc14ff790cf::t_7a6b708de46b2c 1-39
+src/cbom_zos/__init__.py
+  s_7dcdc14ff790cf::t_882562e7b60bd2 1-10
+packages/cbom-core/src/cbom_core/config.py
+  s_7dcdc14ff790cf::t_6679bce720cf2c 1-100,118-137,139-452
+  s_7dcdc14ff790cf::t_5f0468b3937009 101-117,138
+packages/cbom-core/src/cbom_core/cbom_builder.py
+  s_7dcdc14ff790cf::t_03033be9c2aa34 1-335,337-342,344-352,354-417,419-457,460-461,464-479,483-519
+  s_7dcdc14ff790cf::t_5273591e6c50f3 336,343,353,418,458-459,462-463
+  s_7dcdc14ff790cf::t_cb23f7721b956b 480-482
+packages/cbom-core/src/cbom_core/models.py
+  s_7dcdc14ff790cf::t_93d980987e18e7 1-153
+packages/cbom-core/src/cbom_core/orchestrator.py
+  s_7dcdc14ff790cf::t_a40859af297864 1-6,8-79,111-123,132,141-338
+  s_7dcdc14ff790cf::t_a943c918e6740a 7,80-110,124-131,133-140
+README.md
+  s_7dcdc14ff790cf::t_db41b3b30b1562 1-3
+packages/cbom-core/src/cbom_core/cli.py
+  s_7dcdc14ff790cf::t_d099b7fea70fa1 1-300,305-486,497-579,586-672
+  s_7dcdc14ff790cf::t_45caf454e72761 301-304,487-496,580-585
+pyproject.toml
+  s_7dcdc14ff790cf::t_c7d206a5754c6a 1-126
+.python-version
+  s_7dcdc14ff790cf::t_4ec9af2a10041c 1
+LICENSE
+  s_7dcdc14ff790cf::t_012f42be98e868 1-21
+packages/cbom-core/src/cbom_core/knowledge_base.py
+  s_7dcdc14ff790cf::t_47f215556f2583 1-2201
+packages/cbom-core/src/cbom_core/schemas/__init__.py
+  s_7dcdc14ff790cf::t_0c0ecf40a64e0e 1
+packages/cbom-core/src/cbom_core/schemas/bom-1.6.schema.json
+  s_7dcdc14ff790cf::t_aa3c752f665faa 1-5699
+packages/cbom-core/src/cbom_core/schemas/jsf-0.82.schema.json
+  s_7dcdc14ff790cf::t_30dde4bc199a0a 1-240
+packages/cbom-core/src/cbom_core/schemas/spdx.schema.json
+  s_7dcdc14ff790cf::t_f72c882a443f74 1-1662
+uv.lock
+  s_7dcdc14ff790cf::t_caeadea92a3b73 1-783
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6d1d69bfa85b3bbe3313210dd2082eb1c45f7924",
+  "prompts": {},
+  "sessions": {
+    "s_7dcdc14ff790cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d19686ec-7b20-4a30-99e5-fcf02237983c",
+        "model": "unknown"
+      },
+      "human_author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
