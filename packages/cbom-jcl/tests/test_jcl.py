@@ -1,0 +1,107 @@
+"""Unit tests for the z/OS JCL and AT-TLS CBOM scanner plugins."""
+
+from pathlib import Path
+
+from cbom_core import PolicyRuleId, evaluate_findings
+from cbom_core.plugins import PluginRegistry, ScanContext
+from cbom_jcl import AttlsScannerPlugin, JclScannerPlugin
+from cbom_rexx import RexxScannerPlugin
+
+_SAMPLE_JCL = """//PAYBATCH JOB (ACCT),'PAYROLL',CLASS=A
+//* Encrypt output dataset with Pervasive Encryption
+//STEP1    EXEC PGM=IDCAMS
+//OUTDS    DD DSN=PAY.MASTER.VSAM,DISP=(NEW,CATLG),
+//            DSKEYLBL='PAYROLL.VSAM.AES256'
+//SYSIN    DD *
+  DEFINE CLUSTER(NAME(PAY.ENC.KSDS) KEYLABEL(PAYROLL.KSDS.KEY))
+/*
+//STEP2    EXEC PGM=CSFKGUP
+//CSFIN    DD *
+  ADD TYPE(DATA) ALGORITHM(DES) LABEL(LEGACY.DES.KEY)
+/*
+//STEP3    EXEC PGM=IKJEFT01
+//SYSTSIN  DD *
+  RACDCERT ID(PAYSRV) GENCERT +
+    SUBJECTSDN(CN('pay.corp')) SIZE(1024) WITHLABEL('PAYCERT')
+  RACDCERT ID(PAYSRV) CONNECT(RING(PAYRING) LABEL('PAYCERT'))
+/*
+//STEP4    EXEC PGM=FTP
+//INPUT    DD *
+  10.0.0.5
+/*
+"""
+
+_SAMPLE_ATTLS = """# Payroll AT-TLS Policy Agent rules
+TTLSRule PayrollInbound
+{
+  TTLSGroupActionRef gAct1
+  TTLSEnvironmentActionRef eAct1
+}
+TTLSEnvironmentAction eAct1
+{
+  TTLSKeyringParms
+  {
+    Keyring PAYSRV/PAYRING
+  }
+  TTLSEnvironmentAdvancedParms
+  {
+    TLSv1 On
+    TLSv1.2 On
+    TLSv1.3 On
+  }
+  TTLSCipherParms
+  {
+    V3CipherSuites TLS_RSA_WITH_3DES_EDE_CBC_SHA
+    V3CipherSuites4Char 1302
+  }
+}
+"""
+
+
+def test_jcl_detects_keylabels_kgup_idcams_ftp_and_delegates_racdcert(
+    tmp_path: Path,
+) -> None:
+    p = tmp_path / "PAYBATCH.jcl"
+    p.write_text(_SAMPLE_JCL, encoding="utf-8")
+
+    reg = PluginRegistry()
+    jcl = JclScannerPlugin()
+    reg.register(jcl)
+    reg.register(RexxScannerPlugin())
+
+    assert jcl.sniff_confidence(p, _SAMPLE_JCL) >= 0.9
+    res = jcl.scan_file(ScanContext(file_path=p, text=_SAMPLE_JCL, registry=reg))
+    names = {f.name for f in res.findings}
+
+    assert "CKDS-KeyLabel:PAYROLL.VSAM.AES256" in names
+    assert "CKDS-KeyLabel:PAYROLL.KSDS.KEY" in names
+    assert "CKDS-KeyLabel:LEGACY.DES.KEY" in names
+    assert "DES (CSFKGUP)" in names
+    assert "FTP (Plaintext JCL Step)" in names
+    assert "RSA-1024 (RACDCERT)" in names
+    assert "RACF-Keyring:PAYRING" in names
+
+    assessments = evaluate_findings(res.findings)
+    rule_ids = {a.rule_id for a in assessments}
+    assert PolicyRuleId.WEAK_ALGORITHM in rule_ids
+    assert PolicyRuleId.DEPRECATED_PROTOCOL in rule_ids
+
+
+def test_attls_detects_weak_tls_cipher_suites_and_keyring(tmp_path: Path) -> None:
+    p = tmp_path / "payroll.attls"
+    p.write_text(_SAMPLE_ATTLS, encoding="utf-8")
+
+    plugin = AttlsScannerPlugin()
+    assert plugin.sniff_confidence(p, _SAMPLE_ATTLS) >= 0.9
+    res = plugin.scan_file(ScanContext(file_path=p, text=_SAMPLE_ATTLS))
+    names = {f.name for f in res.findings}
+
+    assert "AT-TLS (TLSv1)" in names
+    assert "AT-TLS (TLSv1.3)" in names
+    assert "AT-TLS Cipher Suites" in names
+    assert "RACF-Keyring:PAYSRV/PAYRING" in names
+
+    assessments = evaluate_findings(res.findings)
+    rule_ids = {a.rule_id for a in assessments}
+    assert PolicyRuleId.DEPRECATED_PROTOCOL in rule_ids
+    assert PolicyRuleId.WEAK_ALGORITHM in rule_ids

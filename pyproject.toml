@@ -26,6 +26,10 @@ dependencies = [
     "cbom-cobol",
     "cbom-pli",
     "cbom-rexx",
+    "cbom-jcl",
+    "cbom-db2",
+    "cbom-cics",
+    "cbom-ims",
 ]
 
 [project.optional-dependencies]
@@ -56,6 +60,10 @@ cbom-hlasm = { workspace = true }
 cbom-cobol = { workspace = true }
 cbom-pli = { workspace = true }
 cbom-rexx = { workspace = true }
+cbom-jcl = { workspace = true }
+cbom-db2 = { workspace = true }
+cbom-cics = { workspace = true }
+cbom-ims = { workspace = true }
 
 [tool.ruff]
 target-version = "py311"
@@ -106,6 +114,10 @@ mypy_path = [
     "packages/cbom-cobol/src",
     "packages/cbom-pli/src",
     "packages/cbom-rexx/src",
+    "packages/cbom-jcl/src",
+    "packages/cbom-db2/src",
+    "packages/cbom-cics/src",
+    "packages/cbom-ims/src",
 ]
 exclude = ["generated/"]
 
@@ -129,6 +141,10 @@ testpaths = [
     "packages/cbom-cobol/tests",
     "packages/cbom-pli/tests",
     "packages/cbom-rexx/tests",
+    "packages/cbom-jcl/tests",
+    "packages/cbom-db2/tests",
+    "packages/cbom-cics/tests",
+    "packages/cbom-ims/tests",
 ]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 
@@ -139,6 +155,10 @@ source = [
     "cbom_cobol",
     "cbom_pli",
     "cbom_rexx",
+    "cbom_jcl",
+    "cbom_db2",
+    "cbom_cics",
+    "cbom_ims",
 ]
 omit = ["*/generated/*"]
 

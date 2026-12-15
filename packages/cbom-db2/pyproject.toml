@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cbom-db2"
+version = "0.1.0"
+description = "IBM Db2 for z/OS SQL/DDL and EXEC SQL CBOM scanner plugin"
+requires-python = ">=3.11"
+dependencies = ["cbom-core"]
+
+[project.entry-points."cbom_zos.scanners"]
+db2 = "cbom_db2.scanner:Db2ScannerPlugin"
+
+[project.entry-points."cbom_zos.embedded_scanners"]
+db2_sql = "cbom_db2.scanner:Db2ScannerPlugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cbom_db2"]
