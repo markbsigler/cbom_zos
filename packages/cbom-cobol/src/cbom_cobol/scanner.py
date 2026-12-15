@@ -15,6 +15,7 @@ from cbom_core.models import (
     ExecutionEnvironment,
 )
 from cbom_core.plugins import PluginRegistry, PluginScanResult, ScanContext
+from cbom_core.textpos import newlines_before
 from cbom_core.zos_catalog_helpers import (
     HARDCODED_MATERIAL_NAME_RE,
     build_gsk_or_racf_finding,
@@ -182,7 +183,7 @@ def _scan_calls(
     findings: list[CryptoFinding],
 ) -> None:
     for match in _CALL_STMT_RE.finditer(joined):
-        line_no = joined.count("\n", 0, match.start()) + 1
+        line_no = newlines_before(joined, match.start()) + 1
         literal_target = match.group(1)
         var_target = match.group(2)
         target = literal_target or (
@@ -261,8 +262,8 @@ def _scan_embedded_blocks(  # noqa: PLR0913
         return
     for match in _EXEC_BLOCK_RE.finditer(joined):
         kind = f"exec-{match.group(1).lower()}"
-        start_line = joined.count("\n", 0, match.start()) + 1
-        end_line = joined.count("\n", 0, match.end()) + 1
+        start_line = newlines_before(joined, match.start()) + 1
+        end_line = newlines_before(joined, match.end()) + 1
         block = EmbeddedBlock(
             block_kind=kind,
             text=match.group(2),
@@ -339,7 +340,7 @@ def scan_cobol_source(  # noqa: PLR0913
     )
 
     for rand_match in _FUNC_RANDOM_RE.finditer(joined):
-        line_no = joined.count("\n", 0, rand_match.start()) + 1
+        line_no = newlines_before(joined, rand_match.start()) + 1
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.ALGORITHM,

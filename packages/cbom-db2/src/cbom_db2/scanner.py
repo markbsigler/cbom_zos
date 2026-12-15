@@ -15,6 +15,7 @@ from cbom_core.models import (
     ExecutionEnvironment,
 )
 from cbom_core.plugins import PluginScanResult, ScanContext
+from cbom_core.textpos import newlines_before
 from cbom_core.zos_catalog_helpers import (
     build_hardcoded_material_finding,
     build_key_label_finding,
@@ -170,7 +171,7 @@ def scan_db2_sql(
     findings: list[CryptoFinding] = []
 
     for m in _ENCRYPT_FUNC_RE.finditer(cleaned):
-        line_no = start_line + cleaned.count("\n", 0, m.start())
+        line_no = start_line + newlines_before(cleaned, m.start())
         findings.append(
             _build_encrypt_finding(
                 m.group(1),
@@ -185,7 +186,7 @@ def scan_db2_sql(
     for m in _HASH_NAMED_RE.finditer(cleaned):
         key = m.group(1).upper()
         alg, param, csec, qsec, oid = _HASH_SPECS[key]
-        line_no = start_line + cleaned.count("\n", 0, m.start())
+        line_no = start_line + newlines_before(cleaned, m.start())
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.ALGORITHM,
@@ -214,7 +215,7 @@ def scan_db2_sql(
 
     for m in _HASH_NUM_RE.finditer(cleaned):
         alg, param, csec, qsec, oid = _HASH_SPECS[m.group(1)]
-        line_no = start_line + cleaned.count("\n", 0, m.start())
+        line_no = start_line + newlines_before(cleaned, m.start())
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.ALGORITHM,
@@ -242,7 +243,7 @@ def scan_db2_sql(
         )
 
     for m in _KEY_LABEL_RE.finditer(cleaned):
-        line_no = start_line + cleaned.count("\n", 0, m.start())
+        line_no = start_line + newlines_before(cleaned, m.start())
         findings.append(
             build_key_label_finding(
                 m.group(1).upper(),
@@ -258,7 +259,7 @@ def scan_db2_sql(
         )
 
     for m in _SET_ENC_PWD_RE.finditer(cleaned):
-        line_no = start_line + cleaned.count("\n", 0, m.start())
+        line_no = start_line + newlines_before(cleaned, m.start())
         findings.append(
             build_hardcoded_material_finding(
                 "DB2_ENCRYPTION_PASSWORD",

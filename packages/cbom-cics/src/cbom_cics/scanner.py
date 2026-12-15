@@ -15,6 +15,7 @@ from cbom_core.models import (
     MaterialType,
 )
 from cbom_core.plugins import PluginScanResult, ScanContext
+from cbom_core.textpos import newlines_before
 
 _CICS_SNIFF_RE: Final[re.Pattern[str]] = re.compile(
     r"\b(?:DEFINE\s+(?:TCPIPSERVICE|URIMAP|IPCONN)|"
@@ -70,7 +71,7 @@ def _scan_csd_defines(
         res_kind = m.group(1).upper()
         res_name = m.group(2).upper()
         body = m.group(3)
-        line_no = text.count("\n", 0, m.start()) + 1
+        line_no = newlines_before(text, m.start()) + 1
         params = {
             pm.group(1).upper(): pm.group(2).strip()
             for pm in _CSD_PARAM_RE.finditer(body)
@@ -167,7 +168,7 @@ def _scan_sit_and_ciphers_xml(
     for m in _SIT_KV_RE.finditer(text):
         key = m.group(1).upper()
         val = m.group(2).strip()
-        line_no = text.count("\n", 0, m.start()) + 1
+        line_no = newlines_before(text, m.start()) + 1
         snippet = m.group(0)
         if key == "KEYRING":
             findings.append(
@@ -234,7 +235,7 @@ def _scan_sit_and_ciphers_xml(
     xml_hex = [m.group(1).upper() for m in _XML_CIPHER_RE.finditer(text)]
     if xml_hex:
         first_m = _XML_CIPHER_RE.search(text)
-        line_no = text.count("\n", 0, first_m.start()) + 1 if first_m else 1
+        line_no = newlines_before(text, first_m.start()) + 1 if first_m else 1
         suites = parse_gsk_cipher_specs("".join(xml_hex), expanded=True)
         findings.append(
             CryptoFinding(

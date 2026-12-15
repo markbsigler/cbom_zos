@@ -15,6 +15,7 @@ from cbom_core.models import (
     MaterialType,
 )
 from cbom_core.plugins import PluginScanResult, ScanContext
+from cbom_core.textpos import newlines_before
 from cbom_core.zos_catalog_helpers import (
     HARDCODED_MATERIAL_NAME_RE,
     build_gsk_or_racf_finding,
@@ -88,7 +89,7 @@ def scan_racdcert_commands(  # noqa: PLR0913
     for match in _RACDCERT_RE.finditer(normalized):
         cmd = match.group(0)
         upper = cmd.upper()
-        line_no = start_line + normalized.count("\n", 0, match.start())
+        line_no = start_line + newlines_before(normalized, match.start())
         snippet = cmd.strip().splitlines()[0]
 
         size_match = _RACDCERT_KEYSIZE_RE.search(upper)
@@ -169,7 +170,7 @@ def _collect_assignments(
         lit_val = match.group(2)
         suffix = (match.group(3) or "").upper()
         is_hex = suffix == "X"
-        line_no = cleaned.count("\n", 0, match.start()) + 1
+        line_no = newlines_before(cleaned, match.start()) + 1
         values[var_name] = lit_val
 
         if (
@@ -217,7 +218,7 @@ def scan_rexx_source(text: str, *, file_path: str = "<memory>") -> list[CryptoFi
     for match in _ADDRESS_PGM_RE.finditer(cleaned):
         svc = match.group(1).upper()
         arg_str = match.group(2) or ""
-        line_no = cleaned.count("\n", 0, match.start()) + 1
+        line_no = newlines_before(cleaned, match.start()) + 1
         tokens = _tokens_from_args(arg_str, values)
         snippet = match.group(0).strip()
 
@@ -250,7 +251,7 @@ def scan_rexx_source(text: str, *, file_path: str = "<memory>") -> list[CryptoFi
     for call_match in _CALL_RE.finditer(cleaned):
         svc = call_match.group(1).upper()
         arg_str = call_match.group(2) or ""
-        line_no = cleaned.count("\n", 0, call_match.start()) + 1
+        line_no = newlines_before(cleaned, call_match.start()) + 1
         icsf = build_icsf_finding(
             svc,
             file_path=file_path,
@@ -266,7 +267,7 @@ def scan_rexx_source(text: str, *, file_path: str = "<memory>") -> list[CryptoFi
 
     for gsk_match in _GSK_TOKEN_RE.finditer(cleaned):
         sym = gsk_match.group(1).upper()
-        line_no = cleaned.count("\n", 0, gsk_match.start()) + 1
+        line_no = newlines_before(cleaned, gsk_match.start()) + 1
         gsk = build_gsk_or_racf_finding(
             sym,
             file_path=file_path,
@@ -280,7 +281,7 @@ def scan_rexx_source(text: str, *, file_path: str = "<memory>") -> list[CryptoFi
             findings.append(gsk)
 
     for kl_match in _KEYLABEL_RE.finditer(cleaned):
-        line_no = cleaned.count("\n", 0, kl_match.start()) + 1
+        line_no = newlines_before(cleaned, kl_match.start()) + 1
         findings.append(
             build_key_label_finding(
                 kl_match.group(1),
@@ -296,7 +297,7 @@ def scan_rexx_source(text: str, *, file_path: str = "<memory>") -> list[CryptoFi
         )
 
     for ftp_match in _FTP_PLAIN_RE.finditer(cleaned):
-        line_no = cleaned.count("\n", 0, ftp_match.start()) + 1
+        line_no = newlines_before(cleaned, ftp_match.start()) + 1
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.PROTOCOL,

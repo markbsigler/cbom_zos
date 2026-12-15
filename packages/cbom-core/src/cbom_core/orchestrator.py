@@ -164,6 +164,17 @@ class _Outcome:
     error: str | None = None
 
 
+_WORKER_REGISTRY: PluginRegistry | None = None
+
+
+def _worker_registry() -> PluginRegistry:
+    """Discover plugins once per worker process instead of once per file."""
+    global _WORKER_REGISTRY  # noqa: PLW0603
+    if _WORKER_REGISTRY is None:
+        _WORKER_REGISTRY = PluginRegistry.discover()
+    return _WORKER_REGISTRY
+
+
 def _scan_single_worker(
     args: tuple[
         Path,
@@ -184,10 +195,9 @@ def _scan_single_worker(
         allowed_scanners,
         forced_scanner,
     ) = args
-    registry = PluginRegistry.discover()
     return _scan_single_guarded(
         file_path,
-        registry=registry,
+        registry=_worker_registry(),
         encoding=encoding,
         source_format=source_format,
         include_paths=include_paths,
@@ -376,7 +386,8 @@ def scan_paths(  # noqa: PLR0913
 
     if jobs > 1 and len(work_items) > 1 and registry is None:
         with ProcessPoolExecutor(max_workers=jobs) as pool:
-            results = list(pool.map(_scan_single_worker, work_items))
+            chunk = max(1, len(work_items) // (jobs * 4))
+            results = list(pool.map(_scan_single_worker, work_items, chunksize=chunk))
     else:
         results = [
             _scan_single_guarded(
@@ -420,10 +431,12 @@ def _relativize(report: ScanReport, root: Path) -> ScanReport:
     )
 
 
-def _norm_path(file_path: str) -> str:
-    if file_path and file_path != "<memory>":
-        return str(Path(file_path).resolve())
-    return file_path
+def _norm_path(file_path: str, cache: dict[str, str]) -> str:
+    if not file_path or file_path == "<memory>":
+        return file_path
+    if file_path not in cache:
+        cache[file_path] = str(Path(file_path).resolve())
+    return cache[file_path]
 
 
 def _aggregate(results: Sequence[_Outcome]) -> ScanReport:
@@ -433,6 +446,7 @@ def _aggregate(results: Sequence[_Outcome]) -> ScanReport:
     seen_diags: set[tuple[object, ...]] = set()
     scanner_counts: dict[str, int] = {}
     errors: list[str] = []
+    resolved: dict[str, str] = {}
     files_scanned = 0
 
     for outcome in results:
@@ -447,7 +461,7 @@ def _aggregate(results: Sequence[_Outcome]) -> ScanReport:
         )
         for finding in res.findings:
             sig = (
-                _norm_path(finding.file_path),
+                _norm_path(finding.file_path, resolved),
                 finding.line_numbers,
                 finding.name,
                 finding.symbols,
@@ -458,7 +472,12 @@ def _aggregate(results: Sequence[_Outcome]) -> ScanReport:
                 seen_findings.add(sig)
                 all_findings.append(finding)
         for diag in res.diagnostics:
-            dsig = (_norm_path(diag.file_path), diag.line, diag.column, diag.message)
+            dsig = (
+                _norm_path(diag.file_path, resolved),
+                diag.line,
+                diag.column,
+                diag.message,
+            )
             if dsig not in seen_diags:
                 seen_diags.add(dsig)
                 all_diagnostics.append(diag)

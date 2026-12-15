@@ -15,6 +15,7 @@ from cbom_core.models import (
     ExecutionEnvironment,
 )
 from cbom_core.plugins import PluginRegistry, PluginScanResult, ScanContext
+from cbom_core.textpos import newlines_before
 from cbom_core.zos_catalog_helpers import (
     HARDCODED_MATERIAL_NAME_RE,
     build_gsk_or_racf_finding,
@@ -184,7 +185,7 @@ def _collect_dcls(
             lit_val = match.group(2)
             suffix = (match.group(3) or "").upper()
             is_hex = suffix == "X"
-            line_no = cleaned.count("\n", 0, item_offset + match.start(1)) + 1
+            line_no = newlines_before(cleaned, item_offset + match.start(1)) + 1
             values[var_name] = lit_val
             snippet = item_text.strip().splitlines()[0]
 
@@ -281,7 +282,7 @@ def scan_pli_source(  # noqa: PLR0913
     for call_match in _CALL_RE.finditer(cleaned):
         target = call_match.group(1).upper()
         args_str = call_match.group(2) or ""
-        line_no = cleaned.count("\n", 0, call_match.start()) + 1
+        line_no = newlines_before(cleaned, call_match.start()) + 1
         tokens, cipher_spec = _extract_call_tokens(args_str, values)
         snippet = call_match.group(0).strip().splitlines()[0]
 
@@ -315,7 +316,7 @@ def scan_pli_source(  # noqa: PLR0913
     for bi_match in _BUILTIN_RE.finditer(cleaned):
         fn = bi_match.group(1).upper()
         name, prim, pset, csec, qsec, oid = _BUILTIN_SPECS[fn]
-        line_no = cleaned.count("\n", 0, bi_match.start()) + 1
+        line_no = newlines_before(cleaned, bi_match.start()) + 1
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.ALGORITHM,
@@ -345,8 +346,8 @@ def scan_pli_source(  # noqa: PLR0913
     if registry is not None and ctx is not None:
         for exec_match in _EXEC_BLOCK_RE.finditer(cleaned):
             kind = f"exec-{exec_match.group(1).lower()}"
-            start_line = cleaned.count("\n", 0, exec_match.start()) + 1
-            end_line = cleaned.count("\n", 0, exec_match.end()) + 1
+            start_line = newlines_before(cleaned, exec_match.start()) + 1
+            end_line = newlines_before(cleaned, exec_match.end()) + 1
             block = EmbeddedBlock(
                 block_kind=kind,
                 text=exec_match.group(2),

@@ -15,6 +15,7 @@ from cbom_core.models import (
     MaterialType,
 )
 from cbom_core.plugins import PluginScanResult, ScanContext
+from cbom_core.textpos import newlines_before
 from cbom_core.zos_catalog_helpers import build_key_label_finding
 
 _IMS_SNIFF_RE: Final[re.Pattern[str]] = re.compile(
@@ -84,7 +85,7 @@ def _scan_ims_hwscfg(
     findings: list[CryptoFinding] = []
 
     for m in _SSLPORT_RE.finditer(text):
-        line_no = text.count("\n", 0, m.start()) + 1
+        line_no = newlines_before(text, m.start()) + 1
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.PROTOCOL,
@@ -105,7 +106,7 @@ def _scan_ims_hwscfg(
         )
 
     for m in _PLAIN_PORT_RE.finditer(text):
-        line_no = text.count("\n", 0, m.start()) + 1
+        line_no = newlines_before(text, m.start()) + 1
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.PROTOCOL,
@@ -126,7 +127,7 @@ def _scan_ims_hwscfg(
         )
 
     for m in _SSLENVAR_RE.finditer(text):
-        line_no = text.count("\n", 0, m.start()) + 1
+        line_no = newlines_before(text, m.start()) + 1
         member = m.group(1)
         findings.append(
             CryptoFinding(
@@ -148,7 +149,7 @@ def _scan_ims_hwscfg(
         )
 
     for m in _GSK_CIPHER_KV_RE.finditer(text):
-        line_no = text.count("\n", 0, m.start()) + 1
+        line_no = newlines_before(text, m.start()) + 1
         suites = parse_gsk_cipher_specs(
             m.group(1), expanded=True
         ) or parse_gsk_cipher_specs(m.group(1), expanded=False)
@@ -176,7 +177,7 @@ def _scan_ims_hwscfg(
         ver = GSK_TLS_VERSION_TOKENS.get(tok)
         if ver is None:
             continue
-        line_no = text.count("\n", 0, m.start()) + 1
+        line_no = newlines_before(text, m.start()) + 1
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.PROTOCOL,
@@ -198,7 +199,7 @@ def _scan_ims_hwscfg(
 
     for m in _GSK_KEYRING_KV_RE.finditer(text):
         ring = m.group(1)
-        line_no = text.count("\n", 0, m.start()) + 1
+        line_no = newlines_before(text, m.start()) + 1
         findings.append(
             CryptoFinding(
                 asset_type=AssetType.CERTIFICATE,
@@ -249,7 +250,7 @@ def scan_ims_source(
     for m in _EXIT_RE.finditer(cleaned):
         exit_name = m.group(1).upper()
         if _CRYPTO_EXIT_HINT_RE.search(exit_name):
-            line_no = cleaned.count("\n", 0, m.start()) + 1
+            line_no = newlines_before(cleaned, m.start()) + 1
             findings.append(
                 CryptoFinding(
                     asset_type=AssetType.ALGORITHM,
@@ -272,7 +273,7 @@ def scan_ims_source(
             )
 
     for m in _KEYLABEL_RE.finditer(cleaned):
-        line_no = cleaned.count("\n", 0, m.start()) + 1
+        line_no = newlines_before(cleaned, m.start()) + 1
         findings.append(
             build_key_label_finding(
                 m.group(1).upper(),

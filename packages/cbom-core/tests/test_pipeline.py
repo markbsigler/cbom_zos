@@ -3,7 +3,7 @@
 import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from cbom_core.cli import (
@@ -795,3 +795,37 @@ def test_sarif_has_stable_fingerprints_help_and_severity(tmp_path: Path) -> None
     for rule in driver["rules"]:
         assert rule["helpUri"].startswith("https://github.com/markbsigler/")
         assert float(rule["properties"]["security-severity"]) > 0
+
+
+def test_large_inputs_scale_linearly() -> None:
+    import time  # noqa: PLC0415
+
+    from cbom_core.cbom_builder import build_cyclonedx_cbom  # noqa: PLC0415
+    from cbom_core.models import AssetType, CryptoFinding  # noqa: PLC0415
+    from cbom_core.textpos import newlines_before  # noqa: PLC0415
+
+    text = "a\nbb\n\nccc\n" * 5
+    assert all(
+        newlines_before(text, offset) == text.count("\n", 0, offset)
+        for offset in range(len(text) + 1)
+    )
+
+    findings = [
+        CryptoFinding(
+            asset_type=AssetType.ALGORITHM,
+            name="AES-256-CBC",
+            file_path=f"f{i}.cbl",
+            line_numbers=(i % 500 + 1,),
+            language="cobol",
+            unit_name=f"P{i % 300}",
+        )
+        for i in range(20_000)
+    ]
+    started = time.perf_counter()
+    cbom = build_cyclonedx_cbom(findings, deterministic=True)
+    # The quadratic merge needed ~20s here; the linear one takes well under 1s.
+    assert time.perf_counter() - started < 5
+    algorithms = [c for c in cbom["components"] if c["name"] == "AES-256-CBC"]
+    assert len(algorithms) == 1
+    evidence = cast("dict[str, Any]", algorithms[0])["evidence"]
+    assert len(evidence["occurrences"]) == 20_000

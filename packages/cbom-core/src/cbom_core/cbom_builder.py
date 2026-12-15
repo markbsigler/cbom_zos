@@ -303,29 +303,25 @@ def _finding_properties(finding: CryptoFinding) -> tuple[tuple[str, str], ...]:
     return tuple(dict.fromkeys(props))
 
 
-def _merge_component(
-    existing: CryptoAssetComponentDict,
-    finding: CryptoFinding,
-    occurrence: OccurrenceDict,
-) -> None:
-    occurrences = existing["evidence"]["occurrences"]
-    occ_sig = (
+def _occurrence_signature(occurrence: OccurrenceDict) -> tuple[object, ...]:
+    return (
         occurrence.get("location"),
         occurrence.get("line"),
         occurrence.get("symbol"),
         occurrence.get("additionalContext"),
     )
-    existing_sigs = {
-        (
-            o.get("location"),
-            o.get("line"),
-            o.get("symbol"),
-            o.get("additionalContext"),
-        )
-        for o in occurrences
-    }
-    if occ_sig not in existing_sigs:
-        occurrences.append(occurrence)
+
+
+def _merge_component(
+    existing: CryptoAssetComponentDict,
+    finding: CryptoFinding,
+    occurrence: OccurrenceDict,
+    seen_occurrences: set[tuple[object, ...]],
+) -> None:
+    occ_sig = _occurrence_signature(occurrence)
+    if occ_sig not in seen_occurrences:
+        seen_occurrences.add(occ_sig)
+        existing["evidence"]["occurrences"].append(occurrence)
 
     if finding.asset_type is AssetType.ALGORITHM and finding.crypto_functions:
         algo = existing["cryptoProperties"].get("algorithmProperties")
@@ -380,8 +376,10 @@ def _build_hierarchy_dependencies(
         app_depends_on.append(unit_ref)
         dependencies.append({"ref": unit_ref, "dependsOn": refs})
 
+    listed = set(app_depends_on)
     for ref in unattributed_refs:
-        if ref not in app_depends_on:
+        if ref not in listed:
+            listed.add(ref)
             app_depends_on.append(ref)
 
     if not unit_components:
@@ -434,6 +432,10 @@ def build_cyclonedx_cbom(  # noqa: PLR0913
     grouped: dict[FindingKey, CryptoAssetComponentDict] = {}
     unit_map: dict[tuple[str, str], tuple[list[str], list[str]]] = {}
     unattributed_refs: list[str] = []
+    # Membership sets keep per-finding dedup O(1) instead of rescanning lists.
+    seen_occurrences: dict[str, set[tuple[object, ...]]] = {}
+    seen_unit_refs: set[tuple[tuple[str, str], str]] = set()
+    seen_unattributed: set[str] = set()
 
     for finding in findings:
         key: FindingKey = (
@@ -451,8 +453,10 @@ def build_cyclonedx_cbom(  # noqa: PLR0913
         occurrence = _build_occurrence(finding)
 
         if key in grouped:
-            _merge_component(grouped[key], finding, occurrence)
             comp_ref = grouped[key]["bom-ref"]
+            _merge_component(
+                grouped[key], finding, occurrence, seen_occurrences[comp_ref]
+            )
         else:
             comp_ref = f"crypto-{resolved_id_factory()}"
             comp: CryptoAssetComponentDict = {
@@ -466,17 +470,20 @@ def build_cyclonedx_cbom(  # noqa: PLR0913
             if comp_props:
                 comp["properties"] = [{"name": k, "value": v} for k, v in comp_props]
             grouped[key] = comp
+            seen_occurrences[comp_ref] = {_occurrence_signature(occurrence)}
             depends_on.append(comp_ref)
 
         unit_name = finding.effective_unit_name
         if unit_name:
             ukey = (finding.effective_unit_type, unit_name)
             bucket, langs = unit_map.setdefault(ukey, ([], []))
-            if comp_ref not in bucket:
+            if (ukey, comp_ref) not in seen_unit_refs:
+                seen_unit_refs.add((ukey, comp_ref))
                 bucket.append(comp_ref)
             if finding.language not in langs:
                 langs.append(finding.language)
-        elif comp_ref not in unattributed_refs:
+        elif comp_ref not in seen_unattributed:
+            seen_unattributed.add(comp_ref)
             unattributed_refs.append(comp_ref)
 
     metadata: MetadataDict = {
