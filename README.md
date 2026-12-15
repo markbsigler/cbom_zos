@@ -148,7 +148,7 @@ Common additional CLI options (`uv run cbom-zos --help`):
 ### Mainframe / PDS / EBCDIC Ingestion
 
 - **Extensionless PDS members:** Pass `--include-extensionless` to enable content-sniffing across extensionless PDS members downloaded via Zowe CLI, Endevor, or IBM DBB.
-- **EBCDIC files:** Pass an explicit Python EBCDIC codec such as `--encoding cp037`, `--encoding cp500`, or `--encoding cp1140` (default is `utf-8`). For other code pages, check codec availability or convert to UTF-8 before scanning.
+- **EBCDIC files:** The default `--encoding auto` reads UTF-8 and falls back to IBM-037 when a file looks like EBCDIC. Pass an explicit codec such as `cp037`, `cp1047` (provided by `cbom-core`), `cp500`, or `cp1140` for other code pages. A file that does not decode cleanly with the chosen encoding is reported as a scan error (exit `5`) instead of producing zero findings.
 - **Source layout hints:** Pass `--format auto` (default), `fixed` (80-column card images), `free`, or `listing` (IBM `ASMA90` `SYSPRINT` assembler listings).
 - **Delta / PR scans:** Pass `--file-list changed.txt` (one path per line) for advisory feedback. The list does not fall back to configured targets or automatically use the application's baseline. Use `--diff` only with a baseline covering the same files. Run the full application gate to include unchanged callers of modified copybooks.
 
@@ -182,6 +182,7 @@ post-quantum key exchange.
 | `2` | `EXIT_CLI_ERROR` | Invalid input, unknown scanner, no files scanned, or a baseline/output conflict |
 | `3` | `EXIT_SCHEMA_ERROR` | CycloneDX 1.6 `--validate` schema failure (or missing `jsonschema` extra) |
 | `4` | `EXIT_GOVERNANCE_FAILURE` | Regression detected (`--fail-on-regression`) or expired suppression (`--fail-on-expired-suppressions`) |
+| `5` | `EXIT_SCAN_INCOMPLETE` | A file could not be read or decoded, a scanner failed, or an internal error occurred; reports are still written, but the inventory is incomplete |
 
 JUnit failures reflect the enabled gates, not every reported risk. `--fail-on none`
 disables only the risk threshold, not schema or governance checks. A source file

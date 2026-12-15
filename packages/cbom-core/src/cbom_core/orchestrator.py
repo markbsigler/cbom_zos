@@ -12,11 +12,13 @@ from pathlib import Path
 from typing import Final
 
 from .config import PolicyConfig, ScanOverrideRule
+from .encodings import decode_source, validate_encoding
 from .models import CryptoFinding, ParseDiagnostic
 from .plugins import PluginRegistry, PluginScanResult, ScanContext
 
 logger = logging.getLogger(__name__)
 
+SOURCE_FORMATS: Final = ("auto", "fixed", "free", "listing")
 _BINARY_SNIFF_BYTES: Final = 1024
 _HEAD_SNIFF_CHARS: Final = 4096
 
@@ -31,6 +33,7 @@ class ScanReport:
     unresolved_count: int
     diagnostics: tuple[ParseDiagnostic, ...] = ()
     files_by_scanner: tuple[tuple[str, int], ...] = ()
+    errors: tuple[str, ...] = ()
 
     def to_metadata_properties(
         self, *, namespace: str = "cbom:zos"
@@ -41,6 +44,7 @@ class ScanReport:
             (f"{namespace}:findings-total", str(len(self.findings))),
             (f"{namespace}:unresolved-sites", str(self.unresolved_count)),
             (f"{namespace}:parse-errors", str(self.parse_errors)),
+            (f"{namespace}:scan-errors", str(len(self.errors))),
         ]
         for scanner_name, count in self.files_by_scanner:
             props.append((f"{namespace}:scanner:{scanner_name}:files", str(count)))
@@ -153,6 +157,13 @@ def _match_override(
     return None
 
 
+@dataclass(frozen=True, slots=True)
+class _Outcome:
+    scanner: str | None
+    result: PluginScanResult
+    error: str | None = None
+
+
 def _scan_single_worker(
     args: tuple[
         Path,
@@ -163,7 +174,7 @@ def _scan_single_worker(
         tuple[str, ...] | None,
         str | None,
     ],
-) -> tuple[str | None, PluginScanResult]:
+) -> _Outcome:
     (
         file_path,
         encoding,
@@ -174,7 +185,7 @@ def _scan_single_worker(
         forced_scanner,
     ) = args
     registry = PluginRegistry.discover()
-    return _scan_single_with_registry(
+    return _scan_single_guarded(
         file_path,
         registry=registry,
         encoding=encoding,
@@ -184,6 +195,41 @@ def _scan_single_worker(
         allowed_scanners=allowed_scanners,
         forced_scanner=forced_scanner,
     )
+
+
+def _scan_single_guarded(  # noqa: PLR0913
+    file_path: Path,
+    *,
+    registry: PluginRegistry,
+    encoding: str,
+    source_format: str,
+    include_paths: tuple[Path, ...],
+    config: PolicyConfig | None,
+    allowed_scanners: Sequence[str] | None,
+    forced_scanner: str | None,
+) -> _Outcome:
+    """Scan one file, turning any failure into an error so the run fails closed."""
+    try:
+        name, result = _scan_single_with_registry(
+            file_path,
+            registry=registry,
+            encoding=encoding,
+            source_format=source_format,
+            include_paths=include_paths,
+            config=config,
+            allowed_scanners=allowed_scanners,
+            forced_scanner=forced_scanner,
+        )
+    except Exception as exc:
+        logger.debug("scan failed for %s", file_path, exc_info=True)
+        return _Outcome(None, PluginScanResult(), f"{file_path}: {_describe(exc)}")
+    return _Outcome(name, result)
+
+
+def _describe(exc: Exception) -> str:
+    if isinstance(exc, (OSError, ValueError)):
+        return str(exc)
+    return f"scanner failed ({type(exc).__name__}: {exc})"
 
 
 def _scan_single_with_registry(  # noqa: PLR0913
@@ -197,7 +243,7 @@ def _scan_single_with_registry(  # noqa: PLR0913
     allowed_scanners: Sequence[str] | None,
     forced_scanner: str | None,
 ) -> tuple[str | None, PluginScanResult]:
-    text = file_path.read_text(encoding=encoding, errors="replace")
+    text, encoding = decode_source(file_path.read_bytes(), encoding)
     head = text[:_HEAD_SNIFF_CHARS]
     plugin = registry.resolve_scanner(
         file_path,
@@ -256,6 +302,31 @@ def _prepare_work_items(  # noqa: PLR0913
     return items
 
 
+def _validate_options(
+    registry: PluginRegistry,
+    *,
+    allowed: tuple[str, ...] | None,
+    overrides: Sequence[ScanOverrideRule],
+    encoding: str,
+    source_format: str,
+) -> None:
+    requested = set(allowed or ())
+    requested.update(rule.scanner for rule in overrides if rule.scanner is not None)
+    unknown = requested.difference(registry.scanner_names)
+    if unknown:
+        msg = f"Unknown scanner(s): {', '.join(sorted(unknown))}. See --list-scanners."
+        raise ValueError(msg)
+    for name in (encoding, *(rule.encoding for rule in overrides if rule.encoding)):
+        validate_encoding(name)
+    for fmt in (
+        source_format,
+        *(rule.source_format for rule in overrides if rule.source_format),
+    ):
+        if fmt not in SOURCE_FORMATS:
+            msg = f"Unknown source format {fmt!r}; expected one of {SOURCE_FORMATS}"
+            raise ValueError(msg)
+
+
 def scan_paths(  # noqa: PLR0913
     targets: Sequence[Path],
     *,
@@ -273,28 +344,27 @@ def scan_paths(  # noqa: PLR0913
     active_registry = registry if registry is not None else PluginRegistry.discover()
     allowed = tuple(scanners) if scanners else None
     overrides = config.scan.overrides if config is not None else ()
-    requested = set(allowed or ())
-    requested.update(rule.scanner for rule in overrides if rule.scanner is not None)
-    unknown = requested.difference(active_registry.scanner_names)
-    if unknown:
-        msg = f"Unknown scanner(s): {', '.join(sorted(unknown))}. See --list-scanners."
-        raise ValueError(msg)
-    extensions = active_registry.all_extensions(allowed)
+    _validate_options(
+        active_registry,
+        allowed=allowed,
+        overrides=overrides,
+        encoding=encoding,
+        source_format=source_format,
+    )
     files = list(
         iter_candidate_files(
             targets,
-            extensions=extensions,
+            extensions=active_registry.all_extensions(allowed),
             include_extensionless=include_extensionless,
             exclude_patterns=exclude_patterns,
             overrides=overrides,
         )
     )
-    inc_tuple = tuple(include_paths)
     work_items = _prepare_work_items(
         files,
         encoding=encoding,
         source_format=source_format,
-        include_paths=inc_tuple,
+        include_paths=tuple(include_paths),
         config=config,
         allowed_scanners=allowed,
     )
@@ -304,7 +374,7 @@ def scan_paths(  # noqa: PLR0913
             results = list(pool.map(_scan_single_worker, work_items))
     else:
         results = [
-            _scan_single_with_registry(
+            _scan_single_guarded(
                 item[0],
                 registry=active_registry,
                 encoding=item[1],
@@ -316,15 +386,28 @@ def scan_paths(  # noqa: PLR0913
             )
             for item in work_items
         ]
+    return _aggregate(results)
 
+
+def _norm_path(file_path: str) -> str:
+    if file_path and file_path != "<memory>":
+        return str(Path(file_path).resolve())
+    return file_path
+
+
+def _aggregate(results: Sequence[_Outcome]) -> ScanReport:
     all_findings: list[CryptoFinding] = []
     all_diagnostics: list[ParseDiagnostic] = []
     seen_findings: set[tuple[object, ...]] = set()
     seen_diags: set[tuple[object, ...]] = set()
     scanner_counts: dict[str, int] = {}
+    errors: list[str] = []
     files_scanned = 0
 
-    for scanner_name, res in results:
+    for outcome in results:
+        if outcome.error is not None:
+            errors.append(outcome.error)
+        scanner_name, res = outcome.scanner, outcome.result
         if scanner_name is None:
             continue
         files_scanned += 1 + res.extra_files_scanned
@@ -332,13 +415,8 @@ def scan_paths(  # noqa: PLR0913
             scanner_counts.get(scanner_name, 0) + 1 + res.extra_files_scanned
         )
         for finding in res.findings:
-            norm_path = (
-                str(Path(finding.file_path).resolve())
-                if finding.file_path and finding.file_path != "<memory>"
-                else finding.file_path
-            )
             sig = (
-                norm_path,
+                _norm_path(finding.file_path),
                 finding.line_numbers,
                 finding.name,
                 finding.symbols,
@@ -349,28 +427,24 @@ def scan_paths(  # noqa: PLR0913
                 seen_findings.add(sig)
                 all_findings.append(finding)
         for diag in res.diagnostics:
-            norm_dpath = (
-                str(Path(diag.file_path).resolve())
-                if diag.file_path and diag.file_path != "<memory>"
-                else diag.file_path
-            )
-            dsig = (norm_dpath, diag.line, diag.column, diag.message)
+            dsig = (_norm_path(diag.file_path), diag.line, diag.column, diag.message)
             if dsig not in seen_diags:
                 seen_diags.add(dsig)
                 all_diagnostics.append(diag)
 
-    unresolved_count = sum(1 for f in all_findings if f.unresolved)
     return ScanReport(
         findings=tuple(all_findings),
         files_scanned=files_scanned,
         parse_errors=len(all_diagnostics),
-        unresolved_count=unresolved_count,
+        unresolved_count=sum(1 for f in all_findings if f.unresolved),
         diagnostics=tuple(all_diagnostics),
         files_by_scanner=tuple(sorted(scanner_counts.items())),
+        errors=tuple(errors),
     )
 
 
 __all__ = [
+    "SOURCE_FORMATS",
     "ScanReport",
     "iter_candidate_files",
     "scan_paths",

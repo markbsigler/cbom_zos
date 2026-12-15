@@ -110,6 +110,7 @@ class GateResult:
     expired_suppressions: Sequence[SuppressionRule] = ()
     regressions: Sequence[str] = ()
     schema_errors: Sequence[str] = ()
+    scan_errors: Sequence[str] = ()
 
 
 def _is_broken_algorithm(finding: CryptoFinding) -> bool:

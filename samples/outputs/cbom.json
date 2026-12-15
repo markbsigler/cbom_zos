@@ -38,6 +38,10 @@
         "value": "0"
       },
       {
+        "name": "cbom:zos:scan-errors",
+        "value": "0"
+      },
+      {
         "name": "cbom:zos:scanner:attls:files",
         "value": "1"
       },

@@ -418,6 +418,17 @@ def render_junit_xml(
             message=f"Suppression expired on {supp.expires}: {supp.reason}",
         )
 
+    for scan_error in gate.scan_errors:
+        total += 1
+        failures += 1
+        tc = ET.SubElement(
+            suite,
+            "testcase",
+            classname="cbom.scan.incomplete",
+            name=scan_error,
+        )
+        ET.SubElement(tc, "failure", type="ScanError", message=scan_error)
+
     if gate.schema_errors:
         total += 1
         failures += 1

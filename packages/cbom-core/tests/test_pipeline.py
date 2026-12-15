@@ -10,10 +10,12 @@ from cbom_core.cli import (
     EXIT_GOVERNANCE_FAILURE,
     EXIT_OK,
     EXIT_POLICY_FAILURE,
+    EXIT_SCAN_INCOMPLETE,
     EXIT_SCHEMA_ERROR,
     main,
 )
 from cbom_core.testing import assert_cbom_schema_valid
+from cbom_hlasm.plugin import HLASMScannerPlugin
 
 _SAFE_HLASM = (
     "\n".join(
@@ -680,3 +682,61 @@ def test_new_usage_of_an_already_risky_asset_is_a_regression(
     )
     assert code == EXIT_GOVERNANCE_FAILURE
     assert "New usage of risky cryptographic asset" in capsys.readouterr().err
+
+
+def test_ebcdic_input_is_decoded_or_fails_closed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    src = tmp_path / "weak.asm"
+    src.write_bytes(_WEAK_HLASM.encode("cp1047"))
+    report = tmp_path / "out"
+
+    assert main([str(src), "--output-dir", str(report), "--fail-on", "high"]) == (
+        EXIT_POLICY_FAILURE
+    )
+    explicit = [str(src), "--encoding", "cp1047", "--fail-on", "high"]
+    assert main([*explicit, "--output-dir", str(report)]) == EXIT_POLICY_FAILURE
+    capsys.readouterr()
+
+    code = main([str(src), "--encoding", "utf-8", "--output-dir", str(report)])
+    assert code == EXIT_SCAN_INCOMPLETE
+    assert "use --encoding cp037, cp1047 or auto" in capsys.readouterr().err
+    junit = (report / "cbom-junit.xml").read_text(encoding="utf-8")
+    assert "cbom.scan.incomplete" in junit
+
+
+def test_invalid_encoding_and_source_format_are_rejected_up_front(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    src = tmp_path / "safe.asm"
+    src.write_text(_SAFE_HLASM, encoding="utf-8")
+    for flag, value in (("--encoding", "no-such-codec"), ("--format", "bogus")):
+        with pytest.raises(SystemExit) as raised:
+            main([str(src), flag, value])
+        assert raised.value.code == EXIT_CLI_ERROR
+    capsys.readouterr()
+
+    config = tmp_path / "cbom-zos.toml"
+    config.write_text('[scan]\nencoding = "no-such-codec"\n', encoding="utf-8")
+    assert main([str(src), "--config", str(config)]) == EXIT_CLI_ERROR
+    assert "Unknown source encoding" in capsys.readouterr().err
+
+
+def test_scanner_crash_is_a_scan_error_not_a_traceback(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def boom(*_args: object, **_kwargs: object) -> None:
+        msg = "kaboom"
+        raise RuntimeError(msg)
+
+    src = tmp_path / "safe.asm"
+    src.write_text(_SAFE_HLASM, encoding="utf-8")
+    monkeypatch.setattr(HLASMScannerPlugin, "scan_file", boom, raising=False)
+    assert main([str(src), "--output-dir", str(tmp_path / "out")]) == (
+        EXIT_SCAN_INCOMPLETE
+    )
+    err = capsys.readouterr().err
+    assert "scanner failed (RuntimeError: kaboom)" in err
+    assert "Traceback" not in err

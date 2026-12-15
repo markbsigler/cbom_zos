@@ -13,7 +13,8 @@ from typing import Final, cast
 
 from .cbom_builder import CycloneDXCBOMDict, build_cyclonedx_cbom
 from .config import PolicyConfig, ScanSettings, load_policy_config
-from .orchestrator import ScanReport, scan_paths
+from .encodings import AUTO_ENCODING, validate_encoding
+from .orchestrator import SOURCE_FORMATS, ScanReport, scan_paths
 from .plugins import PluginRegistry
 from .policy import (
     GateResult,
@@ -39,6 +40,7 @@ EXIT_POLICY_FAILURE: Final = 1
 EXIT_CLI_ERROR: Final = 2
 EXIT_SCHEMA_ERROR: Final = 3
 EXIT_GOVERNANCE_FAILURE: Final = 4
+EXIT_SCAN_INCOMPLETE: Final = 5
 
 _REPORT_FILES: Final = {
     "cyclonedx": "cbom.json",
@@ -63,6 +65,13 @@ def _positive_int(value: str) -> int:
         msg = "must be an integer >= 1"
         raise argparse.ArgumentTypeError(msg)
     return parsed
+
+
+def _encoding(value: str) -> str:
+    try:
+        return validate_encoding(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -130,14 +139,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--encoding",
+        type=_encoding,
         default=None,
-        help="Source text encoding (default: utf-8; e.g. cp037, cp500, cp1140)",
+        help=(
+            f"Source text encoding (default: {AUTO_ENCODING}, which reads UTF-8 "
+            "and falls back to IBM-037 for EBCDIC; e.g. cp037, cp1047, cp1140)"
+        ),
     )
     parser.add_argument(
         "--format",
         dest="source_format",
+        choices=SOURCE_FORMATS,
         default=None,
-        help="Source layout hint: auto (default), fixed, free, or listing",
+        help="Source layout hint (default: auto)",
     )
     parser.add_argument(
         "--config",
@@ -453,13 +467,15 @@ def _compute_exit_code(gate: GateResult) -> int:
         )
     for reg in gate.regressions:
         print(f"cbom-zos: regression: {reg}", file=sys.stderr)
+    for error in gate.scan_errors:
+        print(f"cbom-zos: scan error: {error}", file=sys.stderr)
     if gate.schema_errors:
         return EXIT_SCHEMA_ERROR
     if gate.expired_suppressions or gate.regressions:
         return EXIT_GOVERNANCE_FAILURE
     if gate.violations:
         return EXIT_POLICY_FAILURE
-    return EXIT_OK
+    return EXIT_SCAN_INCOMPLETE if gate.scan_errors else EXIT_OK
 
 
 def _resolve_scanners(raw: str | None, settings: ScanSettings) -> tuple[str, ...]:
@@ -485,7 +501,7 @@ def _scan(
     include_paths.extend(base / path for path in settings.include_paths)
     report = scan_paths(
         targets,
-        encoding=args.encoding or settings.encoding or "utf-8",
+        encoding=args.encoding or settings.encoding or AUTO_ENCODING,
         source_format=args.source_format or settings.source_format or "auto",
         include_paths=include_paths,
         scanners=_resolve_scanners(args.scanners, settings),
@@ -496,7 +512,7 @@ def _scan(
         jobs=args.jobs or settings.jobs or 1,
         config=config,
     )
-    if not report.files_scanned:
+    if not report.files_scanned and not report.errors:
         msg = "No files scanned; check targets, scanners, extensions and exclusions"
         raise ValueError(msg)
     return report
@@ -556,6 +572,7 @@ def _run_scan(
             else ()
         ),
         schema_errors=_validate_cbom(cbom)[0] if args.validate else (),
+        scan_errors=report.errors,
     )
     _write_reports(
         outputs,
@@ -600,6 +617,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (OSError, ValueError, TypeError) as exc:
         print(f"cbom-zos: error: {exc}", file=sys.stderr)
         return EXIT_CLI_ERROR
+    except Exception as exc:
+        logging.getLogger(__name__).debug("internal error", exc_info=True)
+        print(f"cbom-zos: internal error: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return EXIT_SCAN_INCOMPLETE
 
 
 __all__ = [
@@ -607,6 +628,7 @@ __all__ = [
     "EXIT_GOVERNANCE_FAILURE",
     "EXIT_OK",
     "EXIT_POLICY_FAILURE",
+    "EXIT_SCAN_INCOMPLETE",
     "EXIT_SCHEMA_ERROR",
     "build_parser",
     "main",
