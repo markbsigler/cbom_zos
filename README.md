@@ -9,6 +9,8 @@ An extensible, polyglot **Cryptographic Bill of Materials (CBOM)** scanner and C
 
 `cbom-zos` scans mixed z/OS application estates — **HLASM, COBOL, PL/I, REXX, RACF/RACDCERT, JCL, AT-TLS/PAGENT, Db2, CICS, and IMS** — and emits schema-validated **CycloneDX 1.6 CBOM JSON**, **SARIF 2.1.0**, **Markdown Executive Reports**, and **JUnit XML** for pipeline and test-automation gates.
 
+The [EU Cyber Resilience Act (CRA) documentation roadmap](./roadmap.md) explains what these reports can demonstrate, where a product SBOM is needed, and how to link findings to release evidence.
+
 ---
 
 ## Architecture
